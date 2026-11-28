@@ -26,7 +26,11 @@ export function DateNavigator({
   const { t } = useTranslation()
   const step = view === 'agenda' ? { count: agendaWeeks } : {}
   return (
-    <div className="flex items-center gap-16 border-b border-line-subtle bg-surface-card px-16 py-10">
+    <div
+      role="toolbar"
+      aria-label={t('calendar.nav.label')}
+      className="flex items-center gap-16 border-b border-line-subtle bg-surface-card px-16 py-10"
+    >
       <div className="flex items-center gap-2">
         <IconButton icon="chevron-left" label={t(`calendar.nav.prev.${view}`, step)} onClick={onPrev} />
         <IconButton icon="chevron-right" label={t(`calendar.nav.next.${view}`, step)} onClick={onNext} />

@@ -38,14 +38,16 @@ npx vitest run --project application
 The real composition root and IPC handlers, run in Vitest with no Electron process. A test
 talks to the app the way its window does: it invokes handlers by IPC channel and reads the
 broadcasts, and passes every reply and broadcast through the renderer module that reads that
-snapshot (`lib/session.ts`, `lib/schema.ts`, `lib/events.ts`), so a shape main changes without
+snapshot (`lib/session.ts`, `lib/schema.ts`, `lib/events.ts`, `lib/feeds.ts`), so a shape main changes without
 the renderer fails here. They are for the paths that cross contexts and processes: signing in,
 a session surviving a restart, a change in one context reaching another. A rule inside one
 context belongs in its unit tests.
 
 They are `*.integration.test.ts` files under `apps/desktop/src/main`, in the `integration`
 project. It runs under `node` and, unlike `main`, may import Node core, for temporary
-directories and files. Example: `apps/desktop/src/main/auth/auth.integration.test.ts`.
+directories and files. Examples: `apps/desktop/src/main/auth/auth.integration.test.ts`, and
+`schema/`, `events/`, `feeds/` and `preferences/` beside their IPC handlers. `test/calendar-fixtures.ts`
+holds the shared sign-in and a schema selection over the fake Anytype's Personal space.
 
 A test file calls `setUpCalendarHarness()` (`apps/desktop/src/main/test/calendar-harness.ts`)
 at its top. Each test then gets its own temporary `userData` directory and the fake Anytype
@@ -88,26 +90,32 @@ flow belongs here; its edge cases go as low in the pyramid as they can.
 
 ```sh
 npm run test:e2e                                             # build, then every spec
+npm run test:e2e:hidden                                      # the same, on a virtual display (Linux)
 npm -w apps/desktop exec -- playwright test session          # one spec, against the last build
 npm -w apps/desktop exec -- playwright test --repeat-each=5  # hunt for a flake
 ```
 
+- **Off screen.** Each launch opens a real window and takes focus. `test:e2e:hidden` runs
+  the specs inside `xvfb-run` (from the `xvfb` package), as CI does, so you can keep working while
+  they run. On Linux the harness launches with `--ozone-platform=x11`: on a Wayland session
+  Electron would otherwise reach the compositor through its default socket, even with
+  `WAYLAND_DISPLAY` unset, and open its window on the real screen.
 - **The harness** (`e2e/app.ts`) gives each test a `launch()` fixture. Every launch starts
   the built `out/main/index.js` with `ANYTYPE_CALENDAR_FAKE_AUTH=1`, `--lang=en-US` and
   `LANG=en_US.UTF-8`, on a temporary profile the test owns: `ANYTYPE_CALENDAR_USER_DATA`
   points `userData` there, so launching again in the same test is a relaunch on the same
   profile, and the real profile is never touched. The profile is deleted when the test ends.
   It also clears `ELECTRON_RUN_AS_NODE`, so no `env -u` is needed.
-- **Sign-in helpers.** `signInWithApiKey` ends on the calendar with onboarding skipped, so it
-  shows nothing; `signInWithTasksShown` also ticks the fake Personal space and its Task
-  type, so the grid holds the seeded month's tasks and can create one. The seed follows the
-  real today's month, so a journey works its dates out from `new Date()` and stays within day
-  28. Select a day before double-clicking one to create: the first press opens the detail
-  panel and narrows the grid, so a double-click on an unselected day lands its second press
-  on another cell.
 - **Elements are found by role**, with names read from `en.json` through `copy`, never
   written out, so a reworded label never needs editing in a spec too. A checkbox is
   toggled with Space: the native box is visually hidden under its label.
+- **Sign-in steps** (`e2e/app.ts`): `signInWithApiKey` skips onboarding, and
+  `signInWithSchemaPicked` picks the fake account's Personal space and a type (a Meeting by
+  default, `TASK` where the journey marks an event done), so a journey starts on the month grid
+  with sample events. The fake gateway seeds the month the app
+  starts in, and its neighbours, from the real clock: a spec reads only titles seeded on days
+  every month has, and never assumes which day today is or that a week view stays in the month.
+  A journey that must work from today's date, like creating an event, stays within day 28.
 - **Traces.** Each launch records a Playwright trace from the moment its window shows
   (`test-results/<test>/trace-launch-<n>.zip`), kept only for a failing test. Open one with
   `npx playwright show-trace <file>`. Recording starts only after the window is visible:

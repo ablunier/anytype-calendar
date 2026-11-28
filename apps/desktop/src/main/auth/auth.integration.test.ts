@@ -1,6 +1,7 @@
 import { apiAccessFor, apiKeyFor, authViewFor } from '@renderer/lib/session'
 import { IpcChannel, type SessionSnapshot } from '@shared/ipc'
 import { describe, expect, test } from 'vitest'
+import { signInWithFakeCode } from '../test/calendar-fixtures'
 import { type CalendarHarness, FAKE_ANYTYPE_CODE, setUpCalendarHarness } from '../test/calendar-harness'
 
 const { launch } = setUpCalendarHarness()
@@ -11,10 +12,7 @@ const sessionReply = async (calendar: CalendarHarness) =>
 const sessionBroadcasts = (calendar: CalendarHarness) =>
   calendar.broadcasts(IpcChannel.sessionChanged) as SessionSnapshot[]
 
-async function signIn(calendar: CalendarHarness): Promise<void> {
-  await calendar.invoke(IpcChannel.authStart)
-  await calendar.invoke(IpcChannel.authSubmitCode, FAKE_ANYTYPE_CODE)
-}
+const signIn = (calendar: CalendarHarness) => signInWithFakeCode(calendar, { settle: false })
 
 describe('signing in by code', () => {
   test('starting the connection broadcasts the code prompt', async () => {

@@ -1,8 +1,8 @@
-import { copy, expect, signInWithTasksShown, test } from './app'
+import { copy, expect, signInWithSchemaPicked, TASK, test } from './app'
 
 test('an event created on the grid can be rescheduled and marked done', async ({ launch }) => {
   const { window } = await launch()
-  await signInWithTasksShown(window)
+  await signInWithSchemaPicked(window, TASK)
 
   // The fake account is seeded around the month of the real today, and its days stay within 28.
   const now = new Date()

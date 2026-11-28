@@ -19,6 +19,7 @@ Run from the repo root. CI runs lint, typecheck, tests, `lint:arch`, the end-to-
 | Test everything       | `npm test`                                                             |
 | Integration tests     | `npm run test:integration`                                             |
 | End-to-end tests      | `npm run test:e2e` (builds the app first)                              |
+| End-to-end, off screen | `npm run test:e2e:hidden` (Linux: `xvfb-run`, keeps windows off your screen) |
 | Typecheck everything  | `npm run typecheck`                                                    |
 | Typecheck the app     | `npm -w apps/desktop run typecheck:web` (or `typecheck:node`); not the integration tests |
 | Style (Biome)         | `npm run lint` (check) / `npm run lint:fix` (format and fix)           |

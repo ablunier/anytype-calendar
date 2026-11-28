@@ -47,7 +47,9 @@ export const test = base.extend<Fixtures>({
       delete env.ELECTRON_RUN_AS_NODE
       delete env.ELECTRON_RENDERER_URL
       const app = await _electron.launch({
-        args: [BUILT_MAIN, '--lang=en-US'],
+        // On Wayland, Electron finds the session's default socket even with WAYLAND_DISPLAY
+        // unset, so only X11 keeps a run under `xvfb-run` off the real screen.
+        args: [BUILT_MAIN, '--lang=en-US', ...(process.platform === 'linux' ? ['--ozone-platform=x11'] : [])],
         env: {
           ...env,
           ANYTYPE_CALENDAR_FAKE_AUTH: '1',
@@ -92,13 +94,37 @@ export async function signInWithApiKey(window: Page): Promise<void> {
   await window.getByRole('button', { name: copy.onboarding.skip, exact: true }).click()
 }
 
-/** Ends on the calendar showing the fake Personal space's Task type. */
-export async function signInWithTasksShown(window: Page): Promise<void> {
+const PICKED_SPACE = 'Personal'
+
+/** A type to pick, and the date property its card starts on. */
+export interface PickedType {
+  name: string
+  fromDate: string
+}
+
+/** A Meeting's seeded days are 2 to 23 of the month the app starts in. */
+export const MEETING: PickedType = { name: 'Meeting', fromDate: 'start_date' }
+/** A Task, unlike a Meeting, can be marked done. */
+export const TASK: PickedType = { name: 'Task', fromDate: 'due_date' }
+
+/** Ends with the calendar on screen, showing the picked type's sample events. */
+export async function signInWithSchemaPicked(window: Page, picked: PickedType = MEETING): Promise<void> {
   await connectWithApiKey(window)
-  // The native boxes are visually hidden under their labels, so Space toggles them.
-  await window.getByRole('checkbox', { name: 'Personal', exact: true }).press('Space')
-  await window.getByRole('checkbox', { name: copy.common.showTypeObjects.replace('{{label}}', 'Task') }).press('Space')
+  const space = window.getByRole('checkbox', { name: PICKED_SPACE, exact: true })
+  const type = window.getByRole('checkbox', {
+    name: copy.common.showTypeObjects.replace('{{label}}', picked.name),
+    exact: true,
+  })
+  // The native box is visually hidden under its label, so Space toggles it.
+  for (const box of [space, type]) {
+    await box.focus()
+    await box.press('Space')
+    await expect(box).toBeChecked()
+  }
+  // The date property is the type's default; a change to it should fail here, not in a later journey.
+  await expect(window.getByLabel(copy.common.fromDate)).toHaveValue(picked.fromDate)
   await window.getByRole('button', { name: copy.onboarding.continue, exact: true }).click()
+  await expect(window.getByRole('grid', { name: copy.calendar.grid.month })).toBeVisible()
 }
 
 export async function openSettings(window: Page): Promise<void> {
