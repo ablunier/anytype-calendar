@@ -4,11 +4,13 @@ import { setUpCalendarHarness } from '../test/calendar-harness'
 
 const { launch } = setUpCalendarHarness()
 
+type IpcChannelName = (typeof IpcChannel)[keyof typeof IpcChannel]
+
 interface PreferenceCase {
   name: string
-  get: string
-  save: string
-  changed: string
+  get: IpcChannelName
+  save: IpcChannelName
+  changed: IpcChannelName
   initial: unknown
   saved: unknown
 }
@@ -100,7 +102,7 @@ describe.each(PREFERENCES)('the $name preference', ({ get, save, changed, initia
   test('refuses what is not a value, and keeps the one it had', async () => {
     const calendar = await launch()
 
-    await expect(calendar.invoke(save, 42)).rejects.toThrow(TypeError)
+    await expect(calendar.invoke(save, 'not-a-value')).rejects.toThrow(TypeError)
 
     expect(await calendar.invoke(get)).toEqual(initial)
     expect(calendar.broadcasts(changed)).toEqual([])

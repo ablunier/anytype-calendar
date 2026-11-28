@@ -38,14 +38,15 @@ npx vitest run --project application
 The real composition root and IPC handlers, run in Vitest with no Electron process. A test
 talks to the app the way its window does: it invokes handlers by IPC channel and reads the
 broadcasts, and passes every reply and broadcast through the renderer module that reads that
-snapshot (`lib/session.ts`, `lib/schema.ts`, `lib/events.ts`), so a shape main changes without
+snapshot (`lib/session.ts`, `lib/schema.ts`, `lib/events.ts`, `lib/feeds.ts`), so a shape main changes without
 the renderer fails here. They are for the paths that cross contexts and processes: signing in,
 a session surviving a restart, a change in one context reaching another. A rule inside one
 context belongs in its unit tests.
 
 They are `*.integration.test.ts` files under `apps/desktop/src/main`, in the `integration`
 project. It runs under `node` and, unlike `main`, may import Node core, for temporary
-directories and files. Example: `apps/desktop/src/main/auth/auth.integration.test.ts`.
+directories and files. Examples: `apps/desktop/src/main/auth/auth.integration.test.ts`,
+`apps/desktop/src/main/feeds/feeds.integration.test.ts`.
 
 A test file calls `setUpCalendarHarness()` (`apps/desktop/src/main/test/calendar-harness.ts`)
 at its top. Each test then gets its own temporary `userData` directory and the fake Anytype

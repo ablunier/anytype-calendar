@@ -1,5 +1,5 @@
-import { feedsFor } from '@renderer/lib/feeds'
-import { type FeedsSnapshot, IpcChannel } from '@shared/ipc'
+import { feedEventsFor, feedsFor, subscriptionKey } from '@renderer/lib/feeds'
+import { type FeedsAddResult, type FeedsSnapshot, IpcChannel } from '@shared/ipc'
 import { describe, expect, test } from 'vitest'
 import { type CalendarHarness, setUpCalendarHarness } from '../test/calendar-harness'
 
@@ -11,10 +11,12 @@ const feedsBroadcasts = (calendar: CalendarHarness) => calendar.broadcasts(IpcCh
 
 const subscriptionsIn = async (calendar: CalendarHarness) => feedsFor(await feedsReply(calendar), Date.now())
 
+const eventsIn = async (calendar: CalendarHarness) => feedEventsFor(await feedsReply(calendar))
+
 async function addFeed(calendar: CalendarHarness, url: string, name = '') {
-  const outcome = await calendar.invoke(IpcChannel.feedsAdd, { url, name })
-  if (!(outcome as { ok: boolean }).ok) throw new Error(`the feed was refused: ${JSON.stringify(outcome)}`)
-  return (outcome as { id: string }).id
+  const outcome = (await calendar.invoke(IpcChannel.feedsAdd, { url, name })) as FeedsAddResult
+  if (!outcome.ok) throw new Error(`the feed was refused: ${JSON.stringify(outcome)}`)
+  return outcome.id
 }
 
 describe('subscribing to a feed', () => {
@@ -36,7 +38,7 @@ describe('subscribing to a feed', () => {
     const outcome = await calendar.invoke(IpcChannel.feedsAdd, { url: 'https://example.com/page', name: '' })
 
     expect(outcome).toEqual({ ok: false, failure: 'not-calendar' })
-    expect((await feedsReply(calendar)).subscriptions).toEqual([])
+    expect(await subscriptionsIn(calendar)).toEqual([])
   })
 
   test.each([
@@ -63,6 +65,7 @@ describe('editing a subscription', () => {
     const outcome = await calendar.invoke(IpcChannel.feedsEdit, { id, name: 'Crew', colour: 'red' })
 
     expect(outcome).toEqual({ ok: true })
+    expect(feedsBroadcasts(calendar).at(-1)).toEqual(await feedsReply(calendar))
     expect((await subscriptionsIn(calendar))[0]).toMatchObject({ name: 'Crew', colour: 'red', host: 'example.com' })
   })
 
@@ -73,6 +76,7 @@ describe('editing a subscription', () => {
     const outcome = await calendar.invoke(IpcChannel.feedsEdit, { id, url: 'https://other.example/team.ics' })
 
     expect(outcome).toEqual({ ok: true })
+    expect(feedsBroadcasts(calendar).at(-1)).toEqual(await feedsReply(calendar))
     expect((await subscriptionsIn(calendar))[0]).toMatchObject({ name: 'Team', host: 'other.example' })
   })
 
@@ -92,13 +96,14 @@ describe('refreshing', () => {
   test('reads every feed again and broadcasts the new read time', async () => {
     const calendar = await launch()
     await addFeed(calendar, 'https://example.com/team.ics', 'Team')
-    const before = (await feedsReply(calendar)).subscriptions[0]?.status.readAt
+    const sentBefore = feedsBroadcasts(calendar).length
 
     await calendar.invoke(IpcChannel.feedsRefresh)
 
-    const after = (await feedsReply(calendar)).subscriptions[0]?.status
-    expect(after?.reading).toBe(false)
-    expect(after?.readAt).toBeGreaterThan(before ?? 0)
+    const states = feedsBroadcasts(calendar)
+      .slice(sentBefore)
+      .map((snapshot) => feedsFor(snapshot, Date.now())[0]?.status.state)
+    expect(states).toEqual(['syncing', 'synced'])
     expect(feedsBroadcasts(calendar).at(-1)).toEqual(await feedsReply(calendar))
   })
 })
@@ -108,14 +113,13 @@ describe('removing a subscription', () => {
     const calendar = await launch()
     const id = await addFeed(calendar, 'https://example.com/team.ics', 'Team')
     await addFeed(calendar, 'https://other.example/a.ics', 'Other')
-    expect((await feedsReply(calendar)).events.some((event) => event.feedId === id)).toBe(true)
+    expect((await eventsIn(calendar)).some((event) => event.space === subscriptionKey(id))).toBe(true)
 
     await calendar.invoke(IpcChannel.feedsRemove, id)
 
-    const state = await feedsReply(calendar)
-    expect(state.subscriptions.map(({ name }) => name)).toEqual(['Other'])
-    expect(state.events.every((event) => event.feedId !== id)).toBe(true)
-    expect(feedsBroadcasts(calendar).at(-1)).toEqual(state)
+    expect((await subscriptionsIn(calendar)).map(({ name }) => name)).toEqual(['Other'])
+    expect((await eventsIn(calendar)).some((event) => event.space === subscriptionKey(id))).toBe(false)
+    expect(feedsBroadcasts(calendar).at(-1)).toEqual(await feedsReply(calendar))
   })
 })
 
@@ -148,6 +152,6 @@ describe('restarting over the same userData', () => {
 
     const second = await launch()
 
-    expect((await feedsReply(second)).subscriptions).toEqual([])
+    expect(await subscriptionsIn(second)).toEqual([])
   })
 })
