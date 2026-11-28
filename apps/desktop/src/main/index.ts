@@ -49,6 +49,9 @@ function createWindow(): void {
 
 /** Read once the app is ready: safeStorage needs that. */
 function electronPlatform(): CalendarPlatform {
+  // Without a keyring, Linux reports no encryption at all unless allowed to fall back to
+  // `basic_text`; composeAuth then decides whether to keep a key that way. A no-op elsewhere.
+  safeStorage.setUsePlainTextEncryption(true)
   return {
     userDataPath: app.getPath('userData'),
     appVersion: app.getVersion(),
