@@ -1,8 +1,8 @@
-import { copy, expect, signInWithSchemaPicked, test } from './app'
+import { copy, expect, signInWithTasksShown, test } from './app'
 
 test('an event created on the grid can be rescheduled and marked done', async ({ launch }) => {
   const { window } = await launch()
-  await signInWithSchemaPicked(window)
+  await signInWithTasksShown(window)
 
   // The fake account is seeded around the month of the real today, and its days stay within 28.
   const now = new Date()
@@ -18,11 +18,13 @@ test('an event created on the grid can be rescheduled and marked done', async ({
   const cell = (day: number) => window.locator(`td[data-day="${day}"]`)
   const chipOn = (day: number) => cell(day).getByRole('button', { name: new RegExp(title) })
 
+  // The day number is clear of any object drawn in the cell.
+  const dayNumber = cell(created).locator('time')
   // Selecting a day opens the detail panel and narrows the grid; double-clicking only after
   // that keeps both presses on the same cell.
-  await cell(created).click({ position: { x: 20, y: 60 } })
+  await dayNumber.click()
   await expect(window.getByRole('complementary', { name: copy.calendar.detailPanel.dayDetailLabel })).toBeVisible()
-  await cell(created).dblclick({ position: { x: 20, y: 60 } })
+  await dayNumber.dblclick()
   await window.getByRole('textbox', { name: copy.calendar.create.name }).fill(title)
   await window.getByRole('combobox', { name: copy.calendar.create.type }).selectOption({ label: 'Task' })
   await window.getByRole('button', { name: copy.calendar.create.submit, exact: true }).click()
