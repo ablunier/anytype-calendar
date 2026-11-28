@@ -15,12 +15,12 @@ const BUILT_MAIN = join(__dirname, '../out/main/index.js')
 
 export interface CalendarApp {
   window: Page
-  /** Quits the app, keeping the profile for the next launch. */
+  /** Keeps the profile for the next launch. */
   quit(): Promise<void>
 }
 
 interface Fixtures {
-  /** Starts the built app on this test's profile, as often as the test needs. */
+  /** Every launch in one test shares its profile, so a second launch is a relaunch. */
   launch(): Promise<CalendarApp>
 }
 
@@ -36,14 +36,19 @@ export const test = base.extend<Fixtures>({
     const quit = async (app: ElectronApplication): Promise<void> => {
       const trace = running.get(app)
       running.delete(app)
-      if (trace) await app.context().tracing.stop({ path: trace })
-      await app.close()
+      try {
+        if (trace) await app.context().tracing.stop({ path: trace })
+      } finally {
+        await app.close()
+      }
     }
 
     await use(async () => {
       const env = { ...process.env }
-      // Electron set to plain Node mode would never open a window.
+      // Electron set to plain Node mode would never open a window, and a dev server's URL
+      // would load in place of the build.
       delete env.ELECTRON_RUN_AS_NODE
+      delete env.ELECTRON_RENDERER_URL
       const app = await _electron.launch({
         args: [BUILT_MAIN, '--lang=en-US'],
         env: {
@@ -58,7 +63,10 @@ export const test = base.extend<Fixtures>({
       // The window is created hidden and shown on `ready-to-show`. A trace's screencast on a
       // window not yet shown can keep that event from ever firing, so recording waits for it.
       await expect
-        .poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().every((w) => w.isVisible())))
+        .poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().every((w) => w.isVisible())), {
+          // Main restores the session and loads preferences first; a cold CI runner is slow.
+          timeout: 30_000,
+        })
         .toBe(true)
       await app.context().tracing.start({ screenshots: true, snapshots: true })
       running.set(app, testInfo.outputPath(`trace-launch-${++launches}.zip`))
@@ -68,12 +76,13 @@ export const test = base.extend<Fixtures>({
       }
     })
 
-    for (const app of running.keys()) await quit(app)
+    // A crashed app must not keep the profile, which holds the fake key, on disk.
+    for (const app of running.keys()) await quit(app).catch(() => {})
     await rm(profile, { recursive: true, force: true })
   },
 })
 
-/** Signs in with the fake key and skips onboarding, so the calendar is on screen. */
+/** Ends with the calendar on screen: onboarding is skipped. */
 export async function signInWithApiKey(window: Page): Promise<void> {
   await window.getByRole('button', { name: copy.auth.start.pasteItInstead }).click()
   await window.getByRole('textbox', { name: copy.auth.apiKey.label }).fill(FAKE_API_KEY)
