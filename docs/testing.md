@@ -8,9 +8,9 @@ builds the app with `electron-vite build` and then runs them. One journey per us
 flow belongs here; its edge cases go as low in the pyramid as they can.
 
 ```sh
-npm run test:e2e                                          # build, then every spec
-npm -w apps/desktop exec playwright test session          # one spec, against the last build
-npm -w apps/desktop exec playwright test --repeat-each=5  # hunt for a flake
+npm run test:e2e                                             # build, then every spec
+npm -w apps/desktop exec -- playwright test session          # one spec, against the last build
+npm -w apps/desktop exec -- playwright test --repeat-each=5  # hunt for a flake
 ```
 
 - **The harness** (`e2e/app.ts`) gives each test a `launch()` fixture. Every launch starts
@@ -29,8 +29,8 @@ npm -w apps/desktop exec playwright test --repeat-each=5  # hunt for a flake
   and the window then never shows.
 - **Linux without a keyring.** Playwright's Electron loader always appends
   `--password-store=basic`, so the key goes through `safeStorage`'s `basic_text` backend, as
-  it does on a CI runner. That is what `setUsePlainTextEncryption(true)` in `main/index.ts`
-  enables; without it a session would not survive a relaunch.
+  it does on a CI runner. `main/index.ts` calls `setUsePlainTextEncryption(true)` when
+  `ANYTYPE_CALENDAR_USER_DATA` is set; without it a session would not survive a relaunch.
 - **CI.** The `e2e` job in `.github/workflows/ci.yml` runs `npm run test:e2e` under
   `xvfb-run` on `ubuntu-latest` (Electron 44 segfaults in Chromium's own headless mode), with
   one retry, and uploads `apps/desktop/test-results/` (the traces) only when a test failed,
