@@ -1,4 +1,4 @@
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { electronApp, is, optimizer } from '@electron-toolkit/utils'
 import { app, BrowserWindow, clipboard, ipcMain, safeStorage, shell } from 'electron'
 import icon from '../../resources/icon.png?asset'
@@ -15,9 +15,9 @@ import { startUpdates } from './updates/auto-update'
 import { registerUpdateIpc } from './updates/update-ipc'
 
 // End-to-end tests give each run an empty profile. Set before `ready`, so Chromium's own
-// storage moves there too, not only the app's files.
-const userDataOverride = process.env.ANYTYPE_CALENDAR_USER_DATA
-if (userDataOverride) app.setPath('userData', userDataOverride)
+// storage moves there too, not only the app's files. `setPath` throws on a relative path.
+const userDataOverride = app.isPackaged ? undefined : process.env.ANYTYPE_CALENDAR_USER_DATA
+if (userDataOverride) app.setPath('userData', resolve(userDataOverride))
 
 const isSquirrelEvent = handleSquirrelEvent()
 
@@ -54,9 +54,6 @@ function createWindow(): void {
 
 /** Read once the app is ready: safeStorage needs that. */
 function electronPlatform(): CalendarPlatform {
-  // Without a keyring, Linux reports no encryption at all unless allowed to fall back to
-  // `basic_text`; composeAuth then decides whether to keep a key that way. A no-op elsewhere.
-  safeStorage.setUsePlainTextEncryption(true)
   return {
     userDataPath: app.getPath('userData'),
     appVersion: app.getVersion(),
@@ -85,6 +82,11 @@ app.whenReady().then(async () => {
   if (isSquirrelEvent) return
 
   electronApp.setAppUserModelId(squirrelAppUserModelId)
+  // Playwright always launches with `--password-store=basic`, where Linux reports no encryption
+  // unless allowed to use it, so a test's session would not survive a relaunch. Real users
+  // without a keyring keep the key in memory instead: a profile sealed by a keyring that is
+  // missing for one launch would otherwise fail to decrypt and be overwritten. A no-op elsewhere.
+  if (userDataOverride) safeStorage.setUsePlainTextEncryption(true)
 
   const { auth, schema, events, feeds, preferences, updates } = composeServices(electronPlatform())
   const ipc = electronIpcRegistrar()
