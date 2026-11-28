@@ -19,6 +19,7 @@
     "make": "tsc -b && npm -w apps/desktop run make",
     "typecheck": "tsc -b --force",
     "test": "vitest run",
+    "test:e2e": "npm -w apps/desktop run test:e2e",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "lint:arch": "npm --prefix tools/arch-lint run cruise",

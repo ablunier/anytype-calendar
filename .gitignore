@@ -3,6 +3,8 @@ out
 dist
 *.tsbuildinfo
 *.log
+test-results
+playwright-report
 /.claude/*
 !/.claude/settings.json
 !/.claude/skills

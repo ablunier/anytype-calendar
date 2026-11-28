@@ -17,6 +17,7 @@ Run from the repo root. CI runs lint, typecheck, tests, `lint:arch` and a gitlea
 | Test file             | `npx vitest run packages/<context>/<layer>/path/to/file.test.ts`       |
 | Test one layer        | `npx vitest run --project domain`                                      |
 | Test everything       | `npm test`                                                             |
+| End-to-end tests      | `npm run test:e2e` (builds the app first)                              |
 | Typecheck everything  | `npm run typecheck`                                                    |
 | Typecheck the app     | `npm -w apps/desktop run typecheck:web` (or `typecheck:node`)          |
 | Style (Biome)         | `npm run lint` (check) / `npm run lint:fix` (format and fix)           |
@@ -33,6 +34,7 @@ Run from the repo root. CI runs lint, typecheck, tests, `lint:arch` and a gitlea
 | Need                                                 | File                                  |
 | ---------------------------------------------------- | ------------------------------------- |
 | Launch, screenshot or click through the running app  | `.agents/skills/run-desktop/SKILL.md` |
+| End-to-end tests: harness, journeys, CI              | `docs/testing.md`                     |
 | Contexts, layers, import rules, adding a context     | `docs/architecture.md`                |
 | Main process, IPC, renderer, screens, `lib/` modules | `docs/desktop-app.md`                 |
 | Anytype API v2 behaviour the adapters rely on        | `docs/anytype-api.md`                 |

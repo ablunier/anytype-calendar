@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    // As in tsconfig.node.json: composite needs somewhere to emit, and nothing uses it.
+    "outDir": "dist/tsc-e2e",
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "resolveJsonModule": true
+  },
+  "include": ["playwright.config.ts", "e2e/**/*", "src/renderer/src/i18n/locales/en.json"]
+}

@@ -120,6 +120,7 @@ Run these from the repo root:
 | -------------------------- | ------------------------------------------------------------------------------------- |
 | `npm run dev`              | Start electron-vite and Electron with hot module reload                               |
 | `npm test`                 | Run Vitest: domain, application, infrastructure, renderer, components and main tests  |
+| `npm run test:e2e`         | Build the app and drive it with Playwright under the fake Anytype                     |
 | `npm run typecheck`        | Typecheck the whole monorepo                                                          |
 | `npm run lint`             | Check formatting and lint rules with Biome (`lint:fix` fixes them)                    |
 | `npm run lint:arch`        | Check the layering rules with dependency-cruiser                                      |
