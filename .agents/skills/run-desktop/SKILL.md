@@ -102,6 +102,8 @@ npm test && npm run typecheck && npm run lint:arch
 
 These are vitest over `packages/*`, the renderer's `lib/` and main's pure glue, `tsc -b`,
 and the dependency-cruiser check. `lint:arch` first needs `npm run lint:arch:setup` once.
+A flow worth keeping goes in the Playwright end-to-end tests (`npm run test:e2e`, see
+`docs/testing.md`), not in a script over this driver.
 
 ## Gotchas
 

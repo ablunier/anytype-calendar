@@ -8,6 +8,7 @@
     { "path": "./packages/schema" },
     { "path": "./apps/desktop/tsconfig.node.json" },
     { "path": "./apps/desktop/tsconfig.web.json" },
+    { "path": "./apps/desktop/tsconfig.e2e.json" },
     { "path": "./apps/desktop/tsconfig.integration.json" }
   ]
 }

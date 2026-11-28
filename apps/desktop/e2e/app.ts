@@ -1,0 +1,95 @@
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { IN_MEMORY_AUTH_ACCEPTED_API_KEY } from '@anytype-calendar/auth/infrastructure'
+import { _electron, test as base, type ElectronApplication, expect, type Page } from '@playwright/test'
+import en from '../src/renderer/src/i18n/locales/en.json'
+
+/** The copy the tests find elements by, so a reworded label never needs editing here too. */
+export const copy = en
+
+const BUILT_MAIN = join(__dirname, '../out/main/index.js')
+
+export interface CalendarApp {
+  window: Page
+  /** Keeps the profile for the next launch. */
+  quit(): Promise<void>
+}
+
+interface Fixtures {
+  /** Every launch in one test shares its profile, so a second launch is a relaunch. */
+  launch(): Promise<CalendarApp>
+}
+
+export const test = base.extend<Fixtures>({
+  // biome-ignore lint/correctness/noEmptyPattern: Playwright reads a fixture's dependencies from this pattern, and it needs none.
+  launch: async ({}, use, testInfo) => {
+    const profile = await mkdtemp(join(tmpdir(), 'anytype-calendar-e2e-'))
+    const running = new Map<ElectronApplication, string | undefined>()
+    let launches = 0
+
+    // Electron's context is not one Playwright's `trace` option reaches, so each launch
+    // records its own; `preserveOutput` drops them when the test passes.
+    const quit = async (app: ElectronApplication): Promise<void> => {
+      const trace = running.get(app)
+      running.delete(app)
+      try {
+        if (trace) await app.context().tracing.stop({ path: trace })
+      } finally {
+        await app.close()
+      }
+    }
+
+    await use(async () => {
+      const env = { ...process.env }
+      // Electron set to plain Node mode would never open a window, and a dev server's URL
+      // would load in place of the build.
+      delete env.ELECTRON_RUN_AS_NODE
+      delete env.ELECTRON_RENDERER_URL
+      const app = await _electron.launch({
+        args: [BUILT_MAIN, '--lang=en-US'],
+        env: {
+          ...env,
+          ANYTYPE_CALENDAR_FAKE_AUTH: '1',
+          ANYTYPE_CALENDAR_USER_DATA: profile,
+          LANG: 'en_US.UTF-8',
+        },
+      })
+      running.set(app, undefined)
+      const window = await app.firstWindow()
+      // The window is created hidden and shown on `ready-to-show`. A trace's screencast on a
+      // window not yet shown can keep that event from ever firing, so recording waits for it.
+      await expect
+        .poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().every((w) => w.isVisible())), {
+          // Main restores the session and loads preferences first; a cold CI runner is slow.
+          timeout: 30_000,
+        })
+        .toBe(true)
+      await app.context().tracing.start({ screenshots: true, snapshots: true })
+      running.set(app, testInfo.outputPath(`trace-launch-${++launches}.zip`))
+      return {
+        window,
+        quit: () => quit(app),
+      }
+    })
+
+    // A crashed app must not keep the profile, which holds the fake key, on disk.
+    for (const app of running.keys()) await quit(app).catch(() => {})
+    await rm(profile, { recursive: true, force: true })
+  },
+})
+
+/** Ends with the calendar on screen: onboarding is skipped. */
+export async function signInWithApiKey(window: Page): Promise<void> {
+  await window.getByRole('button', { name: copy.auth.start.pasteItInstead }).click()
+  await window.getByRole('textbox', { name: copy.auth.apiKey.label }).fill(IN_MEMORY_AUTH_ACCEPTED_API_KEY)
+  await window.getByRole('button', { name: copy.auth.apiKey.connect }).click()
+  await window.getByRole('button', { name: copy.auth.success.continue }).click()
+  await window.getByRole('button', { name: copy.onboarding.skip, exact: true }).click()
+}
+
+export async function openSettings(window: Page): Promise<void> {
+  await window.getByRole('button', { name: copy.calendar.topbar.settings, exact: true }).click()
+}
+
+export { expect }

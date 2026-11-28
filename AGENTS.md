@@ -10,7 +10,7 @@ Electron + React desktop calendar over the Anytype local API. npm workspaces mon
 
 ## Commands
 
-Run from the repo root. CI runs lint, typecheck, tests, `lint:arch` and a gitleaks scan of the whole history; allowlist a false positive in `.gitleaks.toml`.
+Run from the repo root. CI runs lint, typecheck, tests, `lint:arch`, the end-to-end tests (not on a draft PR) and a gitleaks scan of the whole history; allowlist a false positive in `.gitleaks.toml`.
 
 | Task                  | Command                                                                |
 | --------------------- | ---------------------------------------------------------------------- |
@@ -18,6 +18,7 @@ Run from the repo root. CI runs lint, typecheck, tests, `lint:arch` and a gitlea
 | Test one layer        | `npx vitest run --project domain`                                      |
 | Test everything       | `npm test`                                                             |
 | Integration tests     | `npm run test:integration`                                             |
+| End-to-end tests      | `npm run test:e2e` (builds the app first)                              |
 | Typecheck everything  | `npm run typecheck`                                                    |
 | Typecheck the app     | `npm -w apps/desktop run typecheck:web` (or `typecheck:node`); not the integration tests |
 | Style (Biome)         | `npm run lint` (check) / `npm run lint:fix` (format and fix)           |

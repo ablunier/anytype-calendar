@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+    # ready_for_review runs the e2e job, which a draft skips.
+    types: [opened, synchronize, reopened, ready_for_review]
 
 jobs:
   ci:
@@ -54,20 +56,50 @@ jobs:
       - name: Scan the history for secrets
         run: ./gitleaks git --redact --exit-code 1 --no-banner .
 
+  # Too slow to repeat on every push to a draft, so a draft skips it until it is marked ready.
+  e2e:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26.8.1'
+          cache: npm
+
+      - run: npm ci
+
+      # Electron needs a display, and segfaults under Chromium's own headless mode.
+      - run: xvfb-run --auto-servernum npm run test:e2e
+
+      # Traces exist only for a failed test (preserveOutput), and one that passed on its retry
+      # leaves the job green, so this runs whatever the outcome.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: playwright-traces
+          path: apps/desktop/test-results/
+          if-no-files-found: ignore
+
   # The one check for branch protection to require, so adding a job never means editing the ruleset.
   # always() makes it report a failure when a needed job fails or is skipped, instead of skipping and
   # leaving the required check pending.
   required:
-    needs: [ci, secrets]
+    needs: [ci, secrets, e2e]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      # e2e skips itself on a draft PR, which cannot be merged anyway; anywhere else a skip
+      # means it never ran.
       - name: Fail unless every needed job succeeded
         env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
+          NEEDS: ${{ toJSON(needs) }}
+          DRAFT: ${{ github.event.pull_request.draft == true }}
         run: |
-          echo "Results: $RESULTS"
-          for result in $RESULTS; do
-            [ "$result" = success ] || exit 1
-          done
+          echo "$NEEDS" | jq -c 'map_values(.result)'
+          echo "$NEEDS" | jq -e --arg draft "$DRAFT" '
+            to_entries | all(.value.result == "success"
+              or (.key == "e2e" and .value.result == "skipped" and $draft == "true"))' > /dev/null

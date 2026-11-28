@@ -26,7 +26,11 @@ Standard electron-vite three-process layout:
   `<userData>/credential.bin`, encrypted with `safeStorage`
   (`EncryptedFileCredentialRepository`). Without OS encryption it falls back to the
   in-memory repository; on Linux's `basic_text` backend it persists anyway, with a
-  warning. Every context's Anytype gateway shares one `AnytypeClient`. Schema and events
+  warning. Electron reports no encryption at all on that backend unless allowed to use it,
+  which `index.ts` does only under `ANYTYPE_CALENDAR_USER_DATA`, so a real Linux user without
+  a keyring keeps the key in memory: a file sealed by a keyring that is missing for one launch
+  would otherwise fail to decrypt and be overwritten. Every
+  context's Anytype gateway shares one `AnytypeClient`. Schema and events
   each read the key through their own port (`SchemaApiKeys`, `EventsApiKeys`),
   which `compose-auth.ts` adapts from auth's credential repository as `apiKeys`; events reads
   which types go on the calendar through `EventsSourceSelection`, adapted from schema's
@@ -106,7 +110,11 @@ Standard electron-vite three-process layout:
   (the design's sample month, seeded around the current month; it ignores the window and
   returns every object of a source, as the port allows), and `InMemoryFeedsGateway`, which
   answers any `.ics` address with a sample feed (a weekly meeting with one week moved and one
-  skipped, an all-day holiday and a call in New York's time), kept in `feeds-fake.json`. The schema selection is plain
+  skipped, an all-day holiday and a call in New York's time), kept in `feeds-fake.json`.
+  `ANYTYPE_CALENDAR_USER_DATA=<dir>`, for tests only and ignored in a packaged app, points
+  `userData` at that directory before `ready` and lets `safeStorage` use `basic_text`, so
+  the end-to-end tests each start from an empty profile and never touch the real one (see
+  `docs/testing.md`). The schema selection is plain
   JSON in `<userData>/schema-selection.json` (`schema-selection-fake.json` in fake mode,
   since the fake space ids are not real ones), loaded alongside the key before the first
   window opens. A missing or unreadable file means onboarding was never done. The local API cannot revoke
