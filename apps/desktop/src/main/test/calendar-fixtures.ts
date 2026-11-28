@@ -2,14 +2,13 @@ import type { SchemaSelection } from '@anytype-calendar/schema/domain'
 import { IpcChannel } from '@shared/ipc'
 import { type CalendarHarness, FAKE_ANYTYPE_CODE } from './calendar-harness'
 
-/** Signs in with the fake Anytype's code, and waits for the reads that starts. */
 export async function signInWithFakeCode(calendar: CalendarHarness): Promise<void> {
   await calendar.invoke(IpcChannel.authStart)
   await calendar.invoke(IpcChannel.authSubmitCode, FAKE_ANYTYPE_CODE)
   await calendar.settle()
 }
 
-/** The fake Anytype's Personal space's meetings, drawn as a range with times, and its tasks by due date. */
+// Keyed to the fake Anytype's own spaces and types.
 export const PERSONAL_MEETINGS_AND_TASKS: SchemaSelection = {
   spaceIds: ['sp_personal'],
   types: [

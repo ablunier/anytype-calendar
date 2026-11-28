@@ -16,13 +16,23 @@ import { type CalendarHarness, setUpCalendarHarness } from '../test/calendar-har
 
 const { launch } = setUpCalendarHarness()
 
-const SPAN = spanFor('month', localDate(Date.now()), 0, 7)
-const monthDate = (day: number) => `${localDate(Date.now()).slice(0, 8)}${String(day).padStart(2, '0')}`
+const TODAY = localDate(Date.now())
+const SPAN = spanFor('month', TODAY, 0, 7)
+const [YEAR, MONTH] = TODAY.split('-')
+const monthDate = (day: number) => `${YEAR}-${MONTH}-${String(day).padStart(2, '0')}`
 
 const eventsReply = async (calendar: CalendarHarness) => (await calendar.invoke(IpcChannel.eventsGet)) as EventsSnapshot
 
 const latestBroadcast = (calendar: CalendarHarness) =>
   (calendar.broadcasts(IpcChannel.eventsChanged) as EventsSnapshot[]).at(-1) as EventsSnapshot
+
+/** The event as the reply to `eventsGet` and as the latest broadcast both draw it. */
+async function eventAfterEdit(calendar: CalendarHarness, title: string) {
+  const inReply = eventTitled(eventsFor(await eventsReply(calendar), SPAN), title)
+  const inBroadcast = eventTitled(eventsFor(latestBroadcast(calendar), SPAN), title)
+  expect(inBroadcast).toEqual(inReply)
+  return inBroadcast
+}
 
 const eventTitled = (events: CalendarEvent[] | null, title: string) => events?.find((event) => event.title === title)
 
@@ -48,14 +58,14 @@ describe('loading a span', () => {
   })
 
   test('is refused for a value that is not a span', async () => {
-    const calendar = await launchWithSpan()
+    const calendar = await launch()
 
     await expect(calendar.invoke(IpcChannel.eventsShowSpan, { kind: 'fortnight' })).rejects.toThrow('not a span')
   })
 })
 
 describe('editing events', () => {
-  test('creating an event adds it to the broadcast span', async () => {
+  test('creating an event adds it to the reply and the broadcast span', async () => {
     const calendar = await launchWithSpan()
     const meeting = typesFor((await calendar.invoke(IpcChannel.schemaGet)) as SchemaSnapshot).find(
       ({ key }) => key === 'sp_personal:meeting',
@@ -69,17 +79,18 @@ describe('editing events', () => {
     await calendar.settle()
 
     expect((outcome as EventsEditResult).ok).toBe(true)
-    expect(eventTitled(eventsFor(latestBroadcast(calendar), SPAN), 'Dentist')).toMatchObject({
+    expect(await eventAfterEdit(calendar, 'Dentist')).toMatchObject({
       date: monthDate(15),
       time: '10:00',
       type: 'sp_personal:meeting',
     })
   })
 
-  test('rescheduling an event moves it in the broadcast span', async () => {
+  test('rescheduling an event moves it in the reply and the broadcast span', async () => {
     const calendar = await launchWithSpan()
     const standup = eventTitled(eventsFor(await eventsReply(calendar), SPAN), 'Standup')
     if (!standup) throw new Error('the span has no Standup')
+    expect(standup).toMatchObject({ date: monthDate(5), time: '09:00' })
 
     const outcome = await calendar.invoke(
       IpcChannel.eventsReschedule,
@@ -88,13 +99,13 @@ describe('editing events', () => {
     await calendar.settle()
 
     expect((outcome as EventsEditResult).ok).toBe(true)
-    expect(eventTitled(eventsFor(latestBroadcast(calendar), SPAN), 'Standup')).toMatchObject({
+    expect(await eventAfterEdit(calendar, 'Standup')).toMatchObject({
       date: monthDate(20),
       time: '08:00',
     })
   })
 
-  test('marking a task done shows it done in the broadcast span', async () => {
+  test('marking a task done shows it done in the reply and the broadcast span', async () => {
     const calendar = await launchWithSpan()
     const task = eventTitled(eventsFor(await eventsReply(calendar), SPAN), 'Close the week')
     if (!task) throw new Error('the span has no Close the week')
@@ -104,7 +115,7 @@ describe('editing events', () => {
     await calendar.settle()
 
     expect((outcome as EventsEditResult).ok).toBe(true)
-    expect(eventTitled(eventsFor(latestBroadcast(calendar), SPAN), 'Close the week')?.done).toBe(true)
+    expect((await eventAfterEdit(calendar, 'Close the week'))?.done).toBe(true)
   })
 
   test('an edit is refused while signed out', async () => {
