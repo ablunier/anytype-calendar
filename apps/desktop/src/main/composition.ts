@@ -14,6 +14,8 @@ import { composePreferences } from './preferences/compose-preferences'
 import { composeSchema } from './schema/compose-schema'
 import { composeUpdates } from './updates/compose-updates'
 
+export type CalendarServices = ReturnType<typeof composeServices>
+
 /**
  * Each context's module chooses its adapters; this calls them all, once the app is ready:
  * safeStorage needs that.
@@ -55,4 +57,23 @@ export function composeServices(platform: CalendarPlatform) {
   linkContexts({ ...auth, ...schema, ...events, showFeedsForSpan: feeds.showFeedsForSpan })
 
   return { auth, schema, events, feeds, preferences, updates }
+}
+
+export async function restoreServices({ auth, schema, feeds, preferences }: CalendarServices): Promise<void> {
+  // The span a launch opens on is read from these three, and restoring the session is what
+  // starts that first load, so they have to be in place before it runs. The feeds are drawn
+  // over that span too, before Anytype has been asked anything.
+  await Promise.all([preferences.calendarView.load(), preferences.weekStart.load(), preferences.agendaDays.load()])
+  feeds.showFeedsForSpan()
+  await Promise.all([
+    auth.restoreAuthSession.execute(),
+    schema.loadSchemaSelection.execute(),
+    preferences.theme.load(),
+    preferences.language.load(),
+    preferences.weekNumbers.load(),
+    preferences.calendarVisibility.load(),
+    preferences.timeFormat.load(),
+    // Only the copies cached at the last read: the network is asked once a window is open.
+    feeds.loadFeeds.execute(),
+  ])
 }

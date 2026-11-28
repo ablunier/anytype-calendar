@@ -117,6 +117,15 @@ module.exports = {
       to: { path: '^(?:apps/desktop/src/renderer/src/test/|node_modules/(?:@testing-library/|jsdom/))' }
     },
     {
+      name: 'main-no-test-helpers',
+      comment:
+        'The integration harness composes the app over the fake Anytype and a fake encryption, ' +
+        'and imports Vitest; a main module importing it would ship all three in the main bundle.',
+      severity: 'error',
+      from: { path: '^apps/desktop/src/main/', pathNot: '^apps/desktop/src/main/test/' },
+      to: { path: '^(?:apps/desktop/src/main/test/|node_modules/vitest/)' }
+    },
+    {
       name: 'no-circular',
       comment: 'Circular imports make the layering unenforceable and break incremental builds.',
       severity: 'error',

@@ -57,6 +57,8 @@ const componentsProject = {
   },
 }
 
+const integrationTests = 'apps/desktop/src/main/**/*.integration.test.ts'
+
 // The main process's pure glue — the modules under test import neither Electron nor Node
 // core — with the aliases of electron.vite.config.ts's `main` block.
 const mainProject = {
@@ -68,6 +70,23 @@ const mainProject = {
     root: __dirname,
     environment: 'node' as const,
     include: ['apps/desktop/src/main/**/*.test.ts'],
+    exclude: [...configDefaults.exclude, integrationTests],
+  },
+}
+
+// The real composition and IPC handlers, over temporary userData directories and the fake
+// Anytype, with every reply read through the renderer's own mappers: hence its aliases too.
+const integrationProject = {
+  resolve: { alias: rendererAlias },
+  test: {
+    name: 'integration',
+    root: __dirname,
+    environment: 'node' as const,
+    include: [integrationTests],
+    // The fake Anytype's latencies are real time: a restart test runs close to Vitest's 5 s
+    // default. Well above the harness's own settle timeout, so a stuck settle names itself.
+    testTimeout: 20_000,
+    hookTimeout: 20_000,
   },
 }
 
@@ -92,6 +111,7 @@ export default defineConfig({
       rendererProject,
       componentsProject,
       mainProject,
+      integrationProject,
       skillsProject,
     ],
   },
