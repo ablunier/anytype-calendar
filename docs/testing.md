@@ -110,10 +110,12 @@ npm -w apps/desktop exec -- playwright test --repeat-each=5  # hunt for a flake
   written out, so a reworded label never needs editing in a spec too. A checkbox is
   toggled with Space: the native box is visually hidden under its label.
 - **Sign-in steps** (`e2e/app.ts`): `signInWithApiKey` skips onboarding, and
-  `signInWithSchemaPicked` picks the fake account's Personal space and its Meeting type, so a
-  journey starts on the month grid with sample events. The fake gateway seeds the month the app
+  `signInWithSchemaPicked` picks the fake account's Personal space and a type (a Meeting by
+  default, `TASK` where the journey marks an event done), so a journey starts on the month grid
+  with sample events. The fake gateway seeds the month the app
   starts in, and its neighbours, from the real clock: a spec reads only titles seeded on days
   every month has, and never assumes which day today is or that a week view stays in the month.
+  A journey that must work from today's date, like creating an event, stays within day 28.
 - **Traces.** Each launch records a Playwright trace from the moment its window shows
   (`test-results/<test>/trace-launch-<n>.zip`), kept only for a failing test. Open one with
   `npx playwright show-trace <file>`. Recording starts only after the window is visible:
