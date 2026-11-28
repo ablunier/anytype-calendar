@@ -103,7 +103,10 @@ Standard electron-vite three-process layout:
   (the design's sample month, seeded around the current month; it ignores the window and
   returns every object of a source, as the port allows), and `InMemoryFeedsGateway`, which
   answers any `.ics` address with a sample feed (a weekly meeting with one week moved and one
-  skipped, an all-day holiday and a call in New York's time), kept in `feeds-fake.json`. The schema selection is plain
+  skipped, an all-day holiday and a call in New York's time), kept in `feeds-fake.json`.
+  `ANYTYPE_CALENDAR_USER_DATA=<dir>`, for tests only, points `userData` at that directory
+  before `ready`, so the end-to-end tests each start from an empty profile and never touch the
+  real one (see `docs/testing.md`). The schema selection is plain
   JSON in `<userData>/schema-selection.json` (`schema-selection-fake.json` in fake mode,
   since the fake space ids are not real ones), loaded alongside the key before the first
   window opens. A missing or unreadable file means onboarding was never done. The local API cannot revoke

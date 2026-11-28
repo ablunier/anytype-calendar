@@ -14,6 +14,11 @@ import { handleSquirrelEvent, squirrelAppUserModelId } from './squirrel-startup'
 import { startUpdates } from './updates/auto-update'
 import { registerUpdateIpc } from './updates/update-ipc'
 
+// End-to-end tests give each run an empty profile. Set before `ready`, so Chromium's own
+// storage moves there too, not only the app's files.
+const userDataOverride = process.env.ANYTYPE_CALENDAR_USER_DATA
+if (userDataOverride) app.setPath('userData', userDataOverride)
+
 const isSquirrelEvent = handleSquirrelEvent()
 
 function createWindow(): void {
