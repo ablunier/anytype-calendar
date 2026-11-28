@@ -1,8 +1,9 @@
 # Testing
 
 The tests form a pyramid: many fast unit tests at the bottom, fewer integration tests above
-them, and a handful of end-to-end tests at the top. Each layer is a set of Vitest projects
-(`vitest.config.ts`), and `npm test` runs them all.
+them, and a handful of end-to-end tests at the top, through the packaged app. The end-to-end
+layer is not built yet. The other two are sets of Vitest projects (`vitest.config.ts`), and
+`npm test` runs them all.
 
 **Put an edge case as low in the pyramid as it can go.** A wrong code, a malformed date or a
 failed read is tested where the rule that handles it lives, usually a domain or application
@@ -51,11 +52,17 @@ at its top. Each test then gets its own temporary `userData` directory and the f
 (it stubs `ANYTYPE_CALENDAR_FAKE_AUTH=1`; `FAKE_ANYTYPE_CODE` is the code it accepts), and
 `launch()` composes the app over that directory with a fake encryption capability and a
 recording `CalendarIpcRegistrar`, registers every handler (`registerCalendarIpc`) and runs the
-restore a launch does (`restoreServices`). A second `launch()` in the same test is a restart.
-After each test, every app launched is settled and the directory removed: signing in starts a
-schema sync and a span load in the background, and one that saved after its directory was gone
-would recreate it. The fake Anytype's latencies are real time, which is why the layer takes
-seconds, not milliseconds.
+restore a launch does (`restoreServices`). Replies and broadcasts pass through
+`structuredClone`, as Electron's IPC does, so one it cannot send fails here too.
+
+Signing in starts reads in the background: a schema sync, a span load and, for a restored key,
+an access check. `settle()` waits until every one of them, and any they start, has finished.
+Call it before a second `launch()` in the same test, which is a restart, so the first app's
+writes are on disk; and before checking what a background read fills in, such as a restored
+session's access. After each test every app launched is settled and the directory removed,
+even when a settle fails, since a read that saved after its directory was gone would recreate
+it. The fake Anytype's latencies are real time, which is why the layer takes seconds, not
+milliseconds, and why its project allows each test 20 s.
 
 Run them:
 
@@ -65,4 +72,5 @@ npx vitest run apps/desktop/src/main/auth/auth.integration.test.ts
 ```
 
 They are type-checked by `apps/desktop/tsconfig.integration.json`, which references the node
-and web projects, since the tests import from both. `tsconfig.node.json` leaves them out.
+and web projects, since the tests import from both. `tsconfig.node.json` leaves them out, so
+only the root `npm run typecheck` checks them, not `npm -w apps/desktop run typecheck`.

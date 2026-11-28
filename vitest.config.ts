@@ -83,6 +83,10 @@ const integrationProject = {
     root: __dirname,
     environment: 'node' as const,
     include: [integrationTests],
+    // The fake Anytype's latencies are real time: a restart test runs close to Vitest's 5 s
+    // default. Well above the harness's own settle timeout, so a stuck settle names itself.
+    testTimeout: 20_000,
+    hookTimeout: 20_000,
   },
 }
 

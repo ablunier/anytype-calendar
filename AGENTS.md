@@ -19,7 +19,7 @@ Run from the repo root. CI runs lint, typecheck, tests, `lint:arch` and a gitlea
 | Test everything       | `npm test`                                                             |
 | Integration tests     | `npm run test:integration`                                             |
 | Typecheck everything  | `npm run typecheck`                                                    |
-| Typecheck the app     | `npm -w apps/desktop run typecheck:web` (or `typecheck:node`)          |
+| Typecheck the app     | `npm -w apps/desktop run typecheck:web` (or `typecheck:node`); not the integration tests |
 | Style (Biome)         | `npm run lint` (check) / `npm run lint:fix` (format and fix)           |
 | Layering rules        | `npm run lint:arch`                                                    |
 | Run the app           | `env -u ELECTRON_RUN_AS_NODE npm run dev`                              |

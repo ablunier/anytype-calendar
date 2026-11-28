@@ -2,15 +2,15 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
+import { IN_MEMORY_AUTH_ACCEPTED_CODE } from '@anytype-calendar/auth/infrastructure'
 import { afterEach, beforeEach, vi } from 'vitest'
 import { registerCalendarIpc } from '../calendar-ipc'
 import { type CalendarServices, composeServices, restoreServices } from '../composition'
 import type { CalendarEncryption, CalendarIpcRegistrar, CalendarPlatform } from '../platform'
 
-/** The code the fake Anytype accepts. */
-export const FAKE_ANYTYPE_CODE = '2749'
+export const FAKE_ANYTYPE_CODE = IN_MEMORY_AUTH_ACCEPTED_CODE
 
-type Handler = (event: unknown, ...args: unknown[]) => unknown
+type Handler = Parameters<CalendarIpcRegistrar['handle']>[1]
 
 export interface CalendarHarness {
   /** Rejects for a channel nothing handles, as `ipcRenderer.invoke` does. */
@@ -21,16 +21,13 @@ export interface CalendarHarness {
   settle(): Promise<void>
 }
 
-export interface CalendarHarnessRun {
+export interface CalendarLauncher {
   /** A second launch in the same test reuses its `userData`, as a restart does. */
   launch(): Promise<CalendarHarness>
 }
 
-const SETTLE_POLL_MS = 20
 /** Longer than any of the fake Anytype's latencies: past it, a read is stuck. */
 const SETTLE_TIMEOUT_MS = 5_000
-/** Lets a save a settled read started reach the disk. */
-const SETTLE_GRACE_MS = 50
 
 const SEALED_PREFIX = 'sealed:'
 
@@ -50,7 +47,7 @@ const fakeEncryption: CalendarEncryption = {
  * Call at the top of a test file. Each test gets its own temporary `userData` and the fake
  * Anytype, and after it every app launched is settled and the directory removed.
  */
-export function setUpCalendarHarness(): CalendarHarnessRun {
+export function setUpCalendarHarness(): CalendarLauncher {
   let userData: string | null = null
   const launched: CalendarHarness[] = []
 
@@ -60,10 +57,13 @@ export function setUpCalendarHarness(): CalendarHarnessRun {
   })
 
   afterEach(async () => {
-    await Promise.all(launched.splice(0).map((calendar) => calendar.settle()))
-    if (userData) await rm(userData, { recursive: true, force: true })
-    userData = null
-    vi.unstubAllEnvs()
+    try {
+      await Promise.all(launched.splice(0).map((calendar) => calendar.settle()))
+    } finally {
+      if (userData) await rm(userData, { recursive: true, force: true })
+      userData = null
+      vi.unstubAllEnvs()
+    }
   })
 
   return {
@@ -84,17 +84,20 @@ async function launchCalendar(userDataPath: string): Promise<CalendarHarness> {
     encryption: fakeEncryption,
   }
   const handlers = new Map<string, Handler>()
-  const sent: { channel: string; payload: unknown }[] = []
+  const broadcastsSent: { channel: string; payload: unknown }[] = []
+  // Electron sends replies and broadcasts by structured clone, so a value it cannot clone
+  // fails here too, and a payload mutated after it was sent keeps the shape it was sent with.
   const ipc: CalendarIpcRegistrar = {
     handle: (channel, handler) => {
       if (handlers.has(channel)) throw new Error(`a second handler for ${channel}`)
       handlers.set(channel, handler)
     },
-    broadcast: (channel, payload) => sent.push({ channel, payload }),
+    broadcast: (channel, payload) => broadcastsSent.push({ channel, payload: structuredClone(payload) }),
     onWindowFocus: () => {},
   }
 
   const services = composeServices(platform)
+  const backgroundRuns = trackBackgroundRuns(services)
   registerCalendarIpc(ipc, services, {
     writeClipboard: () => {},
     openExternal: async () => {},
@@ -105,29 +108,51 @@ async function launchCalendar(userDataPath: string): Promise<CalendarHarness> {
     invoke: async (channel, ...args) => {
       const handler = handlers.get(channel)
       if (!handler) throw new Error(`no handler for ${channel}`)
-      return handler({}, ...args)
+      return structuredClone(await handler({}, ...args))
     },
-    broadcasts: (channel) => sent.filter((message) => message.channel === channel).map(({ payload }) => payload),
-    settle: () => settle(services),
+    broadcasts: (channel) =>
+      broadcastsSent.filter((message) => message.channel === channel).map(({ payload }) => payload),
+    settle: () => backgroundRuns.settle(),
   }
 }
 
-async function settle({ auth, schema, events }: CalendarServices): Promise<void> {
-  const busy = (): boolean => {
-    const session = auth.authSession.get()
-    return (
-      session.phase === 'verifying' ||
-      session.phase === 'verifying-key' ||
-      // A restored key's access is checked in the background.
-      (session.phase === 'connected' && session.access === null) ||
-      schema.schemaState.get().phase === 'syncing' ||
-      events.eventsState.get().phase === 'loading'
-    )
+interface Run {
+  execute(...args: never[]): Promise<unknown>
+}
+
+/**
+ * The runs `linkContexts` starts without awaiting, wrapped in place so every caller, the links
+ * included, goes through the wrapper. Settling awaits each one still running, and those they
+ * start in turn, rather than reading each context's phases.
+ */
+function trackBackgroundRuns({ auth, schema, events }: CalendarServices): { settle(): Promise<void> } {
+  const running = new Set<Promise<unknown>>()
+  const runs: Run[] = [
+    auth.checkAuthAccess,
+    auth.signOutOfAuth,
+    schema.schemaSync,
+    schema.rekeySchemaSelection,
+    events.loadEventsSpan,
+  ]
+  for (const run of runs) {
+    const execute = run.execute.bind(run)
+    run.execute = (...args) => {
+      const result = execute(...args)
+      running.add(result)
+      const forget = () => running.delete(result)
+      result.then(forget, forget)
+      return result
+    }
   }
-  const deadline = Date.now() + SETTLE_TIMEOUT_MS
-  while (busy()) {
-    if (Date.now() > deadline) throw new Error('the calendar did not settle')
-    await sleep(SETTLE_POLL_MS)
+
+  return {
+    settle: async () => {
+      const deadline = Date.now() + SETTLE_TIMEOUT_MS
+      while (running.size > 0) {
+        const left = deadline - Date.now()
+        if (left <= 0) throw new Error('the calendar did not settle')
+        await Promise.race([Promise.allSettled([...running]), sleep(left)])
+      }
+    },
   }
-  await sleep(SETTLE_GRACE_MS)
 }

@@ -22,11 +22,13 @@ describe('signing in by code', () => {
 
     await calendar.invoke(IpcChannel.authStart)
 
-    expect(sessionBroadcasts(calendar).map(authViewFor).at(-1)).toEqual({
+    const prompt = sessionBroadcasts(calendar).map(authViewFor).at(-1)
+    expect(prompt).toEqual({
       stage: 'code',
       challengeId: expect.stringMatching(/^ch_/),
       expiresAt: expect.any(Number),
     })
+    expect(authViewFor(await sessionReply(calendar))).toEqual(prompt)
   })
 
   test('the code from Anytype connects, and the session broadcast carries the key hint', async () => {
