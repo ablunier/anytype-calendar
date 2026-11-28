@@ -79,13 +79,39 @@ export const test = base.extend<Fixtures>({
   },
 })
 
-/** Ends with the calendar on screen: onboarding is skipped. */
-export async function signInWithApiKey(window: Page): Promise<void> {
+async function connectWithApiKey(window: Page): Promise<void> {
   await window.getByRole('button', { name: copy.auth.start.pasteItInstead }).click()
   await window.getByRole('textbox', { name: copy.auth.apiKey.label }).fill(IN_MEMORY_AUTH_ACCEPTED_API_KEY)
   await window.getByRole('button', { name: copy.auth.apiKey.connect }).click()
   await window.getByRole('button', { name: copy.auth.success.continue }).click()
+}
+
+/** Ends with the calendar on screen: onboarding is skipped. */
+export async function signInWithApiKey(window: Page): Promise<void> {
+  await connectWithApiKey(window)
   await window.getByRole('button', { name: copy.onboarding.skip, exact: true }).click()
+}
+
+/** The fake account's Personal space and its Meeting type, whose objects are seeded on days 2 to 23 of the month. */
+export const PICKED_SPACE = 'Personal'
+export const PICKED_TYPE = 'Meeting'
+
+/** Ends with the calendar on screen, showing the picked type's sample events. */
+export async function signInWithSchemaPicked(window: Page): Promise<void> {
+  await connectWithApiKey(window)
+  const space = window.getByRole('checkbox', { name: PICKED_SPACE, exact: true })
+  const type = window.getByRole('checkbox', {
+    name: copy.common.showTypeObjects.replace('{{label}}', PICKED_TYPE),
+    exact: true,
+  })
+  // The native box is visually hidden under its label, so Space toggles it.
+  for (const box of [space, type]) {
+    if (await box.isChecked()) continue
+    await box.focus()
+    await box.press('Space')
+    await expect(box).toBeChecked()
+  }
+  await window.getByRole('button', { name: copy.onboarding.continue, exact: true }).click()
 }
 
 export async function openSettings(window: Page): Promise<void> {
