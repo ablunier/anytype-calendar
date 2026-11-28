@@ -88,10 +88,16 @@ flow belongs here; its edge cases go as low in the pyramid as they can.
 
 ```sh
 npm run test:e2e                                             # build, then every spec
+npm run test:e2e:hidden                                      # the same, on a virtual display (Linux)
 npm -w apps/desktop exec -- playwright test session          # one spec, against the last build
 npm -w apps/desktop exec -- playwright test --repeat-each=5  # hunt for a flake
 ```
 
+- **Off screen.** Each launch opens a real window and takes focus. `test:e2e:hidden` runs
+  the specs inside `xvfb-run` (from the `xvfb` package), as CI does, so you can keep working while
+  they run. On Linux the harness launches with `--ozone-platform=x11`: on a Wayland session
+  Electron would otherwise reach the compositor through its default socket, even with
+  `WAYLAND_DISPLAY` unset, and open its window on the real screen.
 - **The harness** (`e2e/app.ts`) gives each test a `launch()` fixture. Every launch starts
   the built `out/main/index.js` with `ANYTYPE_CALENDAR_FAKE_AUTH=1`, `--lang=en-US` and
   `LANG=en_US.UTF-8`, on a temporary profile the test owns: `ANYTYPE_CALENDAR_USER_DATA`

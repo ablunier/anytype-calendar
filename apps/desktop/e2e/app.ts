@@ -47,7 +47,9 @@ export const test = base.extend<Fixtures>({
       delete env.ELECTRON_RUN_AS_NODE
       delete env.ELECTRON_RENDERER_URL
       const app = await _electron.launch({
-        args: [BUILT_MAIN, '--lang=en-US'],
+        // On Wayland, Electron finds the session's default socket even with WAYLAND_DISPLAY
+        // unset, so only X11 keeps a run under `xvfb-run` off the real screen.
+        args: [BUILT_MAIN, '--lang=en-US', ...(process.platform === 'linux' ? ['--ozone-platform=x11'] : [])],
         env: {
           ...env,
           ANYTYPE_CALENDAR_FAKE_AUTH: '1',
