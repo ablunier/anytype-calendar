@@ -2,10 +2,17 @@ import type { SchemaSelection } from '@anytype-calendar/schema/domain'
 import { IpcChannel } from '@shared/ipc'
 import { type CalendarHarness, FAKE_ANYTYPE_CODE } from './calendar-harness'
 
-export async function signInWithFakeCode(calendar: CalendarHarness): Promise<void> {
+/** `settle: false` returns at once, for a test that reads what the sign-in has not yet finished. */
+export async function signInWithFakeCode(calendar: CalendarHarness, { settle = true } = {}): Promise<void> {
   await calendar.invoke(IpcChannel.authStart)
   await calendar.invoke(IpcChannel.authSubmitCode, FAKE_ANYTYPE_CODE)
-  await calendar.settle()
+  if (settle) await calendar.settle()
+}
+
+export function latestBroadcast<T>(calendar: CalendarHarness, channel: string): T {
+  const broadcasts = calendar.broadcasts(channel)
+  if (broadcasts.length === 0) throw new Error(`nothing was broadcast on ${channel}`)
+  return broadcasts[broadcasts.length - 1] as T
 }
 
 // Keyed to the fake Anytype's own spaces and types.
