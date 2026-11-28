@@ -18,10 +18,10 @@ test('the view can be switched and the period moved', async ({ launch }) => {
   const { window } = await launch()
   await signInWithSchemaPicked(window)
   const heading = window.getByRole('heading', { level: 1 })
-  // The sidebar's mini month has arrows of the same names.
   // The native radio is visually hidden, so its label is clicked.
   const view = (name: string) =>
     window.getByRole('radiogroup', { name: copy.calendar.nav.view }).locator('label', { hasText: name })
+  // The sidebar's mini month has arrows of the same names.
   const navigator = heading.locator('xpath=..')
   await expect(window.getByRole('grid', { name: copy.calendar.grid.month })).toBeVisible()
   const thisMonth = (await heading.textContent()) ?? ''

@@ -93,8 +93,8 @@ export async function signInWithApiKey(window: Page): Promise<void> {
 }
 
 /** The fake account's Personal space and its Meeting type, whose objects are seeded on days 2 to 23 of the month. */
-export const PICKED_SPACE = 'Personal'
-export const PICKED_TYPE = 'Meeting'
+const PICKED_SPACE = 'Personal'
+const PICKED_TYPE = 'Meeting'
 
 /** Ends with the calendar on screen, showing the picked type's sample events. */
 export async function signInWithSchemaPicked(window: Page): Promise<void> {
