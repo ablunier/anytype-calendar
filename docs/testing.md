@@ -79,7 +79,11 @@ only the root `npm run typecheck` checks them, not `npm -w apps/desktop run type
 
 Playwright launches the built app and drives it as a user would. The specs are
 `apps/desktop/e2e/*.spec.ts`, outside Vitest's `*.test.ts` globs, and `npm run test:e2e`
-builds the app with `electron-vite build` and then runs them. One journey per user-visible
+builds the packages (`tsc -b`) and the app (`electron-vite build`) and then runs them. The
+specs sign in with the fake Anytype's own `IN_MEMORY_AUTH_ACCEPTED_CODE` and
+`IN_MEMORY_AUTH_ACCEPTED_API_KEY`, imported from `@anytype-calendar/auth/infrastructure`;
+Playwright has none of Vite's aliases, so that import reads the package's built `dist/`.
+One journey per user-visible
 flow belongs here; its edge cases go as low in the pyramid as they can.
 
 ```sh

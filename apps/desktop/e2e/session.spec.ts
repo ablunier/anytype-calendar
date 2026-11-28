@@ -1,9 +1,10 @@
-import { copy, expect, FAKE_CODE, openSettings, signInWithApiKey, test } from './app'
+import { IN_MEMORY_AUTH_ACCEPTED_CODE } from '@anytype-calendar/auth/infrastructure'
+import { copy, expect, openSettings, signInWithApiKey, test } from './app'
 
 test('a session signed in by code is restored on the next launch', async ({ launch }) => {
   const first = await launch()
   await first.window.getByRole('button', { name: copy.auth.start.startConnection }).click()
-  await first.window.getByRole('textbox', { name: copy.auth.code.srLabel }).fill(FAKE_CODE)
+  await first.window.getByRole('textbox', { name: copy.auth.code.srLabel }).fill(IN_MEMORY_AUTH_ACCEPTED_CODE)
   await first.window.getByRole('button', { name: copy.auth.code.verify }).click()
   await expect(first.window.getByRole('heading', { name: copy.auth.success.title })).toBeVisible()
   await first.quit()

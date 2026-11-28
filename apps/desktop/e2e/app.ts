@@ -1,15 +1,12 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { IN_MEMORY_AUTH_ACCEPTED_API_KEY } from '@anytype-calendar/auth/infrastructure'
 import { _electron, test as base, type ElectronApplication, expect, type Page } from '@playwright/test'
 import en from '../src/renderer/src/i18n/locales/en.json'
 
 /** The copy the tests find elements by, so a reworded label never needs editing here too. */
 export const copy = en
-
-/** The defaults `InMemoryAuthGateway` accepts. */
-export const FAKE_CODE = '2749'
-const FAKE_API_KEY = 'ak_fake_2749'
 
 const BUILT_MAIN = join(__dirname, '../out/main/index.js')
 
@@ -85,7 +82,7 @@ export const test = base.extend<Fixtures>({
 /** Ends with the calendar on screen: onboarding is skipped. */
 export async function signInWithApiKey(window: Page): Promise<void> {
   await window.getByRole('button', { name: copy.auth.start.pasteItInstead }).click()
-  await window.getByRole('textbox', { name: copy.auth.apiKey.label }).fill(FAKE_API_KEY)
+  await window.getByRole('textbox', { name: copy.auth.apiKey.label }).fill(IN_MEMORY_AUTH_ACCEPTED_API_KEY)
   await window.getByRole('button', { name: copy.auth.apiKey.connect }).click()
   await window.getByRole('button', { name: copy.auth.success.continue }).click()
   await window.getByRole('button', { name: copy.onboarding.skip, exact: true }).click()

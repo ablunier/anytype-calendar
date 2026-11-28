@@ -20,7 +20,7 @@
     "typecheck": "tsc -b --force",
     "test": "vitest run",
     "test:integration": "vitest run --project integration",
-    "test:e2e": "npm -w apps/desktop run test:e2e",
+    "test:e2e": "tsc -b && npm -w apps/desktop run test:e2e",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "lint:arch": "npm --prefix tools/arch-lint run cruise",

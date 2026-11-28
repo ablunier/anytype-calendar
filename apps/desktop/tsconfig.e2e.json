@@ -8,5 +8,7 @@
     "types": ["node"],
     "resolveJsonModule": true
   },
-  "include": ["playwright.config.ts", "e2e/**/*", "src/renderer/src/i18n/locales/en.json"]
+  "include": ["playwright.config.ts", "e2e/**/*", "src/renderer/src/i18n/locales/en.json"],
+  // The specs sign in with the fake Anytype's own code and key.
+  "references": [{ "path": "../../packages/auth" }]
 }
