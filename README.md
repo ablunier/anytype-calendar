@@ -128,9 +128,10 @@ Run these from the repo root:
 | `npm run package` / `make` | Package the app, or build its installers, for the current OS into `apps/desktop/dist` |
 | `npm run clean`            | Remove build output                                                                   |
 
-CI runs `lint`, `typecheck`, `test` and `lint:arch` on every pull request. To run a single
-test file, use `npx vitest run path/to/file.test.ts`. To run one layer, use
-`npx vitest run --project domain`.
+CI runs `lint`, `typecheck`, `test` and `lint:arch` on every pull request, and `test:e2e`
+once it is out of draft. To run a single test file, use `npx vitest run path/to/file.test.ts`.
+To run one layer, use `npx vitest run --project domain`. See [docs/testing.md](docs/testing.md)
+for the end-to-end tests.
 
 > [!NOTE]
 > Before you bump `electron`, `vite` or `@vitejs/plugin-react`, read
