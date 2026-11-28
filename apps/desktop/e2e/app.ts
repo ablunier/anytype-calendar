@@ -88,6 +88,18 @@ export async function signInWithApiKey(window: Page): Promise<void> {
   await window.getByRole('button', { name: copy.onboarding.skip, exact: true }).click()
 }
 
+/** Ends with the calendar on screen showing the fake Personal space's Task type. */
+export async function signInWithSchemaPicked(window: Page): Promise<void> {
+  await window.getByRole('button', { name: copy.auth.start.pasteItInstead }).click()
+  await window.getByRole('textbox', { name: copy.auth.apiKey.label }).fill(IN_MEMORY_AUTH_ACCEPTED_API_KEY)
+  await window.getByRole('button', { name: copy.auth.apiKey.connect }).click()
+  await window.getByRole('button', { name: copy.auth.success.continue }).click()
+  // The native boxes are visually hidden under their labels, so Space toggles them.
+  await window.getByRole('checkbox', { name: 'Personal', exact: true }).press('Space')
+  await window.getByRole('checkbox', { name: copy.common.showTypeObjects.replace('{{label}}', 'Task') }).press('Space')
+  await window.getByRole('button', { name: copy.onboarding.continue, exact: true }).click()
+}
+
 export async function openSettings(window: Page): Promise<void> {
   await window.getByRole('button', { name: copy.calendar.topbar.settings, exact: true }).click()
 }

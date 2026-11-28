@@ -98,6 +98,13 @@ npm -w apps/desktop exec -- playwright test --repeat-each=5  # hunt for a flake
   points `userData` there, so launching again in the same test is a relaunch on the same
   profile, and the real profile is never touched. The profile is deleted when the test ends.
   It also clears `ELECTRON_RUN_AS_NODE`, so no `env -u` is needed.
+- **Sign-in helpers.** `signInWithApiKey` ends on the calendar with onboarding skipped, so it
+  shows nothing; `signInWithSchemaPicked` also ticks the fake Personal space and its Task
+  type, so the grid holds the seeded month's tasks and can create one. The seed follows the
+  real today's month, so a journey works its dates out from `new Date()` and stays within day
+  28. Select a day before double-clicking one to create: the first press opens the detail
+  panel and narrows the grid, so a double-click on an unselected day lands its second press
+  on another cell.
 - **Elements are found by role**, with names read from `en.json` through `copy`, never
   written out, so a reworded label never needs editing in a spec too. A checkbox is
   toggled with Space: the native box is visually hidden under its label.
