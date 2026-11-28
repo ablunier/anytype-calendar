@@ -90,10 +90,16 @@ flow belongs here; its edge cases go as low in the pyramid as they can.
 
 ```sh
 npm run test:e2e                                             # build, then every spec
+npm run test:e2e:hidden                                      # the same, on a virtual display (Linux)
 npm -w apps/desktop exec -- playwright test session          # one spec, against the last build
 npm -w apps/desktop exec -- playwright test --repeat-each=5  # hunt for a flake
 ```
 
+- **Off screen.** Each launch opens a real window and takes focus. `test:e2e:hidden` runs
+  the specs inside `xvfb-run` (from the `xvfb` package), as CI does, so you can keep working while
+  they run. On Linux the harness launches with `--ozone-platform=x11`: on a Wayland session
+  Electron would otherwise reach the compositor through its default socket, even with
+  `WAYLAND_DISPLAY` unset, and open its window on the real screen.
 - **The harness** (`e2e/app.ts`) gives each test a `launch()` fixture. Every launch starts
   the built `out/main/index.js` with `ANYTYPE_CALENDAR_FAKE_AUTH=1`, `--lang=en-US` and
   `LANG=en_US.UTF-8`, on a temporary profile the test owns: `ANYTYPE_CALENDAR_USER_DATA`
@@ -103,6 +109,11 @@ npm -w apps/desktop exec -- playwright test --repeat-each=5  # hunt for a flake
 - **Elements are found by role**, with names read from `en.json` through `copy`, never
   written out, so a reworded label never needs editing in a spec too. A checkbox is
   toggled with Space: the native box is visually hidden under its label.
+- **Sign-in steps** (`e2e/app.ts`): `signInWithApiKey` skips onboarding, and
+  `signInWithSchemaPicked` picks the fake account's Personal space and its Meeting type, so a
+  journey starts on the month grid with sample events. The fake gateway seeds the month the app
+  starts in, and its neighbours, from the real clock: a spec reads only titles seeded on days
+  every month has, and never assumes which day today is or that a week view stays in the month.
 - **Traces.** Each launch records a Playwright trace from the moment its window shows
   (`test-results/<test>/trace-launch-<n>.zip`), kept only for a failing test. Open one with
   `npx playwright show-trace <file>`. Recording starts only after the window is visible:
