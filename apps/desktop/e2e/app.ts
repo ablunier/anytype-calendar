@@ -94,7 +94,7 @@ export async function signInWithApiKey(window: Page): Promise<void> {
   await window.getByRole('button', { name: copy.onboarding.skip, exact: true }).click()
 }
 
-/** The fake account's Personal space and its Meeting type, whose objects are seeded on days 2 to 23 of the month. */
+/** The seeded days of a Meeting are 2 to 23 of the month the app starts in. */
 const PICKED_SPACE = 'Personal'
 const PICKED_TYPE = 'Meeting'
 
@@ -108,12 +108,14 @@ export async function signInWithSchemaPicked(window: Page): Promise<void> {
   })
   // The native box is visually hidden under its label, so Space toggles it.
   for (const box of [space, type]) {
-    if (await box.isChecked()) continue
     await box.focus()
     await box.press('Space')
     await expect(box).toBeChecked()
   }
+  // The date property is the type's default; a change to it should fail here, not in a later journey.
+  await expect(window.getByLabel(copy.common.fromDate)).toHaveValue('start_date')
   await window.getByRole('button', { name: copy.onboarding.continue, exact: true }).click()
+  await expect(window.getByRole('grid', { name: copy.calendar.grid.month })).toBeVisible()
 }
 
 export async function openSettings(window: Page): Promise<void> {

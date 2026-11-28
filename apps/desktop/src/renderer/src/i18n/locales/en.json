@@ -263,7 +263,8 @@
         "agenda_one": "Next week",
         "agenda_other": "Next {{count}} weeks"
       },
-      "view": "Calendar view"
+      "view": "Calendar view",
+      "label": "Calendar navigation"
     },
     "dayCell": {
       "hiddenMore": "+{{count}} more"

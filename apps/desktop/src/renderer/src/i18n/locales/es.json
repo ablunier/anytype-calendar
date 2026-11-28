@@ -263,7 +263,8 @@
         "agenda_one": "Semana siguiente",
         "agenda_other": "{{count}} semanas siguientes"
       },
-      "view": "Vista del calendario"
+      "view": "Vista del calendario",
+      "label": "Navegación del calendario"
     },
     "dayCell": {
       "hiddenMore": "+{{count}} más"
