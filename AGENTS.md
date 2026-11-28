@@ -27,7 +27,7 @@ Run from the repo root. CI runs lint, typecheck, tests, `lint:arch` and a gitlea
 
 - Without `env -u ELECTRON_RUN_AS_NODE`, Electron fails with a misleading `isPackaged` TypeError.
 - Fake sign-in: code `2749`, or the API key `ak_fake_2749`.
-- Vitest projects: `domain`, `application`, `infrastructure`, `renderer` (pure `lib/` modules), `components` (renderer `*.test.tsx` and `hooks/**/*.test.ts` under jsdom; render with `renderWithI18n` from `@renderer/test/render`, hooks with `renderHook`), `main` (pure glue: no Electron or Node core imports), `integration` (`*.integration.test.ts` under `src/main`: the real composition and IPC over a temporary `userData`, through `launchCalendar`).
+- Vitest projects: `domain`, `application`, `infrastructure`, `renderer` (pure `lib/` modules), `components` (renderer `*.test.tsx` and `hooks/**/*.test.ts` under jsdom; render with `renderWithI18n` from `@renderer/test/render`, hooks with `renderHook`), `main` (pure glue: no Electron or Node core imports), `integration` (`*.integration.test.ts` under `src/main`: the real composition and IPC over a temporary `userData`, through `setUpCalendarHarness`).
 
 ## External References
 

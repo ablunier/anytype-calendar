@@ -46,16 +46,16 @@ They are `*.integration.test.ts` files under `apps/desktop/src/main`, in the `in
 project. It runs under `node` and, unlike `main`, may import Node core, for temporary
 directories and files. Example: `apps/desktop/src/main/auth/auth.integration.test.ts`.
 
-`launchCalendar(userDataPath)` (`apps/desktop/src/main/test/calendar-harness.ts`) composes
-the app over that directory with a fake encryption capability (it seals by prefixing) and a
-recording `CalendarIpcRegistrar`, registers every handler and runs the restore a launch does.
-Launching again over the same directory is a restart. The caller sets
-`ANYTYPE_CALENDAR_FAKE_AUTH=1` (`vi.stubEnv`) so the composition picks the fake Anytype. Its
-latencies are real time, which is why the layer takes seconds, not milliseconds.
-
-Each test makes its own directory with `mkdtemp` and removes it in `afterEach`, after calling
-`settle()` on each harness it launched: signing in starts a schema sync and a span load in the
-background, and one that saves after its directory is gone recreates it.
+A test file calls `setUpCalendarHarness()` (`apps/desktop/src/main/test/calendar-harness.ts`)
+at its top. Each test then gets its own temporary `userData` directory and the fake Anytype
+(it stubs `ANYTYPE_CALENDAR_FAKE_AUTH=1`; `FAKE_ANYTYPE_CODE` is the code it accepts), and
+`launch()` composes the app over that directory with a fake encryption capability and a
+recording `CalendarIpcRegistrar`, registers every handler (`registerCalendarIpc`) and runs the
+restore a launch does (`restoreServices`). A second `launch()` in the same test is a restart.
+After each test, every app launched is settled and the directory removed: signing in starts a
+schema sync and a span load in the background, and one that saved after its directory was gone
+would recreate it. The fake Anytype's latencies are real time, which is why the layer takes
+seconds, not milliseconds.
 
 Run them:
 

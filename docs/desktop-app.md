@@ -16,7 +16,7 @@ Standard electron-vite three-process layout:
   `safeStorage`), and each `register*Ipc` takes a `CalendarIpcRegistrar` (`handle`, `broadcast`
   to every window, `onWindowFocus`), plus `clipboard.writeText` or `shell.openExternal` where it
   needs one. `calendar-ipc.ts` registers every context's handlers (`registerCalendarIpc`, given
-  a `CalendarShell` of `writeClipboard` and `openExternal`), and `restoreServices` in
+  a `CalendarOsActions` of `writeClipboard` and `openExternal`), and `restoreServices` in
   `composition.ts` reads back what the last run kept. `index.ts` adapts the real Electron
   objects to them and calls both, so the integration tests (`src/main/test/calendar-harness.ts`,
   see `docs/testing.md`) build the same app with a plain directory, a fake cipher and a

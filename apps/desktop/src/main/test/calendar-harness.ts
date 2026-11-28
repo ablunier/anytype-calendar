@@ -1,19 +1,29 @@
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
+import { afterEach, beforeEach, vi } from 'vitest'
 import { registerCalendarIpc } from '../calendar-ipc'
 import { type CalendarServices, composeServices, restoreServices } from '../composition'
 import type { CalendarEncryption, CalendarIpcRegistrar, CalendarPlatform } from '../platform'
 
+/** The code the fake Anytype accepts. */
+export const FAKE_ANYTYPE_CODE = '2749'
+
 type Handler = (event: unknown, ...args: unknown[]) => unknown
 
-/** The app as its window sees it, over IPC, with no Electron process. */
 export interface CalendarHarness {
-  services: CalendarServices
   /** Rejects for a channel nothing handles, as `ipcRenderer.invoke` does. */
   invoke(channel: string, ...args: unknown[]): Promise<unknown>
-  /** Every payload sent on the channel so far, oldest first. */
+  /** Oldest first. */
   broadcasts(channel: string): unknown[]
   /** Waits out the reads a change started, so none writes into a directory being removed. */
   settle(): Promise<void>
+}
+
+export interface CalendarHarnessRun {
+  /** A second launch in the same test reuses its `userData`, as a restart does. */
+  launch(): Promise<CalendarHarness>
 }
 
 const SETTLE_POLL_MS = 20
@@ -22,24 +32,51 @@ const SETTLE_TIMEOUT_MS = 5_000
 /** Lets a save a settled read started reach the disk. */
 const SETTLE_GRACE_MS = 50
 
-/** Seals by prefixing, so a sealed value is never the plain one, and opens only what it sealed. */
+const SEALED_PREFIX = 'sealed:'
+
+// A sealed value never equals the plain one, and only what it sealed opens.
 const fakeEncryption: CalendarEncryption = {
   isAvailable: () => true,
   selectedBackend: () => 'gnome_libsecret',
-  encrypt: (plain) => Buffer.from(`sealed:${plain}`),
+  encrypt: (plain) => Buffer.from(`${SEALED_PREFIX}${plain}`),
   decrypt: (sealed) => {
     const text = sealed.toString()
-    if (!text.startsWith('sealed:')) throw new Error('not sealed by the fake encryption')
-    return text.slice('sealed:'.length)
+    if (!text.startsWith(SEALED_PREFIX)) throw new Error('not sealed by the fake encryption')
+    return text.slice(SEALED_PREFIX.length)
   },
 }
 
 /**
- * Composes the app over `userDataPath` and runs the restore a launch does. Launching again
- * over the same directory is a restart. The fake Anytype is chosen by
- * `ANYTYPE_CALENDAR_FAKE_AUTH=1`, which the caller sets.
+ * Call at the top of a test file. Each test gets its own temporary `userData` and the fake
+ * Anytype, and after it every app launched is settled and the directory removed.
  */
-export async function launchCalendar(userDataPath: string): Promise<CalendarHarness> {
+export function setUpCalendarHarness(): CalendarHarnessRun {
+  let userData: string | null = null
+  const launched: CalendarHarness[] = []
+
+  beforeEach(async () => {
+    vi.stubEnv('ANYTYPE_CALENDAR_FAKE_AUTH', '1')
+    userData = await mkdtemp(join(tmpdir(), 'anytype-calendar-'))
+  })
+
+  afterEach(async () => {
+    await Promise.all(launched.splice(0).map((calendar) => calendar.settle()))
+    if (userData) await rm(userData, { recursive: true, force: true })
+    userData = null
+    vi.unstubAllEnvs()
+  })
+
+  return {
+    launch: async () => {
+      if (!userData) throw new Error('launch() runs inside a test')
+      const calendar = await launchCalendar(userData)
+      launched.push(calendar)
+      return calendar
+    },
+  }
+}
+
+async function launchCalendar(userDataPath: string): Promise<CalendarHarness> {
   const platform: CalendarPlatform = {
     userDataPath,
     appVersion: '0.0.0-test',
@@ -65,7 +102,6 @@ export async function launchCalendar(userDataPath: string): Promise<CalendarHarn
   await restoreServices(services)
 
   return {
-    services,
     invoke: async (channel, ...args) => {
       const handler = handlers.get(channel)
       if (!handler) throw new Error(`no handler for ${channel}`)
@@ -82,6 +118,7 @@ async function settle({ auth, schema, events }: CalendarServices): Promise<void>
     return (
       session.phase === 'verifying' ||
       session.phase === 'verifying-key' ||
+      // A restored key's access is checked in the background.
       (session.phase === 'connected' && session.access === null) ||
       schema.schemaState.get().phase === 'syncing' ||
       events.eventsState.get().phase === 'loading'

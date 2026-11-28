@@ -8,8 +8,7 @@ import { registerSchemaIpc } from './schema/schema-ipc'
 import { registerShellIpc } from './shell/shell-ipc'
 import { registerUpdateIpc } from './updates/update-ipc'
 
-/** What the IPC handlers hand to the OS, in place of Electron's `clipboard` and `shell`. */
-export interface CalendarShell {
+export interface CalendarOsActions {
   writeClipboard(text: string): void
   openExternal(url: string): Promise<void>
 }
@@ -17,7 +16,7 @@ export interface CalendarShell {
 export function registerCalendarIpc(
   ipc: CalendarIpcRegistrar,
   { auth, schema, events, feeds, preferences, updates }: CalendarServices,
-  { writeClipboard, openExternal }: CalendarShell,
+  { writeClipboard, openExternal }: CalendarOsActions,
 ): void {
   registerAuthIpc(ipc, writeClipboard, auth)
   registerSchemaIpc(ipc, schema)

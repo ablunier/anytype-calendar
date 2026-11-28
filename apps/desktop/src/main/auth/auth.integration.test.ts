@@ -1,19 +1,9 @@
-import { mkdtemp, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import { apiAccessFor, apiKeyFor, authViewFor } from '@renderer/lib/session'
 import { IpcChannel, type SessionSnapshot } from '@shared/ipc'
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import { type CalendarHarness, launchCalendar } from '../test/calendar-harness'
+import { describe, expect, test } from 'vitest'
+import { type CalendarHarness, FAKE_ANYTYPE_CODE, setUpCalendarHarness } from '../test/calendar-harness'
 
-let userData: string
-const launched: CalendarHarness[] = []
-
-async function launch(): Promise<CalendarHarness> {
-  const calendar = await launchCalendar(userData)
-  launched.push(calendar)
-  return calendar
-}
+const { launch } = setUpCalendarHarness()
 
 const sessionReply = async (calendar: CalendarHarness) =>
   (await calendar.invoke(IpcChannel.sessionGet)) as SessionSnapshot
@@ -21,16 +11,10 @@ const sessionReply = async (calendar: CalendarHarness) =>
 const sessionBroadcasts = (calendar: CalendarHarness) =>
   calendar.broadcasts(IpcChannel.sessionChanged) as SessionSnapshot[]
 
-beforeEach(async () => {
-  vi.stubEnv('ANYTYPE_CALENDAR_FAKE_AUTH', '1')
-  userData = await mkdtemp(join(tmpdir(), 'anytype-calendar-'))
-})
-
-afterEach(async () => {
-  await Promise.all(launched.splice(0).map((calendar) => calendar.settle()))
-  await rm(userData, { recursive: true, force: true })
-  vi.unstubAllEnvs()
-})
+async function signIn(calendar: CalendarHarness): Promise<void> {
+  await calendar.invoke(IpcChannel.authStart)
+  await calendar.invoke(IpcChannel.authSubmitCode, FAKE_ANYTYPE_CODE)
+}
 
 describe('signing in by code', () => {
   test('starting the connection broadcasts the code prompt', async () => {
@@ -49,21 +33,15 @@ describe('signing in by code', () => {
     const calendar = await launch()
     await calendar.invoke(IpcChannel.authStart)
 
-    await calendar.invoke(IpcChannel.authSubmitCode, '2749')
+    await calendar.invoke(IpcChannel.authSubmitCode, FAKE_ANYTYPE_CODE)
 
-    const views = sessionBroadcasts(calendar).map(authViewFor)
-    expect(views.slice(-2)).toEqual([{ stage: 'verifying', code: '2749' }, null])
-    expect(apiKeyFor(await sessionReply(calendar))).toEqual({
-      hint: expect.stringMatching(/^\w+$/),
-      issuedAt: expect.any(Number),
-    })
+    const broadcasts = sessionBroadcasts(calendar)
+    expect(broadcasts.map(authViewFor).slice(-2)).toEqual([{ stage: 'verifying', code: FAKE_ANYTYPE_CODE }, null])
+    const key = apiKeyFor(broadcasts[broadcasts.length - 1])
+    expect(key).toEqual({ hint: expect.stringMatching(/^\w+$/), issuedAt: expect.any(Number) })
+    expect(apiKeyFor(await sessionReply(calendar))).toEqual(key)
   })
 })
-
-async function signIn(calendar: CalendarHarness): Promise<void> {
-  await calendar.invoke(IpcChannel.authStart)
-  await calendar.invoke(IpcChannel.authSubmitCode, '2749')
-}
 
 describe('signing out', () => {
   test('broadcasts the start of sign-in, and leaves no key', async () => {

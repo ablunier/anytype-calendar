@@ -59,7 +59,6 @@ export function composeServices(platform: CalendarPlatform) {
   return { auth, schema, events, feeds, preferences, updates }
 }
 
-/** Reads back what the last run kept: the session, the selection, the preferences and the feeds' copies. */
 export async function restoreServices({ auth, schema, feeds, preferences }: CalendarServices): Promise<void> {
   // The span a launch opens on is read from these three, and restoring the session is what
   // starts that first load, so they have to be in place before it runs. The feeds are drawn
