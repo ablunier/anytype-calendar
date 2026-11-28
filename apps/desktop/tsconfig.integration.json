@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    // See tsconfig.node.json: keeps `tsc -b` emit out of the source tree.
+    "outDir": "dist/tsc-integration",
+    "lib": ["ES2023"],
+    "types": ["node"],
+    // Both sides' aliases: the tests drive main and read its replies through the renderer's mappers.
+    "paths": {
+      "@renderer/*": ["./src/renderer/src/*"],
+      "@shared/*": ["./src/shared/*"]
+    }
+  },
+  "include": ["src/main/**/*.integration.test.ts"],
+  "references": [{ "path": "./tsconfig.node.json" }, { "path": "./tsconfig.web.json" }]
+}

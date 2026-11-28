@@ -17,9 +17,10 @@ Run from the repo root. CI runs lint, typecheck, tests, `lint:arch`, the end-to-
 | Test file             | `npx vitest run packages/<context>/<layer>/path/to/file.test.ts`       |
 | Test one layer        | `npx vitest run --project domain`                                      |
 | Test everything       | `npm test`                                                             |
+| Integration tests     | `npm run test:integration`                                             |
 | End-to-end tests      | `npm run test:e2e` (builds the app first)                              |
 | Typecheck everything  | `npm run typecheck`                                                    |
-| Typecheck the app     | `npm -w apps/desktop run typecheck:web` (or `typecheck:node`)          |
+| Typecheck the app     | `npm -w apps/desktop run typecheck:web` (or `typecheck:node`); not the integration tests |
 | Style (Biome)         | `npm run lint` (check) / `npm run lint:fix` (format and fix)           |
 | Layering rules        | `npm run lint:arch`                                                    |
 | Run the app           | `env -u ELECTRON_RUN_AS_NODE npm run dev`                              |
@@ -27,15 +28,15 @@ Run from the repo root. CI runs lint, typecheck, tests, `lint:arch`, the end-to-
 
 - Without `env -u ELECTRON_RUN_AS_NODE`, Electron fails with a misleading `isPackaged` TypeError.
 - Fake sign-in: code `2749`, or the API key `ak_fake_2749`.
-- Vitest projects: `domain`, `application`, `infrastructure`, `renderer` (pure `lib/` modules), `components` (renderer `*.test.tsx` and `hooks/**/*.test.ts` under jsdom; render with `renderWithI18n` from `@renderer/test/render`, hooks with `renderHook`), `main` (pure glue: no Electron or Node core imports).
+- Vitest projects: `domain`, `application`, `infrastructure`, `renderer` (pure `lib/` modules), `components` (renderer `*.test.tsx` and `hooks/**/*.test.ts` under jsdom; render with `renderWithI18n` from `@renderer/test/render`, hooks with `renderHook`), `main` (pure glue: no Electron or Node core imports), `integration` (`*.integration.test.ts` under `src/main`: the real composition and IPC over a temporary `userData`, through `setUpCalendarHarness`).
 
 ## External References
 
 | Need                                                 | File                                  |
 | ---------------------------------------------------- | ------------------------------------- |
 | Launch, screenshot or click through the running app  | `.agents/skills/run-desktop/SKILL.md` |
-| End-to-end tests: harness, journeys, CI              | `docs/testing.md`                     |
 | Contexts, layers, import rules, adding a context     | `docs/architecture.md`                |
+| Test layers, what goes where, and how to run each    | `docs/testing.md`                     |
 | Main process, IPC, renderer, screens, `lib/` modules | `docs/desktop-app.md`                 |
 | Anytype API v2 behaviour the adapters rely on        | `docs/anytype-api.md`                 |
 | Release workflow and update checks                   | `docs/releasing.md`                   |

@@ -15,8 +15,12 @@ Standard electron-vite three-process layout:
   (`platform.ts`: the `userData` path, app version, OS and a `CalendarEncryption` over
   `safeStorage`), and each `register*Ipc` takes a `CalendarIpcRegistrar` (`handle`, `broadcast`
   to every window, `onWindowFocus`), plus `clipboard.writeText` or `shell.openExternal` where it
-  needs one. `index.ts` adapts the real Electron objects to them, so composition can be built
-  in a test with a plain directory, a fake cipher and a recording registrar. Auth
+  needs one. `calendar-ipc.ts` registers every context's handlers (`registerCalendarIpc`, given
+  a `CalendarOsActions` of `writeClipboard` and `openExternal`), and `restoreServices` in
+  `composition.ts` reads back what the last run kept. `index.ts` adapts the real Electron
+  objects to them and calls both, so the integration tests (`src/main/test/calendar-harness.ts`,
+  see `docs/testing.md`) build the same app with a plain directory, a fake cipher and a
+  recording registrar. Auth
   uses `AnytypeAuthGateway` against `http://127.0.0.1:31009` — it pairs through v2 (the user
   then picks the spaces and read/write access in Anytype) — and keeps the key in
   `<userData>/credential.bin`, encrypted with `safeStorage`
@@ -98,7 +102,7 @@ Standard electron-vite three-process layout:
   ticked; their panel opens a `URL` through `shell.openLink`, and the parser keeps only an
   `http(s)` one. The sidebar's plus beside Calendars opens Settings at the form that adds one.
   Before any load it opens on `defaultEventsSpan` (`events/default-span.ts`), built
-  from the saved view, week start and agenda length — which is why `main/index.ts` awaits those three
+  from the saved view, week start and agenda length — which is why `restoreServices` awaits those three
   preferences before restoring the session, the thing that starts that first load. `ANYTYPE_CALENDAR_FAKE_AUTH=1` swaps in `InMemoryAuthGateway` (accepted code
   `2749`, logged to the terminal, or the API key `ak_fake_2749` pasted directly), a
   separate `credential-fake.bin`,
@@ -108,8 +112,9 @@ Standard electron-vite three-process layout:
   answers any `.ics` address with a sample feed (a weekly meeting with one week moved and one
   skipped, an all-day holiday and a call in New York's time), kept in `feeds-fake.json`.
   `ANYTYPE_CALENDAR_USER_DATA=<dir>`, for tests only and ignored in a packaged app, points
-  `userData` at that directory before `ready` and lets `safeStorage` use `basic_text`, so the end-to-end tests each start from an empty profile and never touch the
-  real one (see `docs/testing.md`). The schema selection is plain
+  `userData` at that directory before `ready` and lets `safeStorage` use `basic_text`, so
+  the end-to-end tests each start from an empty profile and never touch the real one (see
+  `docs/testing.md`). The schema selection is plain
   JSON in `<userData>/schema-selection.json` (`schema-selection-fake.json` in fake mode,
   since the fake space ids are not real ones), loaded alongside the key before the first
   window opens. A missing or unreadable file means onboarding was never done. The local API cannot revoke
@@ -333,6 +338,7 @@ Standard electron-vite three-process layout:
     same-directory imports stay relative (`./EventChip`). The IPC contract is reached as
     `@shared/ipc` from every process. Each alias is declared in several places that must
     agree — `resolve.alias` in `electron.vite.config.ts` (used by `dev`/`build`), `paths`
-    in `tsconfig.web.json` (and `tsconfig.node.json` for `@shared`; used by `typecheck`),
+    in `tsconfig.web.json` (and `tsconfig.node.json` for `@shared`, `tsconfig.integration.json`
+    for both; used by `typecheck`),
     and `paths` in the root `tsconfig.paths.json` (used by `lint:arch`; a missing entry
     there shows up as `not-to-unresolvable` errors, not as a build failure).

@@ -14,6 +14,8 @@
     }
   },
   "include": ["electron.vite.config.*", "src/main/**/*", "src/preload/**/*", "src/shared/**/*"],
+  // They read main's replies through the renderer's modules: tsconfig.integration.json checks them.
+  "exclude": ["src/main/**/*.integration.test.ts"],
   "references": [
     { "path": "../../packages/auth" },
     { "path": "../../packages/events" },

@@ -6,6 +6,8 @@ const ISSUED_KEY_PREFIX = 'ak_mock_'
 /** Like a key paired with every space and write access. */
 const FAKE_ACCESS: AuthAccess = { grant: { allSpaces: true, spaceIds: [], permission: 'readwrite' } }
 
+export const IN_MEMORY_AUTH_ACCEPTED_CODE = '2749'
+
 export interface InMemoryAuthGatewayOptions {
   sleep: (ms: number) => Promise<void>
   /** Stands in for the Anytype app displaying the code to the user. */
@@ -37,7 +39,7 @@ export class InMemoryAuthGateway implements AuthGateway {
     sleep,
     log,
     randomId,
-    acceptedCode = '2749',
+    acceptedCode = IN_MEMORY_AUTH_ACCEPTED_CODE,
     acceptedApiKey = 'ak_fake_2749',
     requestLatencyMs = 300,
     exchangeLatencyMs = 1_200,
