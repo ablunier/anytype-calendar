@@ -45,7 +45,9 @@ context belongs in its unit tests.
 
 They are `*.integration.test.ts` files under `apps/desktop/src/main`, in the `integration`
 project. It runs under `node` and, unlike `main`, may import Node core, for temporary
-directories and files. Example: `apps/desktop/src/main/auth/auth.integration.test.ts`.
+directories and files. Examples: `apps/desktop/src/main/auth/auth.integration.test.ts`, and
+`schema/` and `events/` beside their IPC handlers. `test/calendar-fixtures.ts` holds the shared sign-in
+and a schema selection over the fake Anytype's Personal space.
 
 A test file calls `setUpCalendarHarness()` (`apps/desktop/src/main/test/calendar-harness.ts`)
 at its top. Each test then gets its own temporary `userData` directory and the fake Anytype
