@@ -41,6 +41,7 @@ describe('subscribing to a feed', () => {
 
   test.each([
     ['http', 'http://example.com/team.ics'],
+    ['http and its default port', 'http://example.com:80/team.ics'],
     ['a default port', 'https://example.com:443/team.ics'],
     ['https again', 'https://example.com/team.ics'],
   ])('refuses the same address a second time, written with %s', async (_way, again) => {
@@ -107,6 +108,7 @@ describe('removing a subscription', () => {
     const calendar = await launch()
     const id = await addFeed(calendar, 'https://example.com/team.ics', 'Team')
     await addFeed(calendar, 'https://other.example/a.ics', 'Other')
+    expect((await feedsReply(calendar)).events.some((event) => event.feedId === id)).toBe(true)
 
     await calendar.invoke(IpcChannel.feedsRemove, id)
 
