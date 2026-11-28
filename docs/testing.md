@@ -33,7 +33,8 @@ npm -w apps/desktop exec playwright test --repeat-each=5  # hunt for a flake
   enables; without it a session would not survive a relaunch.
 - **CI.** The `e2e` job in `.github/workflows/ci.yml` runs `npm run test:e2e` under
   `xvfb-run` on `ubuntu-latest` (Electron 44 segfaults in Chromium's own headless mode), with
-  one retry, and uploads `apps/desktop/test-results/` (the traces) only when a test fails.
+  one retry, and uploads `apps/desktop/test-results/` (the traces) only when a test failed,
+  even one that passed on its retry.
   It runs on pushes to `main` and on pull requests that are not drafts; marking a draft
   ready runs it. The `required` gate accepts a skipped `e2e` only for a draft.
 

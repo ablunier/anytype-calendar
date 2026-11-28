@@ -23,7 +23,8 @@ Standard electron-vite three-process layout:
   (`EncryptedFileCredentialRepository`). Without OS encryption it falls back to the
   in-memory repository; on Linux's `basic_text` backend it persists anyway, with a
   warning. Electron reports no encryption at all on that backend unless allowed to use it, so
-  `index.ts` calls `safeStorage.setUsePlainTextEncryption(true)` before reading it. Every context's Anytype gateway shares one `AnytypeClient`. Schema and events
+  `index.ts` calls `safeStorage.setUsePlainTextEncryption(true)` before reading it. Every
+  context's Anytype gateway shares one `AnytypeClient`. Schema and events
   each read the key through their own port (`SchemaApiKeys`, `EventsApiKeys`),
   which `compose-auth.ts` adapts from auth's credential repository as `apiKeys`; events reads
   which types go on the calendar through `EventsSourceSelection`, adapted from schema's

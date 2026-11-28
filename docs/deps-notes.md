@@ -19,8 +19,17 @@ Pinned versions in use:
 - `@vitejs/plugin-react@^5.2.0`
 - `electron@44.9.3` (exact)
 
-Everything else (`@electron-forge/*`, `electron-vite`, `typescript`, `@types/*`)
-installs fine at `@latest`.
+Everything else (`@electron-forge/*`, `electron-vite`, `typescript`, `@types/*`,
+`@playwright/test`) installs fine at `@latest`.
+
+## Playwright and Electron
+
+`@playwright/test` (1.65) drives Electron 44 through `_electron`, which sets no Electron
+version bound of its own: it connects over CDP and the Node inspector, and the end-to-end
+tests pass against the pinned Electron. Its loader always appends Chromium's test switches,
+`--password-store=basic` among them, and on Linux `--no-sandbox`, so under Playwright
+`safeStorage` always uses the `basic_text` backend (see `docs/testing.md`). Re-check that the
+journeys pass when bumping either `electron` or `@playwright/test`.
 
 ## Electron Forge 8
 

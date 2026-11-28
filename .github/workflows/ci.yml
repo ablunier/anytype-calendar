@@ -56,8 +56,7 @@ jobs:
       - name: Scan the history for secrets
         run: ./gitleaks git --redact --exit-code 1 --no-banner .
 
-  # Launches the built app under the fake Anytype and drives it. Too slow to repeat on every push
-  # to a draft, so a draft skips it until it is marked ready.
+  # Too slow to repeat on every push to a draft, so a draft skips it until it is marked ready.
   e2e:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
@@ -75,8 +74,10 @@ jobs:
       # Electron needs a display, and segfaults under Chromium's own headless mode.
       - run: xvfb-run --auto-servernum npm run test:e2e
 
+      # Traces exist only for a failed test (preserveOutput), and one that passed on its retry
+      # leaves the job green, so this runs whatever the outcome.
       - uses: actions/upload-artifact@v7
-        if: failure()
+        if: always()
         with:
           name: playwright-traces
           path: apps/desktop/test-results/

@@ -7,7 +7,7 @@ import en from '../src/renderer/src/i18n/locales/en.json'
 /** The copy the tests find elements by, so a reworded label never needs editing here too. */
 export const copy = en
 
-/** What the fake Anytype accepts; see `anytype/compose-anytype.ts`. */
+/** The defaults `InMemoryAuthGateway` accepts. */
 export const FAKE_CODE = '2749'
 const FAKE_API_KEY = 'ak_fake_2749'
 
