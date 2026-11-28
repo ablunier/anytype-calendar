@@ -15,8 +15,11 @@ Standard electron-vite three-process layout:
   (`platform.ts`: the `userData` path, app version, OS and a `CalendarEncryption` over
   `safeStorage`), and each `register*Ipc` takes a `CalendarIpcRegistrar` (`handle`, `broadcast`
   to every window, `onWindowFocus`), plus `clipboard.writeText` or `shell.openExternal` where it
-  needs one. `index.ts` adapts the real Electron objects to them, so composition can be built
-  in a test with a plain directory, a fake cipher and a recording registrar. Auth
+  needs one. `calendar-ipc.ts` registers every context's handlers (`registerCalendarIpc`, given
+  a `CalendarShell` of `writeClipboard` and `openExternal`), and `restoreServices` in
+  `composition.ts` reads back what the last run kept. `index.ts` adapts the real Electron
+  objects to them and calls both, so a test can build the same app with a plain directory, a
+  fake cipher and a recording registrar. Auth
   uses `AnytypeAuthGateway` against `http://127.0.0.1:31009` — it pairs through v2 (the user
   then picks the spaces and read/write access in Anytype) — and keeps the key in
   `<userData>/credential.bin`, encrypted with `safeStorage`
@@ -94,7 +97,7 @@ Standard electron-vite three-process layout:
   ticked; their panel opens a `URL` through `shell.openLink`, and the parser keeps only an
   `http(s)` one. The sidebar's plus beside Calendars opens Settings at the form that adds one.
   Before any load it opens on `defaultEventsSpan` (`events/default-span.ts`), built
-  from the saved view, week start and agenda length — which is why `main/index.ts` awaits those three
+  from the saved view, week start and agenda length — which is why `restoreServices` awaits those three
   preferences before restoring the session, the thing that starts that first load. `ANYTYPE_CALENDAR_FAKE_AUTH=1` swaps in `InMemoryAuthGateway` (accepted code
   `2749`, logged to the terminal, or the API key `ak_fake_2749` pasted directly), a
   separate `credential-fake.bin`,

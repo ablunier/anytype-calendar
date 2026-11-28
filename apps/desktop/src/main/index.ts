@@ -2,17 +2,11 @@ import { join } from 'node:path'
 import { electronApp, is, optimizer } from '@electron-toolkit/utils'
 import { app, BrowserWindow, clipboard, ipcMain, safeStorage, shell } from 'electron'
 import icon from '../../resources/icon.png?asset'
-import { registerAuthIpc } from './auth/auth-ipc'
-import { composeServices } from './composition'
-import { registerEventsIpc } from './events/events-ipc'
-import { registerFeedsIpc } from './feeds/feeds-ipc'
+import { registerCalendarIpc } from './calendar-ipc'
+import { composeServices, restoreServices } from './composition'
 import type { CalendarIpcRegistrar, CalendarPlatform } from './platform'
-import { registerPreferencesIpc } from './preferences/preference-ipc'
-import { registerSchemaIpc } from './schema/schema-ipc'
-import { registerShellIpc } from './shell/shell-ipc'
 import { handleSquirrelEvent, squirrelAppUserModelId } from './squirrel-startup'
 import { startUpdates } from './updates/auto-update'
-import { registerUpdateIpc } from './updates/update-ipc'
 
 const isSquirrelEvent = handleSquirrelEvent()
 
@@ -78,40 +72,21 @@ app.whenReady().then(async () => {
 
   electronApp.setAppUserModelId(squirrelAppUserModelId)
 
-  const { auth, schema, events, feeds, preferences, updates } = composeServices(electronPlatform())
-  const ipc = electronIpcRegistrar()
-  registerAuthIpc(ipc, (text) => clipboard.writeText(text), auth)
-  registerSchemaIpc(ipc, schema)
-  registerEventsIpc(ipc, events, { ...auth, ...schema })
-  registerFeedsIpc(ipc, feeds)
-  registerPreferencesIpc(ipc, preferences)
-  registerShellIpc(ipc, (url) => shell.openExternal(url))
-  registerUpdateIpc(ipc, (url) => shell.openExternal(url), updates)
-  // The span a launch opens on is read from these three, and restoring the session is what
-  // starts that first load, so they have to be in place before it runs. The feeds are drawn
-  // over that span too, before Anytype has been asked anything.
-  await Promise.all([preferences.calendarView.load(), preferences.weekStart.load(), preferences.agendaDays.load()])
-  feeds.showFeedsForSpan()
+  const services = composeServices(electronPlatform())
+  registerCalendarIpc(electronIpcRegistrar(), services, {
+    writeClipboard: (text) => clipboard.writeText(text),
+    openExternal: (url) => shell.openExternal(url),
+  })
   // All settle before the first window asks, so it never draws a state about to change.
-  await Promise.all([
-    auth.restoreAuthSession.execute(),
-    schema.loadSchemaSelection.execute(),
-    preferences.theme.load(),
-    preferences.language.load(),
-    preferences.weekNumbers.load(),
-    preferences.calendarVisibility.load(),
-    preferences.timeFormat.load(),
-    // Only the copies cached at the last read: the network is asked once a window is open.
-    feeds.loadFeeds.execute(),
-  ])
+  await restoreServices(services)
 
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window)
   })
 
   createWindow()
-  startUpdates(updates.checkForUpdate)
-  void feeds.refreshFeeds.execute()
+  startUpdates(services.updates.checkForUpdate)
+  void services.feeds.refreshFeeds.execute()
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
