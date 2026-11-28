@@ -57,6 +57,8 @@ const componentsProject = {
   },
 }
 
+const integrationTests = 'apps/desktop/src/main/**/*.integration.test.ts'
+
 // The main process's pure glue — the modules under test import neither Electron nor Node
 // core — with the aliases of electron.vite.config.ts's `main` block.
 const mainProject = {
@@ -68,6 +70,19 @@ const mainProject = {
     root: __dirname,
     environment: 'node' as const,
     include: ['apps/desktop/src/main/**/*.test.ts'],
+    exclude: [...configDefaults.exclude, integrationTests],
+  },
+}
+
+// The real composition and IPC handlers, over temporary userData directories and the fake
+// Anytype, with every reply read through the renderer's own mappers: hence its aliases too.
+const integrationProject = {
+  resolve: { alias: rendererAlias },
+  test: {
+    name: 'integration',
+    root: __dirname,
+    environment: 'node' as const,
+    include: [integrationTests],
   },
 }
 
@@ -92,6 +107,7 @@ export default defineConfig({
       rendererProject,
       componentsProject,
       mainProject,
+      integrationProject,
       skillsProject,
     ],
   },

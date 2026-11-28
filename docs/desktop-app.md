@@ -18,8 +18,9 @@ Standard electron-vite three-process layout:
   needs one. `calendar-ipc.ts` registers every context's handlers (`registerCalendarIpc`, given
   a `CalendarShell` of `writeClipboard` and `openExternal`), and `restoreServices` in
   `composition.ts` reads back what the last run kept. `index.ts` adapts the real Electron
-  objects to them and calls both, so a test can build the same app with a plain directory, a
-  fake cipher and a recording registrar. Auth
+  objects to them and calls both, so the integration tests (`src/main/test/calendar-harness.ts`,
+  see `docs/testing.md`) build the same app with a plain directory, a fake cipher and a
+  recording registrar. Auth
   uses `AnytypeAuthGateway` against `http://127.0.0.1:31009` — it pairs through v2 (the user
   then picks the spaces and read/write access in Anytype) — and keeps the key in
   `<userData>/credential.bin`, encrypted with `safeStorage`
@@ -329,6 +330,7 @@ Standard electron-vite three-process layout:
     same-directory imports stay relative (`./EventChip`). The IPC contract is reached as
     `@shared/ipc` from every process. Each alias is declared in several places that must
     agree — `resolve.alias` in `electron.vite.config.ts` (used by `dev`/`build`), `paths`
-    in `tsconfig.web.json` (and `tsconfig.node.json` for `@shared`; used by `typecheck`),
+    in `tsconfig.web.json` (and `tsconfig.node.json` for `@shared`, `tsconfig.integration.json`
+    for both; used by `typecheck`),
     and `paths` in the root `tsconfig.paths.json` (used by `lint:arch`; a missing entry
     there shows up as `not-to-unresolvable` errors, not as a build failure).
