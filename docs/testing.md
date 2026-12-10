@@ -49,6 +49,11 @@ directories and files. Examples: `apps/desktop/src/main/auth/auth.integration.te
 `schema/`, `events/`, `feeds/` and `preferences/` beside their IPC handlers. `test/calendar-fixtures.ts`
 holds the shared sign-in and a schema selection over the fake Anytype's Personal space.
 
+`apps/desktop/src/main/context-links.integration.test.ts` has a test for each link the composition
+root wires between contexts: it triggers the link through one context's IPC (or a launch) and reads
+the other's broadcast. A new link gets a test there. The fake Anytype accepts any key, so a refused
+one is staged with `vi.spyOn` on the in-memory gateway's prototype.
+
 A test file calls `setUpCalendarHarness()` (`apps/desktop/src/main/test/calendar-harness.ts`)
 at its top. Each test then gets its own temporary `userData` directory and the fake Anytype
 (it stubs `ANYTYPE_CALENDAR_FAKE_AUTH=1`; `FAKE_ANYTYPE_CODE` is the code it accepts), and
