@@ -1,5 +1,5 @@
 import type { SchemaSelection } from '@anytype-calendar/schema/domain'
-import { IpcChannel } from '@shared/ipc'
+import { type FeedsAddResult, IpcChannel } from '@shared/ipc'
 import { type CalendarHarness, FAKE_ANYTYPE_CODE } from './calendar-harness'
 
 /** `settle: false` returns at once, for a test that reads what the sign-in has not yet finished. */
@@ -13,6 +13,12 @@ export function latestBroadcast<T>(calendar: CalendarHarness, channel: string): 
   const broadcasts = calendar.broadcasts(channel)
   if (broadcasts.length === 0) throw new Error(`nothing was broadcast on ${channel}`)
   return broadcasts[broadcasts.length - 1] as T
+}
+
+export async function addFeed(calendar: CalendarHarness, url: string, name = '') {
+  const outcome = (await calendar.invoke(IpcChannel.feedsAdd, { url, name })) as FeedsAddResult
+  if (!outcome.ok) throw new Error(`the feed was refused: ${JSON.stringify(outcome)}`)
+  return outcome.id
 }
 
 // Keyed to the fake Anytype's own spaces and types.

@@ -17,6 +17,8 @@ export interface CalendarHarness {
   invoke(channel: string, ...args: unknown[]): Promise<unknown>
   /** Oldest first. */
   broadcasts(channel: string): unknown[]
+  /** As the OS does when the user comes back to the app. */
+  focusWindow(): void
   /** Waits out the reads a change started, so none writes into a directory being removed. */
   settle(): Promise<void>
 }
@@ -85,6 +87,7 @@ async function launchCalendar(userDataPath: string): Promise<CalendarHarness> {
   }
   const handlers = new Map<string, Handler>()
   const broadcastsSent: { channel: string; payload: unknown }[] = []
+  const focusListeners: (() => void)[] = []
   // Electron sends replies and broadcasts by structured clone, so a value it cannot clone
   // fails here too, and a payload mutated after it was sent keeps the shape it was sent with.
   const ipc: CalendarIpcRegistrar = {
@@ -93,7 +96,7 @@ async function launchCalendar(userDataPath: string): Promise<CalendarHarness> {
       handlers.set(channel, handler)
     },
     broadcast: (channel, payload) => broadcastsSent.push({ channel, payload: structuredClone(payload) }),
-    onWindowFocus: () => {},
+    onWindowFocus: (listener) => focusListeners.push(listener),
   }
 
   const services = composeServices(platform)
@@ -112,6 +115,9 @@ async function launchCalendar(userDataPath: string): Promise<CalendarHarness> {
     },
     broadcasts: (channel) =>
       broadcastsSent.filter((message) => message.channel === channel).map(({ payload }) => payload),
+    focusWindow: () => {
+      for (const listener of focusListeners) listener()
+    },
     settle: () => backgroundRuns.settle(),
   }
 }
