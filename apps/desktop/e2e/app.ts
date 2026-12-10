@@ -94,16 +94,25 @@ export async function signInWithApiKey(window: Page): Promise<void> {
   await window.getByRole('button', { name: copy.onboarding.skip, exact: true }).click()
 }
 
-/** The seeded days of a Meeting are 2 to 23 of the month the app starts in. */
 const PICKED_SPACE = 'Personal'
-const PICKED_TYPE = 'Meeting'
+
+/** A type to pick, and the date property its card starts on. */
+export interface PickedType {
+  name: string
+  fromDate: string
+}
+
+/** A Meeting's seeded days are 2 to 23 of the month the app starts in. */
+export const MEETING: PickedType = { name: 'Meeting', fromDate: 'start_date' }
+/** A Task, unlike a Meeting, can be marked done. */
+export const TASK: PickedType = { name: 'Task', fromDate: 'due_date' }
 
 /** Ends with the calendar on screen, showing the picked type's sample events. */
-export async function signInWithSchemaPicked(window: Page): Promise<void> {
+export async function signInWithSchemaPicked(window: Page, picked: PickedType = MEETING): Promise<void> {
   await connectWithApiKey(window)
   const space = window.getByRole('checkbox', { name: PICKED_SPACE, exact: true })
   const type = window.getByRole('checkbox', {
-    name: copy.common.showTypeObjects.replace('{{label}}', PICKED_TYPE),
+    name: copy.common.showTypeObjects.replace('{{label}}', picked.name),
     exact: true,
   })
   // The native box is visually hidden under its label, so Space toggles it.
@@ -113,7 +122,7 @@ export async function signInWithSchemaPicked(window: Page): Promise<void> {
     await expect(box).toBeChecked()
   }
   // The date property is the type's default; a change to it should fail here, not in a later journey.
-  await expect(window.getByLabel(copy.common.fromDate)).toHaveValue('start_date')
+  await expect(window.getByLabel(copy.common.fromDate)).toHaveValue(picked.fromDate)
   await window.getByRole('button', { name: copy.onboarding.continue, exact: true }).click()
   await expect(window.getByRole('grid', { name: copy.calendar.grid.month })).toBeVisible()
 }
