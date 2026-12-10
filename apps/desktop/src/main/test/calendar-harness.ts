@@ -1,6 +1,7 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { performance } from 'node:perf_hooks'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { IN_MEMORY_AUTH_ACCEPTED_CODE } from '@anytype-calendar/auth/infrastructure'
 import { afterEach, beforeEach, vi } from 'vitest'
@@ -127,11 +128,11 @@ interface Run {
 }
 
 /**
- * The runs `linkContexts` starts without awaiting, wrapped in place so every caller, the links
+ * The runs `linkContexts` and the focus listeners start without awaiting, wrapped in place so every caller, the links
  * included, goes through the wrapper. Settling awaits each one still running, and those they
  * start in turn, rather than reading each context's phases.
  */
-function trackBackgroundRuns({ auth, schema, events }: CalendarServices): { settle(): Promise<void> } {
+function trackBackgroundRuns({ auth, schema, events, feeds }: CalendarServices): { settle(): Promise<void> } {
   const running = new Set<Promise<unknown>>()
   const runs: Run[] = [
     auth.checkAuthAccess,
@@ -139,6 +140,7 @@ function trackBackgroundRuns({ auth, schema, events }: CalendarServices): { sett
     schema.schemaSync,
     schema.rekeySchemaSelection,
     events.loadEventsSpan,
+    feeds.refreshFeeds,
   ]
   for (const run of runs) {
     const execute = run.execute.bind(run)
@@ -153,9 +155,10 @@ function trackBackgroundRuns({ auth, schema, events }: CalendarServices): { sett
 
   return {
     settle: async () => {
-      const deadline = Date.now() + SETTLE_TIMEOUT_MS
+      // Not `Date.now()`: a test may fake Date, and a frozen clock never reaches the deadline.
+      const deadline = performance.now() + SETTLE_TIMEOUT_MS
       while (running.size > 0) {
-        const left = deadline - Date.now()
+        const left = deadline - performance.now()
         if (left <= 0) throw new Error('the calendar did not settle')
         await Promise.race([Promise.allSettled([...running]), sleep(left)])
       }
