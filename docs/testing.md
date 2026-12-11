@@ -49,6 +49,12 @@ directories and files. Examples: `apps/desktop/src/main/auth/auth.integration.te
 `schema/`, `events/`, `feeds/` and `preferences/` beside their IPC handlers. `test/calendar-fixtures.ts`
 holds the shared sign-in and a schema selection over the fake Anytype's Personal space.
 
+`apps/desktop/src/main/context-links.integration.test.ts` has a test for each link the main process
+wires between contexts: it triggers the link through one context's IPC (or a launch, or the harness's
+`focusWindow()`) and reads the other's broadcast. A new link gets a test there. The fake Anytype
+never answers `unauthorized` or `outdated`, so a refused key or an old Anytype is staged with
+`vi.spyOn` on the in-memory gateway's prototype.
+
 A test file calls `setUpCalendarHarness()` (`apps/desktop/src/main/test/calendar-harness.ts`)
 at its top. Each test then gets its own temporary `userData` directory and the fake Anytype
 (it stubs `ANYTYPE_CALENDAR_FAKE_AUTH=1`; `FAKE_ANYTYPE_CODE` is the code it accepts), and
@@ -58,7 +64,9 @@ restore a launch does (`restoreServices`). Replies and broadcasts pass through
 `structuredClone`, as Electron's IPC does, so one it cannot send fails here too.
 
 Signing in starts reads in the background: a schema sync, a span load and, for a restored key,
-an access check. `settle()` waits until every one of them, and any they start, has finished.
+an access check; focusing the window starts a feeds refresh too. `settle()` waits until every
+one of them, and any they start, has finished, timed by `performance.now()` so a test that
+fakes `Date` still fails on a stuck read rather than hanging.
 Call it before a second `launch()` in the same test, which is a restart, so the first app's
 writes are on disk; and before checking what a background read fills in, such as a restored
 session's access. After each test every app launched is settled and the directory removed,

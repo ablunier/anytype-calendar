@@ -1,6 +1,7 @@
 import { feedEventsFor, feedsFor, subscriptionKey } from '@renderer/lib/feeds'
-import { type FeedsAddResult, type FeedsSnapshot, IpcChannel } from '@shared/ipc'
+import { type FeedsSnapshot, IpcChannel } from '@shared/ipc'
 import { describe, expect, test } from 'vitest'
+import { addFeed } from '../test/calendar-fixtures'
 import { type CalendarHarness, setUpCalendarHarness } from '../test/calendar-harness'
 
 const { launch } = setUpCalendarHarness()
@@ -12,12 +13,6 @@ const feedsBroadcasts = (calendar: CalendarHarness) => calendar.broadcasts(IpcCh
 const subscriptionsIn = async (calendar: CalendarHarness) => feedsFor(await feedsReply(calendar), Date.now())
 
 const eventsIn = async (calendar: CalendarHarness) => feedEventsFor(await feedsReply(calendar))
-
-async function addFeed(calendar: CalendarHarness, url: string, name = '') {
-  const outcome = (await calendar.invoke(IpcChannel.feedsAdd, { url, name })) as FeedsAddResult
-  if (!outcome.ok) throw new Error(`the feed was refused: ${JSON.stringify(outcome)}`)
-  return outcome.id
-}
 
 describe('subscribing to a feed', () => {
   test('adds it, named as asked, and broadcasts it with its host and no address', async () => {
