@@ -9,6 +9,15 @@ export interface InMemoryFeedsGatewayOptions {
 /** Any address ending in `.ics` answers the sample; one on this host answers nothing at all. */
 export const IN_MEMORY_FEEDS_UNREACHABLE_HOST = 'unreachable.example'
 
+export const IN_MEMORY_FEEDS_SAMPLE_NAME = 'Sample team calendar'
+
+export const IN_MEMORY_FEEDS_SAMPLE_TITLES = {
+  weekly: 'Weekly team sync',
+  moved: 'Weekly team sync (moved)',
+  holiday: 'Company holiday',
+  newYork: 'Call with the New York office',
+} as const
+
 /**
  * A stand-in for the network: every `.ics` address answers inMemoryFeedsSample around the
  * month `now` falls in, any other a web page, which is not a calendar.
@@ -52,14 +61,14 @@ export function inMemoryFeedsSample(now: number): string {
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
     'PRODID:-//Calendar for Anytype//Sample//EN',
-    'X-WR-CALNAME:Sample team calendar',
+    `X-WR-CALNAME:${IN_MEMORY_FEEDS_SAMPLE_NAME}`,
     'BEGIN:VEVENT',
     'UID:sample-weekly-sync',
     `DTSTART:${floating(tuesday(0), 10)}`,
     `DTEND:${floating(tuesday(0), 11)}`,
     'RRULE:FREQ=WEEKLY;BYDAY=TU',
     `EXDATE:${floating(skipped, 10)}`,
-    'SUMMARY:Weekly team sync',
+    `SUMMARY:${IN_MEMORY_FEEDS_SAMPLE_TITLES.weekly}`,
     'LOCATION:Meeting room 2',
     'DESCRIPTION:What shipped\\, what is next\\, and what is in the way.',
     'URL:https://example.com/team/sync',
@@ -69,19 +78,19 @@ export function inMemoryFeedsSample(now: number): string {
     `RECURRENCE-ID:${floating(moved, 10)}`,
     `DTSTART:${floating(new Date(moved.getFullYear(), moved.getMonth(), moved.getDate() + 1), 15)}`,
     `DTEND:${floating(new Date(moved.getFullYear(), moved.getMonth(), moved.getDate() + 1), 16)}`,
-    'SUMMARY:Weekly team sync (moved)',
+    `SUMMARY:${IN_MEMORY_FEEDS_SAMPLE_TITLES.moved}`,
     'END:VEVENT',
     'BEGIN:VEVENT',
     'UID:sample-holiday',
     `DTSTART;VALUE=DATE:${date(new Date(year, month, 15))}`,
     `DTEND;VALUE=DATE:${date(new Date(year, month, 16))}`,
-    'SUMMARY:Company holiday',
+    `SUMMARY:${IN_MEMORY_FEEDS_SAMPLE_TITLES.holiday}`,
     'END:VEVENT',
     'BEGIN:VEVENT',
     'UID:sample-new-york',
     `DTSTART;TZID=America/New_York:${floating(thursday, 9)}`,
     `DTEND;TZID=America/New_York:${floating(thursday, 10)}`,
-    'SUMMARY:Call with the New York office',
+    `SUMMARY:${IN_MEMORY_FEEDS_SAMPLE_TITLES.newYork}`,
     'END:VEVENT',
     'END:VCALENDAR',
   ].join('\r\n')
