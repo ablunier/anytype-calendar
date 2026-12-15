@@ -7,6 +7,7 @@ Electron + React desktop calendar over the Anytype local API. npm workspaces mon
 ## Package Manager
 
 - Use **npm**: `npm install`. Its `postinstall` also fetches the Electron binary and installs `tools/arch-lint`.
+- `.npmrc` refuses versions published in the last 7 days when resolving; `tools/arch-lint/.npmrc` repeats it. Bypass: `docs/deps-notes.md`.
 
 ## Commands
 
