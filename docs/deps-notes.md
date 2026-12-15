@@ -17,7 +17,7 @@ Pinned versions in use:
 
 - `vite@^7.3.6`
 - `@vitejs/plugin-react@^5.2.0`
-- `electron@44.9.3` (exact)
+- `electron@44.12.1` (exact)
 
 Everything else (`@electron-forge/*`, `electron-vite`, `typescript`, `@types/*`,
 `@playwright/test`) installs fine at `@latest`.
