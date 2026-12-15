@@ -180,7 +180,9 @@ ways:
 - `tools/arch-lint` is outside the workspaces, so it has its own entry, with the same cooldown
   and its two dependencies in one group. Its `typescript` majors are ignored: dependency-cruiser
   needs `typescript@6` (see above).
-- Groups: `@electron-forge/*` together; the remaining dev dependencies; the runtime ones. The
-  first matching group wins, so `electron-forge` stays first.
+- Groups: `@electron-forge/*` together; `electron` alone; the remaining dev dependencies; the
+  runtime ones. `electron` is alone so that a bump that breaks the app does not hold back the
+  rest of the tooling. The first matching group wins, so `electron-forge` and `electron` stay
+  above the two catch-alls.
 - Major updates of `vite`, `@vitejs/plugin-react` and `electron` are ignored, for the reasons
   above. Minor and patch updates of them still arrive.

@@ -13,10 +13,14 @@ updates:
       exclude:
         - '@ablunier/*'
     groups:
-      # First match wins, so this must stay above the two catch-alls.
+      # First match wins, so these two must stay above the two catch-alls.
       electron-forge:
         patterns:
           - '@electron-forge/*'
+      # Alone, so an Electron bump that breaks the app does not hold back the rest of the tooling.
+      electron:
+        patterns:
+          - electron
       dev-tooling:
         dependency-type: development
       runtime:
