@@ -30,6 +30,24 @@ updates:
       - dependency-name: electron
         update-types: ['version-update:semver-major']
 
+  # Outside the workspaces, with its own lockfile, so the / entry does not reach it.
+  - package-ecosystem: npm
+    directory: /tools/arch-lint
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+      semver-patch-days: 7
+    groups:
+      arch-lint:
+        patterns:
+          - '*'
+    ignore:
+      # dependency-cruiser needs typescript 6's compiler API; see tools/arch-lint/README.md.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
