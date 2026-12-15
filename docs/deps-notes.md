@@ -2,8 +2,9 @@
 
 Conditions that currently block installing everything at `@latest`:
 
-- `vite@latest` resolves to v8, but `electron-vite@latest` (5.0.0) only supports
-  `vite@^5.0.0 || ^6.0.0 || ^7.0.0` as a peer — so vite must be pinned to `^7`.
+- `vite@latest` resolves to v8. `electron-vite` 6 accepts it as a peer
+  (`vite@^6.0.0 || ^7.0.0 || ^8.0.0`), but vite stays pinned to `^7` until
+  `@vitejs/plugin-react` moves too (next item).
 - `@vitejs/plugin-react@latest` (6.x) requires `vite@^8.0.0` as a peer, which conflicts
   with the `vite@^7` pin above — so plugin-react must be pinned to `^5.2.0`, the last
   5.x line that supports vite 7 (`vite: '^4.2.0 || ^5.0.0 || ^6.0.0 || ^7.0.0'`).
@@ -61,8 +62,9 @@ release-age window (see below). What is left, and why:
   and the fix is 2.0.3, whose API differs, so an override would break the DMG build. It is
   installed only on macOS and reads only our own icon.
 
-Re-check these pins when bumping `electron-vite` or `@vitejs/plugin-react` — once
-`electron-vite` adds vite 8 support, the plugin-react pin can likely move to `^6` too.
+Re-check these pins when bumping `electron-vite` or `@vitejs/plugin-react`.
+`electron-vite` 6 supports vite 8, so vite and plugin-react can likely move to `^8` and
+`^6` together; try it in its own change.
 
 ## Electron binary is not downloaded on plain `npm install`
 
