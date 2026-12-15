@@ -161,10 +161,11 @@ the whole run) and commit the lockfile. Do not edit `.npmrc` for this. A fix tha
 skip the window.
 
 `.github/dependabot.yml` opens weekly version-update PRs for npm and GitHub Actions. Its
-`cooldown` holds a release back 7 days (14 for a major, 3 for a patch), skips `@ablunier/*`,
+`cooldown` holds a release back 7 days (14 for a major), skips `@ablunier/*`,
 and does not apply to security updates, so a security-update PR can bump to a release hours old.
-Check its lockfile diff by hand. A 3-day patch cooldown is shorter than the 7-day npm window,
-so a patch PR can stay unresolvable until day 7 if Dependabot's npm honours `.npmrc`.
+Check its lockfile diff by hand. The patch cooldown is 7 days, not shorter, so it matches the
+npm window: a shorter one would leave a patch PR unresolvable until day 7 if Dependabot's npm
+honours `.npmrc`.
 
 - Dependabot reads the root `package.json`'s `workspaces`, so the one `/` entry covers
   `apps/desktop` and `packages/*`, where nearly every dependency is declared.

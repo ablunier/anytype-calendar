@@ -9,7 +9,7 @@ updates:
     cooldown:
       default-days: 7
       semver-major-days: 14
-      semver-patch-days: 3
+      semver-patch-days: 7
       exclude:
         - '@ablunier/*'
     groups:
