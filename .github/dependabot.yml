@@ -1,0 +1,60 @@
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    # The root package.json lists the workspaces, so Dependabot also reads apps/* and packages/*.
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+      semver-patch-days: 7
+      exclude:
+        - '@ablunier/*'
+    groups:
+      # First match wins, so these two must stay above the two catch-alls.
+      electron-forge:
+        patterns:
+          - '@electron-forge/*'
+      # Alone, so an Electron bump that breaks the app does not hold back the rest of the tooling.
+      electron:
+        patterns:
+          - electron
+      dev-tooling:
+        dependency-type: development
+      runtime:
+        dependency-type: production
+    ignore:
+      # Version pins and their reasons are in docs/deps-notes.md.
+      - dependency-name: vite
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@vitejs/plugin-react'
+        update-types: ['version-update:semver-major']
+      - dependency-name: electron
+        update-types: ['version-update:semver-major']
+
+  # Outside the workspaces, with its own lockfile, so the / entry does not reach it.
+  - package-ecosystem: npm
+    directory: /tools/arch-lint
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+      semver-patch-days: 7
+    groups:
+      arch-lint:
+        patterns:
+          - '*'
+    ignore:
+      # dependency-cruiser needs typescript 6's compiler API; see tools/arch-lint/README.md.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

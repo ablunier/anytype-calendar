@@ -44,12 +44,22 @@ Forge 8 is ESM-only. `forge.config.js` stays CommonJS: Node's `require(esm)` loa
 now also saves its results to `dist/make-results/`, beside `dist/make/`, so the release
 workflow's upload of `dist/make` picks up only installers.
 
-`npm audit` still reports `image-size` (GHSA-w3rx-r6r6-pgpr, an infinite loop on a crafted
-ICNS) through `maker-dmg` → `electron-installer-dmg` → `appdmg`. `appdmg` asks for
-`image-size@^0.7.4` and the fix is 2.0.3, whose API differs, so an override would break the
-DMG build. It is installed only on macOS, runs only at build time, and reads only our own
-icon. Nothing here reaches the packaged app, which bundles its dependencies and ships no
-`node_modules`.
+`npm audit` still reports 14 vulnerabilities (9 moderate, 5 high) as of 2026-12-15, all in
+Forge's build tooling; `npm audit --omit=dev` reports 0. Nothing here reaches the packaged
+app, which bundles its dependencies and ships no `node_modules`. None is waiting on the
+release-age window (see below). What is left, and why:
+
+- `tar` 7.x (high; 22 advisories) comes from `@electron/rebuild` → `node-gyp@^12`, which asks
+  for `tar@^7.5.4`. The fix is `tar@8.0.2`; `node-gyp@13.2.0` is the first to ask for it, but
+  `@electron/rebuild@4.2.1` still asks for `node-gyp@^12.2.0`. Needs a Forge/rebuild release.
+- `glob@7.2.3`, `@electron/asar@3.4.1`, `rimraf@2.6.3` and `temp` (moderate) come from
+  `electron-installer-common` (`maker-deb`) and `electron-winstaller` (`maker-squirrel`), which
+  ask for `glob@^7`, `@electron/asar@^3.2.1` and `temp@^0.9`. Stale ranges: the fixed lines are
+  new majors, and `npm audit` offers only a downgrade of `maker-squirrel` to 7.3.0 for them.
+- `image-size` (high; GHSA-w3rx-r6r6-pgpr, an infinite loop on a crafted ICNS) comes through
+  `maker-dmg` → `electron-installer-dmg` → `appdmg`. `appdmg` asks for `image-size@^0.7.4`
+  and the fix is 2.0.3, whose API differs, so an override would break the DMG build. It is
+  installed only on macOS and reads only our own icon.
 
 Re-check these pins when bumping `electron-vite` or `@vitejs/plugin-react` — once
 `electron-vite` adds vite 8 support, the plugin-react pin can likely move to `^6` too.
@@ -127,3 +137,52 @@ Main and preload bundle every dependency (`externalizeDeps: false` in
 `package.json`. npm workspaces hoist `node_modules` out of `apps/desktop`, so Forge could
 not assemble them anyway. A dependency that cannot be bundled (a native module) would
 need that revisited.
+
+## Release-age window and Dependabot
+
+`.npmrc` sets `min-release-age=7`: npm will not resolve a version published less than 7 days
+ago, so a compromised release is usually pulled before we install it. `@ablunier/*` is
+excluded because `@ablunier/anytype-client` is ours and its fixes must land here at once.
+
+- `npm ci` installs whatever the lockfile says, however young. The window only constrains
+  resolution (`npm install`, `npm update`, `npm audit fix`), so lockfile versions are
+  reviewed in the PR that changes them.
+- `tools/arch-lint/.npmrc` repeats the settings. `npm --prefix tools/arch-lint install` (the
+  root `postinstall`) makes that directory the project root, so the root `.npmrc` is not read.
+  Keep the two files in step.
+- A version inside the window fails with `ETARGET ... No matching version found for
+  <pkg>@<version> with a date before <date>`; a range resolves to the newest version outside it.
+
+To deliberately take a young version, for an urgent security fix: first read the package's
+diff against the previous version and its advisory, then run a one-off
+`npm install <pkg>@<version> --min-release-age-exclude=<pkg>` (or `--min-release-age=0` for
+the whole run) and commit the lockfile. Do not edit `.npmrc` for this. A fix that only
+`min-release-age=0` can reach is a reason to re-run `npm audit fix` once it ages out, not to
+skip the window.
+
+`.github/dependabot.yml` opens weekly version-update PRs for npm and GitHub Actions. Its
+`cooldown` holds a release back 7 days (14 for a major) and skips `@ablunier/*`. The patch
+cooldown is 7 days, not shorter, so it matches the npm window: a shorter one would leave a
+patch PR unresolvable until day 7 if Dependabot's npm honours `.npmrc`.
+
+The cooldown does not apply to security updates, and whether Dependabot's npm honours
+`.npmrc` is unconfirmed, so a security update whose fix is under 7 days old goes one of two
+ways:
+
+- The PR opens with a release hours old. Read its lockfile diff and the package's diff before
+  merging.
+- The PR fails to resolve, or never opens, until the fix is 7 days old. For an urgent fix, take
+  it by hand with the one-off bypass above. `npm audit fix` hits the same wall: it keeps the
+  vulnerable version, warns that the fix is too young, and exits non-zero.
+
+- Dependabot reads the root `package.json`'s `workspaces`, so the one `/` entry covers
+  `apps/desktop` and `packages/*`, where nearly every dependency is declared.
+- `tools/arch-lint` is outside the workspaces, so it has its own entry, with the same cooldown
+  and its two dependencies in one group. Its `typescript` majors are ignored: dependency-cruiser
+  needs `typescript@6` (see above).
+- Groups: `@electron-forge/*` together; `electron` alone; the remaining dev dependencies; the
+  runtime ones. `electron` is alone so that a bump that breaks the app does not hold back the
+  rest of the tooling. The first matching group wins, so `electron-forge` and `electron` stay
+  above the two catch-alls.
+- Major updates of `vite`, `@vitejs/plugin-react` and `electron` are ignored, for the reasons
+  above. Minor and patch updates of them still arrive.
