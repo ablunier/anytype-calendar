@@ -5,6 +5,7 @@
  */
 
 import type { CalendarEvent, DayColumn } from '@renderer/types'
+import { lastDayOf } from './calendar'
 
 /** Past this many lanes a week's segments are dropped and counted as `hidden` instead. */
 export const MAX_LANES = 3
@@ -56,7 +57,7 @@ export function layOutWeek(events: CalendarEvent[], week: DayColumn[], maxLanes 
 
   for (const event of events) {
     const start = event.date
-    const end = event.until ?? event.date
+    const end = lastDayOf(event)
     const covered = week.flatMap((cell, index) => (start <= cell.date && cell.date <= end ? [index] : []))
     const first = covered[0]
     const last = covered[covered.length - 1]

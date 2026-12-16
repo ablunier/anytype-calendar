@@ -186,6 +186,34 @@ describe('eventsOnDay', () => {
     expect(eventsOnDay([intoOctober], '2026-10-03')).toEqual([])
   })
 
+  const timed = (date: string, until: string, end: string): CalendarEvent => ({
+    ...base,
+    id: '5',
+    date,
+    until,
+    time: '20:00',
+    end,
+    allDay: false,
+  })
+
+  test('leaves a timed range that ends at midnight off the day it ends on', () => {
+    const evening = timed('2026-09-07', '2026-09-08', '00:00')
+    expect(eventsOnDay([evening], '2026-09-07')).toEqual([evening])
+    expect(eventsOnDay([evening], '2026-09-08')).toEqual([])
+  })
+
+  test('keeps the earlier days of a longer range that ends at midnight', () => {
+    const range = timed('2026-09-07', '2026-09-09', '00:00')
+    expect(eventsOnDay([range], '2026-09-08')).toEqual([range])
+    expect(eventsOnDay([range], '2026-09-09')).toEqual([])
+  })
+
+  test('keeps the end day of a range ending at any other time, or all day', () => {
+    const late = timed('2026-09-07', '2026-09-08', '00:15')
+    const allDay: CalendarEvent = { ...timed('2026-09-07', '2026-09-08', '00:00'), allDay: true }
+    expect(eventsOnDay([late, allDay], '2026-09-08')).toEqual([late, allDay])
+  })
+
   test('matches a range that ends on its start day', () => {
     const sameDay: CalendarEvent = {
       ...base,

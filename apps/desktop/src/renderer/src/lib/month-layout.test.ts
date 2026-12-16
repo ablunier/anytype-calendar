@@ -36,6 +36,16 @@ const shape = ({ event: { id }, column, span, lane, continuesBefore, continuesAf
 })
 
 describe('layOutWeek', () => {
+  test('ends a timed range that ends at midnight on the day before', () => {
+    const evening = { ...event('evening', '2026-09-07', '2026-09-08'), allDay: false, time: '22:00', end: '00:00' }
+    const trip = { ...event('trip', '2026-09-07', '2026-09-09'), allDay: false, time: '20:00', end: '00:00' }
+    const { segments } = layOutWeek([evening, trip], SECOND_WEEK)
+    expect(segments.map(shape)).toEqual([
+      { id: 'trip', column: 0, span: 2, lane: 0, continuesBefore: false, continuesAfter: false },
+      { id: 'evening', column: 0, span: 1, lane: 1, continuesBefore: false, continuesAfter: false },
+    ])
+  })
+
   test('draws a single day as one closed column', () => {
     // 3 September 2026 is a Thursday: column 3 of the week that starts on Monday 31 August.
     const { segments, lanes, hidden } = layOutWeek([event('a', '2026-09-03')], FIRST_WEEK)

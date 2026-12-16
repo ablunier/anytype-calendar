@@ -303,10 +303,12 @@ Standard electron-vite three-process layout:
     those holding something, plus today wherever the agenda covers it; all-day rows first,
     then by start time, then by name; a range on each day it covers, with which day of how
     many it is and what its time column says (its start on the first day, its end on the
-    last, all day between), a timed range that ends at midnight not reaching the day it ends
-    on; and where today's "now" line falls. `AgendaList` draws the result
+    last, all day between); and where today's "now" line falls. `AgendaList` draws the result
     and takes nothing of the screen's chrome, so another window could reuse it. A list has no
     slots, so nothing is dragged onto or created from it; objects are edited in their panel.
+  - A timed range that ends at `00:00` takes up nothing of its `until` day, in every view
+    (`lastDayOf` in `lib/calendar.ts`); an evening ending then is a one-day object whose box
+    runs to the bottom of the hour grid. The stored dates are untouched.
   - `lib/time-grid.ts` — where the week and day views put a day's timed objects.
     `splitDayEvents` first sends everything an hour grid cannot place to the all-day band:
     all-day objects, and ranges crossing midnight, which belong to several days at once and

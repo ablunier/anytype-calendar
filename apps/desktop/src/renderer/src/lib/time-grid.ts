@@ -7,6 +7,7 @@
  */
 
 import type { CalendarEvent } from '@renderer/types'
+import { endsAtMidnight, lastDayOf } from './calendar'
 
 export const MINUTES_PER_DAY = 1440
 
@@ -17,8 +18,8 @@ export const MIN_SLOT_MINUTES = 30
 export const SNAP_MINUTES = 15
 
 /**
- * The last a dragged object may end at: midnight would make it end on the next day, sending
- * it from the grid to the all-day band.
+ * The last a dragged object may end at: midnight is a time on the next day, and a drag in a
+ * day's column writes nothing outside that day.
  */
 const LAST_END_MINUTE = MINUTES_PER_DAY - SNAP_MINUTES
 
@@ -44,9 +45,9 @@ export function splitDayEvents(
   const band: CalendarEvent[] = []
   const timed: CalendarEvent[] = []
   for (const event of events) {
-    const covers = event.date <= date && date <= (event.until ?? event.date)
-    if (!covers) continue
-    const oneDay = (event.until ?? event.date) === event.date
+    const last = lastDayOf(event)
+    if (date < event.date || last < date) continue
+    const oneDay = last === event.date
     if (event.allDay || !oneDay || event.time === undefined) band.push(event)
     else timed.push(event)
   }
@@ -76,7 +77,11 @@ export function layOutDayColumn(timed: CalendarEvent[]): TimedSegment[] {
       /* Everything here starts and ends on the one day — `splitDayEvents` sent the rest to
        * the band — so an object with no To date is a moment, drawn at the minimum height,
        * not something running on to midnight. */
-      const endMinute = event.end === undefined ? startMinute : minutesOf(event.end)
+      const endMinute = endsAtMidnight(event)
+        ? MINUTES_PER_DAY
+        : event.end === undefined
+          ? startMinute
+          : minutesOf(event.end)
       return {
         event,
         startMinute,
