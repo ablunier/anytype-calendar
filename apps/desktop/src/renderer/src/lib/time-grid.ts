@@ -64,6 +64,11 @@ function byStartThenLength(a: TimedSegment, b: TimedSegment): number {
   )
 }
 
+function endMinuteOf(event: CalendarEvent, startMinute: number): number {
+  if (endsAtMidnight(event)) return MINUTES_PER_DAY
+  return event.end === undefined ? startMinute : minutesOf(event.end)
+}
+
 /**
  * `timed` is one day's timed objects, as `splitDayEvents` returns them. Objects that overlap
  * share the day's width: each takes the leftmost free column, and everything in a run of
@@ -77,11 +82,7 @@ export function layOutDayColumn(timed: CalendarEvent[]): TimedSegment[] {
       /* Everything here takes up only the one day — `splitDayEvents` sent the rest to
        * the band — so an object with no To date is a moment, drawn at the minimum height,
        * not something running on to midnight. */
-      const endMinute = endsAtMidnight(event)
-        ? MINUTES_PER_DAY
-        : event.end === undefined
-          ? startMinute
-          : minutesOf(event.end)
+      const endMinute = endMinuteOf(event, startMinute)
       return {
         event,
         startMinute,
@@ -139,14 +140,14 @@ export function movedPlacement(drawn: TimedPlacement, held: number, minute: numb
 }
 
 /**
- * Where a resized object ends with the pointer at `minute`: snapped, and never before a
- * quarter hour past its start, nor at midnight.
+ * Where a resized object ends with the pointer at `minute`: snapped, a quarter hour past its
+ * start or later, and short of midnight unless `keepsMidnightEnd`, for an end already there.
+ * A start too late for that quarter hour ends at midnight, where its box is already drawn.
  */
-export function resizedPlacement(startMinute: number, minute: number): TimedPlacement {
-  return {
-    startMinute,
-    endMinute: Math.max(Math.min(snap(minute), LAST_END_MINUTE), startMinute + SNAP_MINUTES),
-  }
+export function resizedPlacement(startMinute: number, minute: number, keepsMidnightEnd = false): TimedPlacement {
+  const latest = keepsMidnightEnd ? MINUTES_PER_DAY : LAST_END_MINUTE
+  const end = Math.max(Math.min(snap(minute), latest), startMinute + SNAP_MINUTES)
+  return { startMinute, endMinute: Math.min(end, MINUTES_PER_DAY) }
 }
 
 /** Minutes from midnight to `HH:MM`. */
@@ -154,7 +155,7 @@ export function timeOfMinute(minute: number): string {
   return `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`
 }
 
-export function snap(minute: number): number {
+function snap(minute: number): number {
   return Math.round(minute / SNAP_MINUTES) * SNAP_MINUTES
 }
 

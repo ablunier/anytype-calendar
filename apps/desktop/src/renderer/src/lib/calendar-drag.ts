@@ -3,8 +3,8 @@
  */
 
 import type { CalendarEvent, CalendarSlot } from '@renderer/types'
-import { addDays, daysBetween } from './calendar'
-import { MINUTES_PER_DAY, movedPlacement, resizedPlacement, snap, type TimedPlacement } from './time-grid'
+import { addDays, daysBetween, endsAtMidnight } from './calendar'
+import { movedPlacement, resizedPlacement, type TimedPlacement } from './time-grid'
 
 export type CalendarGrab =
   /** A bar spans several days, and the day of it held is the one that lands where it is dropped. */
@@ -43,10 +43,8 @@ export function timedLanding(
 ): ({ date: string } & TimedPlacement) | null {
   if (!dragged || slot?.minute == null) return null
   if (dragged.kind === 'resize') {
-    // An end already at midnight stays there, though a resize cannot put one there.
-    const { drawn } = dragged
-    const stays = drawn.endMinute === MINUTES_PER_DAY && snap(slot.minute) === MINUTES_PER_DAY
-    return { date: dragged.date, ...(stays ? drawn : resizedPlacement(drawn.startMinute, slot.minute)) }
+    const { date, drawn, event } = dragged
+    return { date, ...resizedPlacement(drawn.startMinute, slot.minute, endsAtMidnight(event)) }
   }
   if (dragged.grab.at !== 'time') return null
   return { date: slot.date, ...movedPlacement(dragged.grab.drawn, dragged.grab.held, slot.minute) }

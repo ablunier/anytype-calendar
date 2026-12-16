@@ -94,12 +94,29 @@ describe('dropEdit', () => {
   })
 
   test('leaves a midnight end alone when a resize is let go at the bottom of the day', () => {
-    const evening: CalendarDragged = { ...resize, drawn: { startMinute: 22 * 60, endMinute: 24 * 60 } }
+    const evening: CalendarDragged = {
+      ...resize,
+      event: { ...event, time: '22:00', until: NEXT, end: '00:00' },
+      drawn: { startMinute: 22 * 60, endMinute: 24 * 60 },
+    }
     expect(dropEdit(evening, { date: DAY, minute: 24 * 60 - 3 })).toBeNull()
     expect(dropEdit(evening, { date: DAY, minute: 24 * 60 - 15 })).toEqual({
       kind: 'resize',
       slot: { date: DAY, minute: 24 * 60 - 15 },
     })
+  })
+
+  test('ends short of midnight a box that is only drawn down to it', () => {
+    const late: CalendarDragged = { ...resize, drawn: { startMinute: 23 * 60 + 30, endMinute: 24 * 60 } }
+    expect(dropEdit(late, { date: DAY, minute: 24 * 60 })).toEqual({
+      kind: 'resize',
+      slot: { date: DAY, minute: 24 * 60 - 15 },
+    })
+  })
+
+  test('asks for nothing from a box that starts too late to end a quarter hour later', () => {
+    const last: CalendarDragged = { ...resize, drawn: { startMinute: 23 * 60 + 50, endMinute: 24 * 60 } }
+    expect(dropEdit(last, { date: DAY, minute: 23 * 60 })).toBeNull()
   })
 
   test('moves a bar by the days between the one held and the one it is dropped on, from its first', () => {

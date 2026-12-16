@@ -319,7 +319,9 @@ Standard electron-vite three-process layout:
     `MIN_SLOT_MINUTES`, not something running on to midnight. `minuteAt`, `movedPlacement`
     and `resizedPlacement` turn the pointer's height on a day's canvas into where a drag
     lands, snapped to `SNAP_MINUTES`: a move keeps the point it was held by under the pointer,
-    and a resize ends at the pointer, at least one snap after its start.
+    and a resize ends at the pointer, at least one snap after its start and short of midnight.
+    An end already at midnight stays there when let go at the bottom of the day, and a box
+    starting too late to end a snap later writes nothing when resized.
   - Tests: the pure `lib/` modules are `*.test.ts` in the `renderer` Vitest project, under
     `node`. Components are `*.test.tsx` beside them in the `components` project, under
     `jsdom`, driven with `@testing-library/react` and `@testing-library/user-event` by role

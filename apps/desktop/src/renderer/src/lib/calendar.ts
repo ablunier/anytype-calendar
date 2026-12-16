@@ -144,7 +144,7 @@ export function isoWeekNumber(date: string): number {
   return Math.ceil(((thursday.getTime() - yearStart) / dayMs + 1) / 7)
 }
 
-/** `date` is `YYYY-MM-DD`. A range matches every date from its start to its end. */
+/** `date` is `YYYY-MM-DD`. A range matches every date from its start to `lastDayOf` it. */
 export function eventsOnDay(events: CalendarEvent[], date: string): CalendarEvent[] {
   return events.filter((event) => event.date <= date && date <= lastDayOf(event))
 }
