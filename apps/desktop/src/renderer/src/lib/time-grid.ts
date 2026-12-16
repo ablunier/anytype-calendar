@@ -18,8 +18,8 @@ export const MIN_SLOT_MINUTES = 30
 export const SNAP_MINUTES = 15
 
 /**
- * The last a dragged object may end at: midnight is a time on the next day, and a drag in a
- * day's column writes nothing outside that day.
+ * The last a resize may end at, and a move may start at: midnight is a time on the next day,
+ * which a resize in one day's column does not write.
  */
 const LAST_END_MINUTE = MINUTES_PER_DAY - SNAP_MINUTES
 
@@ -74,7 +74,7 @@ export function layOutDayColumn(timed: CalendarEvent[]): TimedSegment[] {
   const segments = timed
     .map((event) => {
       const startMinute = minutesOf(event.time)
-      /* Everything here starts and ends on the one day — `splitDayEvents` sent the rest to
+      /* Everything here takes up only the one day — `splitDayEvents` sent the rest to
        * the band — so an object with no To date is a moment, drawn at the minimum height,
        * not something running on to midnight. */
       const endMinute = endsAtMidnight(event)
@@ -154,7 +154,7 @@ export function timeOfMinute(minute: number): string {
   return `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`
 }
 
-function snap(minute: number): number {
+export function snap(minute: number): number {
   return Math.round(minute / SNAP_MINUTES) * SNAP_MINUTES
 }
 

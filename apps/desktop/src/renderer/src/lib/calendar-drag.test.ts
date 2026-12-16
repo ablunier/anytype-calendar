@@ -93,6 +93,15 @@ describe('dropEdit', () => {
     expect(dropEdit(resize, { date: DAY, minute: 10 * 60 + 5 })).toBeNull()
   })
 
+  test('leaves a midnight end alone when a resize is let go at the bottom of the day', () => {
+    const evening: CalendarDragged = { ...resize, drawn: { startMinute: 22 * 60, endMinute: 24 * 60 } }
+    expect(dropEdit(evening, { date: DAY, minute: 24 * 60 - 3 })).toBeNull()
+    expect(dropEdit(evening, { date: DAY, minute: 24 * 60 - 15 })).toEqual({
+      kind: 'resize',
+      slot: { date: DAY, minute: 24 * 60 - 15 },
+    })
+  })
+
   test('moves a bar by the days between the one held and the one it is dropped on, from its first', () => {
     expect(dropEdit(bar, { date: '2026-09-26', minute: null })).toEqual({
       kind: 'move',
