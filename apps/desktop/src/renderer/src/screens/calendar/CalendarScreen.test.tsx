@@ -220,6 +220,42 @@ describe('CalendarScreen detail panel', () => {
   })
 })
 
+describe('CalendarScreen with a timed range that ends at midnight', () => {
+  const evening: CalendarEvent = {
+    ...report,
+    id: 'obj-dinner',
+    title: 'Dinner',
+    date: '2026-11-11',
+    time: '22:00',
+    until: '2026-11-12',
+    end: '00:00',
+    allDay: false,
+  }
+  const week = { kind: 'week', start: { year: 2026, month: 10, day: 9 } } as const
+
+  it('draws it in the hour grid, not the all-day band, and leaves it off the next day', async () => {
+    const { user } = renderCalendar({ span: week, events: [evening] })
+    const hours = screen.getByRole('table', { name: 'Week' })
+    // A bar in the band would be a second button of the same name, outside the table.
+    expect(screen.getByRole('button', { name: /Dinner/ })).toBe(within(hours).getByRole('button', { name: /Dinner/ }))
+
+    await user.click(screen.getByRole('button', { name: /^Thu\s*12$/ }))
+    const panel = screen.getByRole('complementary', { name: 'Day detail' })
+    expect(within(panel).queryByRole('button', { name: /Dinner/ })).not.toBeInTheDocument()
+  })
+
+  it('offers to go to its date once the day it ends on is all the span holds of it', async () => {
+    const { user, update } = renderCalendar({ span: week, events: [evening] })
+    await user.click(screen.getByRole('button', { name: /Dinner/ }))
+    const goToDate = (): HTMLElement | null =>
+      within(eventPanel() as HTMLElement).queryByRole('button', { name: 'Go to date' })
+    expect(goToDate()).not.toBeInTheDocument()
+
+    update({ events: [{ ...evening, date: '2026-11-08', until: '2026-11-09' }] })
+    expect(goToDate()).toBeInTheDocument()
+  })
+})
+
 describe('CalendarScreen changing span', () => {
   const december = { kind: 'month', year: 2026, month: 11 } as const
   // The mini month has arrows of the same name; the navigator's come first.

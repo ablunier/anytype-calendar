@@ -3,7 +3,7 @@
  */
 
 import type { CalendarEvent, CalendarSlot } from '@renderer/types'
-import { addDays, daysBetween } from './calendar'
+import { addDays, daysBetween, endsAtMidnight } from './calendar'
 import { movedPlacement, resizedPlacement, type TimedPlacement } from './time-grid'
 
 export type CalendarGrab =
@@ -43,7 +43,8 @@ export function timedLanding(
 ): ({ date: string } & TimedPlacement) | null {
   if (!dragged || slot?.minute == null) return null
   if (dragged.kind === 'resize') {
-    return { date: dragged.date, ...resizedPlacement(dragged.drawn.startMinute, slot.minute) }
+    const { date, drawn, event } = dragged
+    return { date, ...resizedPlacement(drawn.startMinute, slot.minute, endsAtMidnight(event)) }
   }
   if (dragged.grab.at !== 'time') return null
   return { date: slot.date, ...movedPlacement(dragged.grab.drawn, dragged.grab.held, slot.minute) }

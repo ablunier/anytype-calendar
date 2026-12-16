@@ -61,6 +61,18 @@ describe('splitDayEvents', () => {
     expect(splitDayEvents([trip], '2026-09-24').band.map((e) => e.id)).toEqual(['trip'])
   })
 
+  test('keeps an evening that ends at midnight in the grid, on its one day', () => {
+    const evening = timed('evening', '22:00', '00:00', '2026-09-24')
+    expect(splitDayEvents([evening], DAY)).toEqual({ band: [], timed: [evening] })
+    expect(splitDayEvents([evening], '2026-09-24')).toEqual({ band: [], timed: [] })
+  })
+
+  test('sends a longer range that ends at midnight to the band, short of its last day', () => {
+    const trip = timed('trip', '20:00', '00:00', '2026-09-25')
+    expect(splitDayEvents([trip], '2026-09-24').band).toEqual([trip])
+    expect(splitDayEvents([trip], '2026-09-25')).toEqual({ band: [], timed: [] })
+  })
+
   test('sends a timed object with no time to the band, having nowhere to sit', () => {
     const { band } = splitDayEvents([{ ...timed('vague', '09:00'), time: undefined }], DAY)
     expect(band.map((e) => e.id)).toEqual(['vague'])
@@ -71,6 +83,11 @@ describe('layOutDayColumn', () => {
   test('places an object over the minutes it covers', () => {
     const [segment] = layOutDayColumn([timed('a', '09:30', '11:00')])
     expect(segment).toMatchObject({ startMinute: 570, endMinute: 660, column: 0, columns: 1 })
+  })
+
+  test('runs an object that ends at midnight to the bottom of the day', () => {
+    const [segment] = layOutDayColumn([timed('a', '22:00', '00:00', '2026-09-24')])
+    expect(segment).toMatchObject({ startMinute: 1320, endMinute: 1440 })
   })
 
   test('gives objects that do not overlap the same column', () => {

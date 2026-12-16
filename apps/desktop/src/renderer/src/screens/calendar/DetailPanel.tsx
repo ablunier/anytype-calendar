@@ -1,5 +1,5 @@
 import { IconButton } from '@renderer/components/ui'
-import { eventsOnDay } from '@renderer/lib/calendar'
+import { eventsOnDay, lastDayOf } from '@renderer/lib/calendar'
 import type { CalendarEvent, CalendarSource, DetailTarget, Space } from '@renderer/types'
 import type { EventsRescheduleRequest } from '@shared/ipc'
 import { useTranslation } from 'react-i18next'
@@ -67,7 +67,7 @@ export function DetailPanel({
           picker={picker}
           onSetDone={(done) => onSetDone(event, done)}
           onReschedule={onReschedule}
-          {...(event.date > shownDays.last || (event.until ?? event.date) < shownDays.first
+          {...(event.date > shownDays.last || lastDayOf(event) < shownDays.first
             ? { onGoToDate: () => onGoToDate(event.date) }
             : {})}
         />

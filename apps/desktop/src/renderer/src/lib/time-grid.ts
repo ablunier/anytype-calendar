@@ -7,6 +7,7 @@
  */
 
 import type { CalendarEvent } from '@renderer/types'
+import { endsAtMidnight, lastDayOf } from './calendar'
 
 export const MINUTES_PER_DAY = 1440
 
@@ -17,8 +18,8 @@ export const MIN_SLOT_MINUTES = 30
 export const SNAP_MINUTES = 15
 
 /**
- * The last a dragged object may end at: midnight would make it end on the next day, sending
- * it from the grid to the all-day band.
+ * The last a resize may end at, and a move may start at: midnight is a time on the next day,
+ * which a resize in one day's column does not write.
  */
 const LAST_END_MINUTE = MINUTES_PER_DAY - SNAP_MINUTES
 
@@ -44,9 +45,9 @@ export function splitDayEvents(
   const band: CalendarEvent[] = []
   const timed: CalendarEvent[] = []
   for (const event of events) {
-    const covers = event.date <= date && date <= (event.until ?? event.date)
-    if (!covers) continue
-    const oneDay = (event.until ?? event.date) === event.date
+    const last = lastDayOf(event)
+    if (date < event.date || last < date) continue
+    const oneDay = last === event.date
     if (event.allDay || !oneDay || event.time === undefined) band.push(event)
     else timed.push(event)
   }
@@ -63,6 +64,11 @@ function byStartThenLength(a: TimedSegment, b: TimedSegment): number {
   )
 }
 
+function endMinuteOf(event: CalendarEvent, startMinute: number): number {
+  if (endsAtMidnight(event)) return MINUTES_PER_DAY
+  return event.end === undefined ? startMinute : minutesOf(event.end)
+}
+
 /**
  * `timed` is one day's timed objects, as `splitDayEvents` returns them. Objects that overlap
  * share the day's width: each takes the leftmost free column, and everything in a run of
@@ -73,10 +79,10 @@ export function layOutDayColumn(timed: CalendarEvent[]): TimedSegment[] {
   const segments = timed
     .map((event) => {
       const startMinute = minutesOf(event.time)
-      /* Everything here starts and ends on the one day — `splitDayEvents` sent the rest to
+      /* Everything here takes up only the one day — `splitDayEvents` sent the rest to
        * the band — so an object with no To date is a moment, drawn at the minimum height,
        * not something running on to midnight. */
-      const endMinute = event.end === undefined ? startMinute : minutesOf(event.end)
+      const endMinute = endMinuteOf(event, startMinute)
       return {
         event,
         startMinute,
@@ -134,14 +140,14 @@ export function movedPlacement(drawn: TimedPlacement, held: number, minute: numb
 }
 
 /**
- * Where a resized object ends with the pointer at `minute`: snapped, and never before a
- * quarter hour past its start, nor at midnight.
+ * Where a resized object ends with the pointer at `minute`: snapped, a quarter hour past its
+ * start or later, and short of midnight unless `keepsMidnightEnd`, for an end already there.
+ * A start too late for that quarter hour ends at midnight, where its box is already drawn.
  */
-export function resizedPlacement(startMinute: number, minute: number): TimedPlacement {
-  return {
-    startMinute,
-    endMinute: Math.max(Math.min(snap(minute), LAST_END_MINUTE), startMinute + SNAP_MINUTES),
-  }
+export function resizedPlacement(startMinute: number, minute: number, keepsMidnightEnd = false): TimedPlacement {
+  const latest = keepsMidnightEnd ? MINUTES_PER_DAY : LAST_END_MINUTE
+  const end = Math.max(Math.min(snap(minute), latest), startMinute + SNAP_MINUTES)
+  return { startMinute, endMinute: Math.min(end, MINUTES_PER_DAY) }
 }
 
 /** Minutes from midnight to `HH:MM`. */

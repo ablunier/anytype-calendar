@@ -303,10 +303,12 @@ Standard electron-vite three-process layout:
     those holding something, plus today wherever the agenda covers it; all-day rows first,
     then by start time, then by name; a range on each day it covers, with which day of how
     many it is and what its time column says (its start on the first day, its end on the
-    last, all day between), a timed range that ends at midnight not reaching the day it ends
-    on; and where today's "now" line falls. `AgendaList` draws the result
+    last, all day between); and where today's "now" line falls. `AgendaList` draws the result
     and takes nothing of the screen's chrome, so another window could reuse it. A list has no
     slots, so nothing is dragged onto or created from it; objects are edited in their panel.
+  - A timed range that ends at `00:00` takes up nothing of its `until` day, in every view
+    (`lastDayOf` in `lib/calendar.ts`); an evening ending then is a one-day object whose box
+    runs to the bottom of the hour grid. The stored dates are untouched.
   - `lib/time-grid.ts` — where the week and day views put a day's timed objects.
     `splitDayEvents` first sends everything an hour grid cannot place to the all-day band:
     all-day objects, and ranges crossing midnight, which belong to several days at once and
@@ -317,7 +319,9 @@ Standard electron-vite three-process layout:
     `MIN_SLOT_MINUTES`, not something running on to midnight. `minuteAt`, `movedPlacement`
     and `resizedPlacement` turn the pointer's height on a day's canvas into where a drag
     lands, snapped to `SNAP_MINUTES`: a move keeps the point it was held by under the pointer,
-    and a resize ends at the pointer, at least one snap after its start.
+    and a resize ends at the pointer, at least one snap after its start and short of midnight.
+    An end already at midnight stays there when let go at the bottom of the day, and a box
+    starting too late to end a snap later writes nothing when resized.
   - Tests: the pure `lib/` modules are `*.test.ts` in the `renderer` Vitest project, under
     `node`. Components are `*.test.tsx` beside them in the `components` project, under
     `jsdom`, driven with `@testing-library/react` and `@testing-library/user-event` by role

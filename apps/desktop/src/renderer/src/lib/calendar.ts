@@ -144,9 +144,22 @@ export function isoWeekNumber(date: string): number {
   return Math.ceil(((thursday.getTime() - yearStart) / dayMs + 1) / 7)
 }
 
-/** `date` is `YYYY-MM-DD`. A range matches every date from its start to its end. */
+/** `date` is `YYYY-MM-DD`. A range matches every date from its start to `lastDayOf` it. */
 export function eventsOnDay(events: CalendarEvent[], date: string): CalendarEvent[] {
-  return events.filter((event) => event.date <= date && date <= (event.until ?? event.date))
+  return events.filter((event) => event.date <= date && date <= lastDayOf(event))
+}
+
+/**
+ * The last day the object takes any of. A timed range that ends at midnight holds none of the
+ * day it ends on: subscribed calendars often end an evening that way.
+ */
+export function lastDayOf(event: CalendarEvent): string {
+  const until = event.until ?? event.date
+  return endsAtMidnight(event) ? addDays(until, -1) : until
+}
+
+export function endsAtMidnight(event: CalendarEvent): boolean {
+  return !event.allDay && event.until !== undefined && event.until > event.date && event.end === '00:00'
 }
 
 export function isoDate(year: number, month: number, day: number): string {

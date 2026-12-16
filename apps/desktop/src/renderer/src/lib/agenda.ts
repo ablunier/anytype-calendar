@@ -3,7 +3,7 @@
 
 import type { EventsSpan } from '@anytype-calendar/events/domain'
 import type { CalendarEvent } from '@renderer/types'
-import { addDays, daysBetween } from './calendar'
+import { addDays, daysBetween, endsAtMidnight, lastDayOf } from './calendar'
 import { spanDays } from './events'
 import { minutesOf } from './time-grid'
 
@@ -93,19 +93,6 @@ function endedBy(event: CalendarEvent, today: string, nowMinute: number): boolea
   if (event.allDay || endsAtMidnight(event)) return false
   const end = event.end ?? (event.until === undefined ? event.time : undefined)
   return end !== undefined && minutesOf(end) <= nowMinute
-}
-
-/**
- * The last day the object takes any of. A timed range that ends at midnight holds none of the
- * day it ends on: subscribed calendars often end an evening that way.
- */
-function lastDayOf(event: CalendarEvent): string {
-  const until = event.until ?? event.date
-  return endsAtMidnight(event) ? addDays(until, -1) : until
-}
-
-function endsAtMidnight(event: CalendarEvent): boolean {
-  return !event.allDay && event.until !== undefined && event.until > event.date && event.end === '00:00'
 }
 
 /**
