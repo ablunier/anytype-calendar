@@ -49,6 +49,10 @@
       "plugins": ["./rules/biome/renderer-imports-through-alias.grit"]
     },
     {
+      "includes": ["apps/desktop/src/renderer/src/**"],
+      "plugins": ["./rules/biome/renderer-same-directory-relative.grit"]
+    },
+    {
       "includes": ["**/tsconfig*.json"],
       "json": {
         "parser": {
