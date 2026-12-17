@@ -139,6 +139,15 @@ module.exports = {
       to: { path: '^node_modules/electron/' }
     },
     {
+      name: 'context-links-no-node-core',
+      comment:
+        'context-links.ts imports neither Electron nor Node core, so the main project tests it as ' +
+        'plain glue: take a capability as an injected function. Convention: docs/desktop-app.md',
+      severity: 'error',
+      from: { path: '^apps/desktop/src/main/context-links\\.ts$' },
+      to: { dependencyTypes: ['core'] }
+    },
+    {
       name: 'no-circular',
       comment: 'Circular imports make the layering unenforceable and break incremental builds.',
       severity: 'error',

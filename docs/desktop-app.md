@@ -40,7 +40,8 @@ Standard electron-vite three-process layout:
   refuses a search `field` the space lacks; a saved From or To that sync saw the type without
   reads as the type's own dates, as the renderer draws it, since a filter on it would match
   nothing), and places a span in the machine's time zone (`LocalEventsTimeZone`). The contexts
-  are linked in `context-links.ts`, which imports neither Electron nor Node core and is tested
+  are linked in `context-links.ts`, which imports neither Electron nor Node core (enforced by:
+  dependency-cruiser · `main-electron-only-in-entry`, `context-links-no-node-core`) and is tested
   in the `main` project: entering `connected` syncs the schema and loads the span on screen,
   and leaving it resets both (a session that stays connected — `access-checked` replacing its
   access — reads nothing again); a successful schema sync and every saved selection reload that
