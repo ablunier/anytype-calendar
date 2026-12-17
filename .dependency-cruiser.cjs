@@ -148,6 +148,18 @@ module.exports = {
       to: { path: '^packages/(?!kernel/)', dependencyTypesNot: ['aliased'] }
     },
     {
+      name: 'layers-through-their-barrel',
+      comment:
+        "Inside a context, one layer imports another through that layer's barrel ('../domain'), " +
+        'never a module inside it. Convention: docs/architecture.md',
+      severity: 'error',
+      from: { path: '^packages/([^/]+)/([^/]+)/' },
+      to: {
+        path: '^packages/$1/(?!$2/)[^/]+/',
+        pathNot: '^packages/$1/[^/]+/index\\.ts$'
+      }
+    },
+    {
       name: 'main-electron-only-in-entry',
       comment:
         'Nothing under src/main but index.ts, squirrel-startup.ts and updates/auto-update.ts imports ' +

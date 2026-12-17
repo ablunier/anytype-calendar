@@ -79,7 +79,8 @@ context's `application` layer without adding a dependency edge of its own
 
 - From outside a context, import only its layer entry points:
   `@anytype-calendar/auth/domain`, `…/application`, `…/infrastructure`. Inside a context,
-  layers import each other relatively through the barrel (`../domain`).
+  layers import each other relatively through the barrel (`../domain`). (Enforced by: dependency-cruiser ·
+  `layers-through-their-barrel`.)
 - Each layer's `index.ts` barrel is its public surface; add modules under the role /
   technology folders and re-export them there. Exported names carry their context
   (`AuthSession`, not `Session`) so the composition root can import from several contexts
