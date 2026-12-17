@@ -1,0 +1,15 @@
+// Convention: AGENTS.md, "Only lib/session.ts, lib/schema.ts and lib/events.ts read IPC snapshot
+// shapes", and lib/feeds.ts beside them (docs/testing.md). biome.json leaves those modules, their
+// tests and hooks/ out: a hook only carries the snapshot main pushes to the lib/ module that reads it.
+language js
+
+JsImport() as $import where {
+  $import <: contains JsModuleSource() as $source,
+  $source <: r"['\"]@shared/ipc['\"]",
+  $import <: contains r"(?:Session|Schema|SchemaSelection|Events|Feeds)Snapshot",
+  register_diagnostic(
+    span=$import,
+    message="Only lib/session.ts, lib/schema.ts, lib/events.ts and lib/feeds.ts read an IPC snapshot: take the view-model type they map it to (AuthView, CalendarEvent, Space…) from @renderer/types. Convention: AGENTS.md (rules/biome/snapshot-shapes-in-lib.grit)",
+    severity="error"
+  )
+}

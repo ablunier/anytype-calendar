@@ -74,6 +74,15 @@
       "plugins": ["./rules/biome/lib-translation-free.grit"]
     },
     {
+      "includes": [
+        "apps/desktop/src/renderer/src/**",
+        "!apps/desktop/src/renderer/src/lib/{session,schema,events,feeds}.ts",
+        "!apps/desktop/src/renderer/src/lib/{session,schema,events,feeds}.test.ts",
+        "!apps/desktop/src/renderer/src/hooks/**"
+      ],
+      "plugins": ["./rules/biome/snapshot-shapes-in-lib.grit"]
+    },
+    {
       "includes": ["**/tsconfig*.json"],
       "json": {
         "parser": {
