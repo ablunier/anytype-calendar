@@ -9,7 +9,7 @@ const message =
 
 const domainRoles = new Set(['model', 'gateways', 'repositories', 'services'])
 
-export function misplaced(path: string): boolean {
+function misplaced(path: string): boolean {
   const match = /^packages\/[^/]+\/(domain|application|infrastructure)\/(.+)$/.exec(path)
   if (!match) return false
   const [, layer, rest = ''] = match
