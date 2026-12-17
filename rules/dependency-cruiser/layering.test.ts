@@ -34,7 +34,8 @@ const green: Record<string, string> = {
   'packages/feeds/domain/index.ts': 'export const feedsDomain = 1\n',
   'packages/feeds/infrastructure/index.ts': "import '../domain'\nimport 'ical.js'\n",
   'apps/desktop/src/main/composition.ts':
-    "import '@anytype-calendar/auth/application'\nimport '@anytype-calendar/auth/infrastructure'\nimport 'electron'\n",
+    "import '@anytype-calendar/auth/application'\nimport '@anytype-calendar/auth/infrastructure'\n",
+  'apps/desktop/src/main/index.ts': "import './composition'\nimport 'electron'\n",
   'apps/desktop/src/main/loop-b.ts': "import './loop-a'\n",
   'apps/desktop/src/renderer/src/test/render.tsx': "import '@testing-library/react'\n",
   'apps/desktop/src/renderer/src/App.tsx': "import 'react'\n",
