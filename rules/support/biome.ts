@@ -61,6 +61,9 @@ function lint(config: BiomeConfig, files: Record<string, string>, fromRepo: stri
     const report = JSON.parse(result.stdout) as { diagnostics: BiomeDiagnostic[] }
     const loadFailure = report.diagnostics.find((d) => d.category === 'plugin' && /loading of plugins/.test(d.message))
     if (loadFailure) throw new Error(`Biome could not load the plugins: ${loadFailure.message}`)
+    // A plugin that fails at run time reports that alone, which a green case would read as a pass.
+    const runFailure = report.diagnostics.find((d) => d.message.startsWith(`${plugin} errored`))
+    if (runFailure) throw new Error(runFailure.message)
     return {
       reported: report.diagnostics
         .filter((d) => d.message.includes(pluginTag(plugin)))
