@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    // composite needs somewhere to emit, and nothing uses it.
+    "outDir": "dist",
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "noUncheckedIndexedAccess": true
+  },
+  "include": ["**/*.ts"]
+}

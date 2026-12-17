@@ -142,5 +142,10 @@ npm -w apps/desktop exec -- playwright test --repeat-each=5  # hunt for a flake
   It runs on pushes to `main` and on pull requests that are not drafts; marking a draft
   ready runs it. The `required` gate accepts a skipped `e2e` only for a draft.
 
+## Rule tests
+
+The `rules` project tests the repository's own lint and layout rules, not the app: each rule
+fails on a violation and passes on code that follows its convention. See `rules/README.md`.
+
 The `run-desktop` skill's driver stays the agent's tool for exploring the running app. It is
 not a test framework; a flow worth keeping becomes a spec here.

@@ -25,12 +25,13 @@ Run from the repo root. CI runs lint, typecheck, tests, `lint:arch`, the end-to-
 | Typecheck the app     | `npm -w apps/desktop run typecheck:web` (or `typecheck:node`); not the integration tests |
 | Style (Biome)         | `npm run lint` (check) / `npm run lint:fix` (format and fix)           |
 | Layering rules        | `npm run lint:arch`                                                    |
+| Rule tests            | `npx vitest run --project rules` (see `rules/README.md`)               |
 | Run the app           | `env -u ELECTRON_RUN_AS_NODE npm run dev`                              |
 | Run with fake Anytype | `env -u ELECTRON_RUN_AS_NODE ANYTYPE_CALENDAR_FAKE_AUTH=1 npm run dev` |
 
 - Without `env -u ELECTRON_RUN_AS_NODE`, Electron fails with a misleading `isPackaged` TypeError.
 - Fake sign-in: code `2749`, or the API key `ak_fake_2749`.
-- Vitest projects: `domain`, `application`, `infrastructure`, `renderer` (pure `lib/` modules), `components` (renderer `*.test.tsx` and `hooks/**/*.test.ts` under jsdom; render with `renderWithI18n` from `@renderer/test/render`, hooks with `renderHook`), `main` (pure glue: no Electron or Node core imports), `integration` (`*.integration.test.ts` under `src/main`: the real composition and IPC over a temporary `userData`, through `setUpCalendarHarness`).
+- Vitest projects: `domain`, `application`, `infrastructure`, `renderer` (pure `lib/` modules), `components` (renderer `*.test.tsx` and `hooks/**/*.test.ts` under jsdom; render with `renderWithI18n` from `@renderer/test/render`, hooks with `renderHook`), `main` (pure glue: no Electron or Node core imports), `integration` (`*.integration.test.ts` under `src/main`: the real composition and IPC over a temporary `userData`, through `setUpCalendarHarness`), `rules` (`rules/**/*.test.ts`: the lint and layout rules, red and green).
 
 ## External References
 
@@ -44,6 +45,7 @@ Run from the repo root. CI runs lint, typecheck, tests, `lint:arch`, the end-to-
 | Release workflow and update checks                   | `docs/releasing.md`                   |
 | Version pins, `postinstall`, packaging               | `docs/deps-notes.md`                  |
 | Layering rules and their reasons                     | `.dependency-cruiser.cjs`             |
+| Lint rules of our own, their tests and baselines     | `rules/README.md`                     |
 | Why `tools/arch-lint` is outside the workspace       | `tools/arch-lint/README.md`           |
 | Client surface and API quirks                        | `../anytype-client/README.md`         |
 
