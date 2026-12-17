@@ -46,6 +46,18 @@ export function baselineOf(plugin: string): string[] {
 }
 
 function lint(config: BiomeConfig, files: Record<string, string>, fromRepo: string[], plugin: string): PluginFindings {
+  const diagnostics = lintDiagnostics(config, files, fromRepo, plugin)
+  return {
+    reported: diagnostics.filter((d) => d.message.includes(pluginTag(plugin))).map((d) => d.location?.path ?? ''),
+  }
+}
+
+function lintDiagnostics(
+  config: BiomeConfig,
+  files: Record<string, string>,
+  fromRepo: string[],
+  plugin?: string,
+): BiomeDiagnostic[] {
   const sandbox = ruleSandbox()
   try {
     sandbox.write('biome.json', JSON.stringify(config))
@@ -62,13 +74,9 @@ function lint(config: BiomeConfig, files: Record<string, string>, fromRepo: stri
     const loadFailure = report.diagnostics.find((d) => d.category === 'plugin' && /loading of plugins/.test(d.message))
     if (loadFailure) throw new Error(`Biome could not load the plugins: ${loadFailure.message}`)
     // A plugin that fails at run time reports that alone, which a green case would read as a pass.
-    const runFailure = report.diagnostics.find((d) => d.message.startsWith(`${plugin} errored`))
+    const runFailure = report.diagnostics.find((d) => plugin && d.message.startsWith(`${plugin} errored`))
     if (runFailure) throw new Error(runFailure.message)
-    return {
-      reported: report.diagnostics
-        .filter((d) => d.message.includes(pluginTag(plugin)))
-        .map((d) => d.location?.path ?? ''),
-    }
+    return report.diagnostics
   } finally {
     sandbox.remove()
   }
@@ -79,6 +87,16 @@ export function lintWithPlugin(plugin: string, files: Record<string, string>): P
   const config = realConfig()
   overrideOf(config, plugin)
   return lint(config, files, [], plugin)
+}
+
+// Lints fixtures under the repository's real biome.json and returns the paths that one of Biome's
+// own rules reported, named by its category (lint/style/noRestrictedImports).
+export function lintWithRule(category: string, files: Record<string, string>): PluginFindings {
+  return {
+    reported: lintDiagnostics(realConfig(), files, [])
+      .filter((d) => d.category === category)
+      .map((d) => d.location?.path ?? ''),
+  }
 }
 
 // Lints the plugin's baseline files as they are in the repository, with their exemption lifted:
