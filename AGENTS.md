@@ -82,6 +82,7 @@ Run from the repo root. CI runs lint, typecheck, tests, `lint:arch`, the end-to-
   Enforced by: Vitest · `rules/repo/layer-barrel-comment.test.ts` (that the comment is there)
 - Read `docs/deps-notes.md` before bumping `vite`, `@vitejs/plugin-react` or `electron`.
 - Do not fold `tools/arch-lint` into the root `devDependencies`.
+  Enforced by: Vitest · `rules/repo/arch-lint-isolated.test.ts`
 - When a change alters behaviour a doc above describes, update that doc in the same change.
 
 ## Agent skills
