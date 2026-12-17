@@ -63,6 +63,7 @@ Run from the repo root. CI runs lint, typecheck, tests, `lint:arch`, the end-to-
 - Reach Anytype only through `@ablunier/anytype-client`; a missing route or a fix goes in `../anytype-client` and is released, not patched here.
 - Each context's `infrastructure/anytype/` keeps one gateway, which reads the client's `unsupported` (an Anytype without v2) as `outdated` and never signs out for it.
 - In the renderer, import outside the file's directory through `@renderer/*`, never `../..`; same-directory imports stay relative.
+  Enforced by: Biome · `rules/biome/renderer-imports-through-alias.grit` (never `../`)
 - A new alias must be declared in `electron.vite.config.ts`, `tsconfig.web.json` or `tsconfig.node.json`, and `tsconfig.paths.json`.
 - Only `lib/session.ts`, `lib/schema.ts` and `lib/events.ts` read IPC snapshot shapes; components get view-model types.
 - User-facing copy goes in every locale under `apps/desktop/src/renderer/src/i18n/locales/`; pure `lib/` modules stay translation-free.

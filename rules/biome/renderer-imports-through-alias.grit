@@ -1,0 +1,14 @@
+// Convention: AGENTS.md and docs/desktop-app.md, "Import convention".
+language js
+
+or {
+  JsModuleSource() as $source,
+  `import($source)`
+} where {
+  $source <: r"['\"]\.\./.*['\"]",
+  register_diagnostic(
+    span=$source,
+    message="Import from outside this file's directory through the @renderer/* alias (@renderer/lib/calendar), never ../. Convention: AGENTS.md (rules/biome/renderer-imports-through-alias.grit)",
+    severity="error"
+  )
+}

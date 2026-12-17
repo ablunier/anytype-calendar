@@ -45,6 +45,10 @@
   },
   "overrides": [
     {
+      "includes": ["apps/desktop/src/renderer/src/**"],
+      "plugins": ["./rules/biome/renderer-imports-through-alias.grit"]
+    },
+    {
       "includes": ["**/tsconfig*.json"],
       "json": {
         "parser": {

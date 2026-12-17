@@ -339,7 +339,7 @@ Standard electron-vite three-process layout:
     (`test/pushed-source.ts`), whose `get()` waits until the test answers.
   - Import convention: anything outside the importing file's own directory is reached
     through the `@renderer/*` alias (`@renderer/lib/calendar`), never `../..`;
-    same-directory imports stay relative (`./EventChip`). The IPC contract is reached as
+    same-directory imports stay relative (`./EventChip`). (Enforced by: Biome · `rules/biome/renderer-imports-through-alias.grit`, for `../`.) The IPC contract is reached as
     `@shared/ipc` from every process. Each alias is declared in several places that must
     agree — `resolve.alias` in `electron.vite.config.ts` (used by `dev`/`build`), `paths`
     in `tsconfig.web.json` (and `tsconfig.node.json` for `@shared`, `tsconfig.integration.json`
