@@ -59,6 +59,7 @@ Run from the repo root. CI runs lint, typecheck, tests, `lint:arch`, the end-to-
 - `types: []` covers each context: inject platform capabilities (`fetch`, timers, `console`) from the composition root.
 - Add modules under their role or technology folder and re-export them from the layer's `index.ts`.
 - Exported names carry their context: `AuthSession`, not `Session`.
+  Enforced by: Biome · `rules/biome/context-named-exports.grit`
 - Do not add a DI container; wiring is by hand.
 - Reach Anytype only through `@ablunier/anytype-client`; a missing route or a fix goes in `../anytype-client` and is released, not patched here.
 - Each context's `infrastructure/anytype/` keeps one gateway, which reads the client's `unsupported` (an Anytype without v2) as `outdated` and never signs out for it.

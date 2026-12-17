@@ -1,0 +1,32 @@
+// Convention: AGENTS.md and docs/architecture.md, "Exported names carry their context".
+language js
+
+or {
+  JsExport(export_clause=$declaration) where {
+    $declaration <: or {
+      JsClassDeclaration(id=$name),
+      TsDeclareFunctionDeclaration(id=$name),
+      JsFunctionDeclaration(id=$name),
+      TsInterfaceDeclaration(id=$name),
+      TsEnumDeclaration(id=$name),
+      TsTypeAliasDeclaration(binding_identifier=$name)
+    }
+  },
+  JsVariableDeclarator(id=$name) as $declarator where {
+    $declarator <: within JsVariableDeclarationClause(),
+    not $declarator <: within JsFunctionBody()
+  }
+} where {
+  $filename <: r".*packages/(auth|schema|events|feeds)/(?:domain|application|infrastructure)/.*"($context),
+  or {
+    and { $context <: "auth", not $name <: r"(?i).*auth.*" },
+    and { $context <: "schema", not $name <: r"(?i).*schema.*" },
+    and { $context <: "events", not $name <: r"(?i).*events.*" },
+    and { $context <: "feeds", not $name <: r"(?i).*feeds.*" }
+  },
+  register_diagnostic(
+    span=$name,
+    message="An exported name carries its context, so the composition root can import from several contexts without collisions: AuthSession, not Session. Convention: AGENTS.md (rules/biome/context-named-exports.grit)",
+    severity="error"
+  )
+}

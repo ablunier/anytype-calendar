@@ -83,7 +83,7 @@ context's `application` layer without adding a dependency edge of its own
 - Each layer's `index.ts` barrel is its public surface; add modules under the role /
   technology folders and re-export them there. Exported names carry their context
   (`AuthSession`, not `Session`) so the composition root can import from several contexts
-  without collisions.
+  without collisions. (Enforced by: Biome · `rules/biome/context-named-exports.grit`.)
 - `types: []` covers the whole context, so no layer can reach `process`, `fetch`,
   `setTimeout`, `console` and friends — dependency-cruiser only sees imports, not globals.
   Infrastructure that needs a platform capability takes it as an injected function from

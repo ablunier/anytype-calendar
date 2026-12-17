@@ -53,6 +53,23 @@
       "plugins": ["./rules/biome/renderer-same-directory-relative.grit"]
     },
     {
+      "includes": [
+        "packages/**",
+        "!**/*.test.ts",
+        "!packages/auth/domain/model/challenge.ts",
+        "!packages/auth/domain/model/credential.ts",
+        "!packages/auth/domain/repositories/credential-repository.ts",
+        "!packages/auth/infrastructure/anytype/anytype-grant.ts",
+        "!packages/auth/infrastructure/encrypted-file/encrypted-file-credential-repository.ts",
+        "!packages/auth/infrastructure/in-memory/in-memory-credential-repository.ts",
+        "!packages/events/domain/model/span.ts",
+        "!packages/feeds/domain/model/read.ts",
+        "!packages/schema/domain/model/date-property.ts",
+        "!packages/schema/domain/model/panel-property.ts"
+      ],
+      "plugins": ["./rules/biome/context-named-exports.grit"]
+    },
+    {
       "includes": ["**/tsconfig*.json"],
       "json": {
         "parser": {
