@@ -56,7 +56,7 @@ never answers `unauthorized` or `outdated`, so a refused key or an old Anytype i
 `vi.spyOn` on the in-memory gateway's prototype.
 
 A test file calls `setUpCalendarHarness()` (`apps/desktop/src/main/test/calendar-harness.ts`)
-at its top. Each test then gets its own temporary `userData` directory and the fake Anytype
+at its top. (Enforced by: Vitest · `rules/repo/integration-tests-use-harness.test.ts`.) Each test then gets its own temporary `userData` directory and the fake Anytype
 (it stubs `ANYTYPE_CALENDAR_FAKE_AUTH=1`; `FAKE_ANYTYPE_CODE` is the code it accepts), and
 `launch()` composes the app over that directory with a fake encryption capability and a
 recording `CalendarIpcRegistrar`, registers every handler (`registerCalendarIpc`) and runs the
