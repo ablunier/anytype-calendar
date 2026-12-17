@@ -325,7 +325,7 @@ Standard electron-vite three-process layout:
   - Tests: the pure `lib/` modules are `*.test.ts` in the `renderer` Vitest project, under
     `node`. Components are `*.test.tsx` beside them in the `components` project, under
     `jsdom`, driven with `@testing-library/react` and `@testing-library/user-event` by role
-    and by real key and pointer sequences, and asserted on roles, names and states, never on
+    and by real key and pointer sequences, never `fireEvent` (enforced by: Biome · `rules/biome/user-event-not-fire-event.grit`), and asserted on roles, names and states, never on
     class names. (Enforced by: Biome · `rules/biome/no-class-name-assertions.grit`.) `renderWithI18n` (`test/render.tsx`) renders on the `en` locale, so queries
     use the visible copy, `test/fixtures.ts` builds an `CalendarSource` keyed as main keys it, and
     `test/setup.ts` adds the `jest-dom` matchers and stubs the scrolling jsdom leaves out

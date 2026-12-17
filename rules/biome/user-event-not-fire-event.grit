@@ -1,0 +1,14 @@
+// Convention: docs/desktop-app.md and docs/testing.md: components are driven "by real key and
+// pointer sequences", with @testing-library/user-event.
+language js
+
+JsImport() as $import where {
+  $import <: contains JsModuleSource() as $source,
+  $source <: r"['\"]@testing-library/(?:react|dom)['\"]",
+  $import <: contains r"fireEvent|createEvent",
+  register_diagnostic(
+    span=$import,
+    message="Drive a component with @testing-library/user-event (user.click, user.keyboard, user.pointer), which sends the real sequence of events, not fireEvent's single synthetic one. Convention: docs/desktop-app.md (rules/biome/user-event-not-fire-event.grit)",
+    severity="error"
+  )
+}
