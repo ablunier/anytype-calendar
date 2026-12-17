@@ -77,6 +77,7 @@ Run from the repo root. CI runs lint, typecheck, tests, `lint:arch`, the end-to-
   Enforced by: Biome · `rules/biome/lib-translation-free.grit` (translation-free `lib/`, but its `*-text.ts`)
 - Comments say only what code cannot: why, a constraint, a unit, an external fact. If one must say what something is, rename it instead. This covers JSDoc on exports too.
 - Layer `index.ts` barrels keep their one-line comment stating what the layer may depend on.
+  Enforced by: Vitest · `rules/repo/layer-barrel-comment.test.ts` (that the comment is there)
 - Read `docs/deps-notes.md` before bumping `vite`, `@vitejs/plugin-react` or `electron`.
 - Do not fold `tools/arch-lint` into the root `devDependencies`.
 - When a change alters behaviour a doc above describes, update that doc in the same change.
