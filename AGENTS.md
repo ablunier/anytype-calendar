@@ -54,6 +54,7 @@ Run from the repo root. CI runs lint, typecheck, tests, `lint:arch`, the end-to-
 - Style is Biome's (`biome.json`): no semicolons, single quotes, 2 spaces, 120 columns, trailing commas. Run `npm run lint:fix` before committing.
 - Contexts never import each other; `apps/desktop/src/main/composition.ts` wires them, through one `compose-*.ts` module per context and `context-links.ts`.
 - From outside a context, import only `@anytype-calendar/<context>/<layer>`.
+  Enforced by: dependency-cruiser · `context-entry-points-only`, `context-through-its-alias` (imports from `apps/`)
 - `domain` imports nothing; `application` imports its domain and `kernel`; `infrastructure` imports its domain and `@ablunier/anytype-client`.
 - `feeds/infrastructure` imports only its domain and `ical.js`.
 - `types: []` covers each context: inject platform capabilities (`fetch`, timers, `console`) from the composition root.

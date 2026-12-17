@@ -126,6 +126,28 @@ module.exports = {
       to: { path: '^(?:apps/desktop/src/main/test/|node_modules/vitest/)' }
     },
     {
+      name: 'context-entry-points-only',
+      comment:
+        'From outside a context, import only its layer entry points, ' +
+        '@anytype-calendar/<context>/<domain|application|infrastructure>, never a module inside a ' +
+        'layer: re-export it from the layer index.ts instead. Convention: AGENTS.md',
+      severity: 'error',
+      from: { path: '^apps/' },
+      to: {
+        path: '^packages/(?!kernel/)',
+        pathNot: '^packages/[^/]+/(?:domain|application|infrastructure)/index\\.ts$'
+      }
+    },
+    {
+      name: 'context-through-its-alias',
+      comment:
+        'From outside a context, reach it through its alias, @anytype-calendar/<context>/<layer>, ' +
+        'not a relative path into packages/. Convention: AGENTS.md',
+      severity: 'error',
+      from: { path: '^apps/' },
+      to: { path: '^packages/(?!kernel/)', dependencyTypesNot: ['aliased'] }
+    },
+    {
       name: 'main-electron-only-in-entry',
       comment:
         'Nothing under src/main but index.ts, squirrel-startup.ts and updates/auto-update.ts imports ' +
