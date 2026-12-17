@@ -61,6 +61,7 @@ Run from the repo root. CI runs lint, typecheck, tests, `lint:arch`, the end-to-
   Enforced by: Vitest · `rules/repo/packages-without-ambient-types.test.ts` (the `types: []`)
 - Add modules under their role or technology folder and re-export them from the layer's `index.ts`.
   Enforced by: Vitest · `rules/repo/layer-modules-in-role-folders.test.ts` (the folder)
+  Enforced by: Vitest · `rules/repo/layer-modules-re-exported.test.ts` (the re-export)
 - Exported names carry their context: `AuthSession`, not `Session`.
   Enforced by: Biome · `rules/biome/context-named-exports.grit`
 - Do not add a DI container; wiring is by hand.
