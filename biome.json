@@ -83,6 +83,10 @@
       "plugins": ["./rules/biome/snapshot-shapes-in-lib.grit"]
     },
     {
+      "includes": ["apps/desktop/src/renderer/src/**/*.test.tsx", "apps/desktop/src/renderer/src/hooks/**/*.test.ts"],
+      "plugins": ["./rules/biome/render-with-i18n.grit"]
+    },
+    {
       "includes": ["**/tsconfig*.json"],
       "json": {
         "parser": {
