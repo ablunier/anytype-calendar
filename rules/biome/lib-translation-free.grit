@@ -1,0 +1,16 @@
+// Convention: AGENTS.md, "pure lib/ modules stay translation-free". The *-text.ts modules are the
+// exception docs/desktop-app.md names (lib/sync-text.ts, lib/edit-text.ts): they turn a lib/ shape
+// into copy for a component, with the TFunction it passes; biome.json leaves them out.
+language js
+
+or {
+  JsModuleSource() as $source,
+  `import($source)`
+} where {
+  $source <: r"['\"](?:i18next|react-i18next|@renderer/i18n)(?:/.*)?['\"]",
+  register_diagnostic(
+    span=$source,
+    message="A pure lib/ module stays translation-free: return a shape (a SyncDetail, an Elapsed) and let a component or a lib/*-text.ts module turn it into copy. Convention: AGENTS.md (rules/biome/lib-translation-free.grit)",
+    severity="error"
+  )
+}

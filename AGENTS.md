@@ -69,6 +69,7 @@ Run from the repo root. CI runs lint, typecheck, tests, `lint:arch`, the end-to-
 - A new alias must be declared in `electron.vite.config.ts`, `tsconfig.web.json` or `tsconfig.node.json`, and `tsconfig.paths.json`.
 - Only `lib/session.ts`, `lib/schema.ts` and `lib/events.ts` read IPC snapshot shapes; components get view-model types.
 - User-facing copy goes in every locale under `apps/desktop/src/renderer/src/i18n/locales/`; pure `lib/` modules stay translation-free.
+  Enforced by: Biome · `rules/biome/lib-translation-free.grit` (translation-free `lib/`, but its `*-text.ts`)
 - Comments say only what code cannot: why, a constraint, a unit, an external fact. If one must say what something is, rename it instead. This covers JSDoc on exports too.
 - Layer `index.ts` barrels keep their one-line comment stating what the layer may depend on.
 - Read `docs/deps-notes.md` before bumping `vite`, `@vitejs/plugin-react` or `electron`.

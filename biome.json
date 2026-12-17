@@ -70,6 +70,10 @@
       "plugins": ["./rules/biome/context-named-exports.grit"]
     },
     {
+      "includes": ["apps/desktop/src/renderer/src/lib/**", "!**/*.test.ts", "!**/*-text.ts"],
+      "plugins": ["./rules/biome/lib-translation-free.grit"]
+    },
+    {
       "includes": ["**/tsconfig*.json"],
       "json": {
         "parser": {
