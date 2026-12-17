@@ -5,6 +5,7 @@ import { parseJsonc, readRepoFile, repoRoot, ruleSandbox } from './repo'
 interface BiomeOverride {
   includes?: string[]
   plugins?: string[]
+  linter?: { rules?: Record<string, Record<string, unknown>> }
 }
 
 interface BiomeConfig {
@@ -107,4 +108,26 @@ export function lintBaseline(plugin: string): PluginFindings & { baseline: strin
   const baseline = baselineOf(plugin)
   override.includes = (override.includes ?? []).filter((include) => !isBaselineEntry(include))
   return { ...lint(config, {}, baseline, plugin), baseline }
+}
+
+// The override that turns on one of Biome's own rules for a scope, named by its category.
+function overrideOfRule(config: BiomeConfig, category: string): BiomeOverride {
+  const [, group = '', rule = ''] = category.split('/')
+  const override = config.overrides?.find((candidate) => candidate.linter?.rules?.[group]?.[rule] !== undefined)
+  if (!override) throw new Error(`biome.json has no override that sets ${category}`)
+  return override
+}
+
+// As lintBaseline, for one of Biome's own rules set in an override.
+export function lintRuleBaseline(category: string): PluginFindings & { baseline: string[] } {
+  const config = realConfig()
+  const override = overrideOfRule(config, category)
+  const baseline = (override.includes ?? []).filter(isBaselineEntry).map((entry) => entry.slice(1))
+  override.includes = (override.includes ?? []).filter((include) => !isBaselineEntry(include))
+  return {
+    reported: lintDiagnostics(config, {}, baseline)
+      .filter((d) => d.category === category)
+      .map((d) => d.location?.path ?? ''),
+    baseline,
+  }
 }
