@@ -104,6 +104,14 @@
       "plugins": ["./rules/biome/user-event-not-fire-event.grit"]
     },
     {
+      "includes": [
+        "apps/desktop/src/renderer/src/**",
+        "!apps/desktop/src/renderer/src/App.tsx",
+        "!apps/desktop/src/renderer/src/i18n/index.ts"
+      ],
+      "linter": { "rules": { "style": { "noDefaultExport": "error" } } }
+    },
+    {
       "includes": ["**/tsconfig*.json"],
       "json": {
         "parser": {
