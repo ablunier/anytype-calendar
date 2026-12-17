@@ -11,7 +11,7 @@ Standard electron-vite three-process layout:
   each group's type inferred from its compose function, and each `register*Ipc` takes only its
   own group (`registerEventsIpc` also the session and schema sync it refreshes on focus).
   Nothing under `src/main` but `index.ts` (and `squirrel-startup.ts`, `updates/auto-update.ts`,
-  which only it calls) imports Electron. `composeServices(platform)` takes a `CalendarPlatform`
+  which only it calls) imports Electron. (Enforced by: dependency-cruiser · `main-electron-only-in-entry`.) `composeServices(platform)` takes a `CalendarPlatform`
   (`platform.ts`: the `userData` path, app version, OS and a `CalendarEncryption` over
   `safeStorage`), and each `register*Ipc` takes a `CalendarIpcRegistrar` (`handle`, `broadcast`
   to every window, `onWindowFocus`), plus `clipboard.writeText` or `shell.openExternal` where it
@@ -40,7 +40,8 @@ Standard electron-vite three-process layout:
   refuses a search `field` the space lacks; a saved From or To that sync saw the type without
   reads as the type's own dates, as the renderer draws it, since a filter on it would match
   nothing), and places a span in the machine's time zone (`LocalEventsTimeZone`). The contexts
-  are linked in `context-links.ts`, which imports neither Electron nor Node core and is tested
+  are linked in `context-links.ts`, which imports neither Electron nor Node core (enforced by:
+  dependency-cruiser · `main-electron-only-in-entry`, `context-links-no-node-core`) and is tested
   in the `main` project: entering `connected` syncs the schema and loads the span on screen,
   and leaving it resets both (a session that stays connected — `access-checked` replacing its
   access — reads nothing again); a successful schema sync and every saved selection reload that
@@ -325,8 +326,8 @@ Standard electron-vite three-process layout:
   - Tests: the pure `lib/` modules are `*.test.ts` in the `renderer` Vitest project, under
     `node`. Components are `*.test.tsx` beside them in the `components` project, under
     `jsdom`, driven with `@testing-library/react` and `@testing-library/user-event` by role
-    and by real key and pointer sequences, and asserted on roles, names and states, never on
-    class names. `renderWithI18n` (`test/render.tsx`) renders on the `en` locale, so queries
+    and by real key and pointer sequences, never `fireEvent` (enforced by: Biome · `rules/biome/user-event-not-fire-event.grit`), and asserted on roles, names and states, never on
+    class names. (Enforced by: Biome · `rules/biome/no-class-name-assertions.grit`.) `renderWithI18n` (`test/render.tsx`) renders on the `en` locale, so queries
     use the visible copy, `test/fixtures.ts` builds an `CalendarSource` keyed as main keys it, and
     `test/setup.ts` adds the `jest-dom` matchers and stubs the scrolling jsdom leaves out
     (`scrollTo`, `scrollIntoView`). Screens take everything as props, so they are rendered
@@ -339,7 +340,7 @@ Standard electron-vite three-process layout:
     (`test/pushed-source.ts`), whose `get()` waits until the test answers.
   - Import convention: anything outside the importing file's own directory is reached
     through the `@renderer/*` alias (`@renderer/lib/calendar`), never `../..`;
-    same-directory imports stay relative (`./EventChip`). The IPC contract is reached as
+    same-directory imports stay relative (`./EventChip`). (Enforced by: Biome · `rules/biome/renderer-imports-through-alias.grit`, for `../`, and `rules/biome/renderer-same-directory-relative.grit`, for the same directory.) The IPC contract is reached as
     `@shared/ipc` from every process. Each alias is declared in several places that must
     agree — `resolve.alias` in `electron.vite.config.ts` (used by `dev`/`build`), `paths`
     in `tsconfig.web.json` (and `tsconfig.node.json` for `@shared`, `tsconfig.integration.json`

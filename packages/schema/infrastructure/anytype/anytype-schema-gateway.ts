@@ -53,7 +53,10 @@ const UNAUTHORIZED = 401
 const FORBIDDEN = 403
 const NOT_FOUND = 404
 
-type Listing<Page extends AnytypePage<unknown>> = { items: Page['data']; pages: Page[] }
+interface Listing<Page extends AnytypePage<unknown>> {
+  items: Page['data']
+  pages: Page[]
+}
 
 /**
  * Anytype lists only the spaces the key was granted, and never its tech space, but says
@@ -351,7 +354,10 @@ export class AnytypeSchemaGateway implements SchemaGateway {
   }
 }
 
-type Refusal = { ok: false; failure: 'unauthorized' | 'outdated' }
+interface Refusal {
+  ok: false
+  failure: 'unauthorized' | 'outdated'
+}
 
 /** A refused key, or an Anytype that does not serve the route; null for any other failure. */
 function refusalOf(response: AnytypeFailure): Refusal | null {

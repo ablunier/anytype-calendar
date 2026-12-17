@@ -1,0 +1,14 @@
+// Convention: AGENTS.md, Vitest projects: components "render with renderWithI18n from
+// @renderer/test/render, hooks with renderHook".
+language js
+
+JsImport() as $import where {
+  $import <: contains JsModuleSource() as $source,
+  $source <: r"['\"]@testing-library/react['\"]",
+  $import <: contains r"render",
+  register_diagnostic(
+    span=$import,
+    message="Render a component with renderWithI18n from @renderer/test/render, which puts it on the en locale, and a hook with renderHook; not Testing Library's render. Convention: AGENTS.md (rules/biome/render-with-i18n.grit)",
+    severity="error"
+  )
+}

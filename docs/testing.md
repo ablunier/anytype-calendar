@@ -56,7 +56,7 @@ never answers `unauthorized` or `outdated`, so a refused key or an old Anytype i
 `vi.spyOn` on the in-memory gateway's prototype.
 
 A test file calls `setUpCalendarHarness()` (`apps/desktop/src/main/test/calendar-harness.ts`)
-at its top. Each test then gets its own temporary `userData` directory and the fake Anytype
+at its top. (Enforced by: Vitest · `rules/repo/integration-tests-use-harness.test.ts`.) Each test then gets its own temporary `userData` directory and the fake Anytype
 (it stubs `ANYTYPE_CALENDAR_FAKE_AUTH=1`; `FAKE_ANYTYPE_CODE` is the code it accepts), and
 `launch()` composes the app over that directory with a fake encryption capability and a
 recording `CalendarIpcRegistrar`, registers every handler (`registerCalendarIpc`) and runs the
@@ -141,6 +141,11 @@ npm -w apps/desktop exec -- playwright test --repeat-each=5  # hunt for a flake
   even one that passed on its retry.
   It runs on pushes to `main` and on pull requests that are not drafts; marking a draft
   ready runs it. The `required` gate accepts a skipped `e2e` only for a draft.
+
+## Rule tests
+
+The `rules` project tests the repository's own lint and layout rules, not the app: each rule
+fails on a violation and passes on code that follows its convention. See `rules/README.md`.
 
 The `run-desktop` skill's driver stays the agent's tool for exploring the running app. It is
 not a test framework; a flow worth keeping becomes a spec here.

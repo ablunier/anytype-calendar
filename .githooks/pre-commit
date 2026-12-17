@@ -1,0 +1,4 @@
+#!/bin/sh
+# Lints only the staged files, so a commit learns of a broken rule in seconds; CI still runs the
+# whole of npm run lint, npm run lint:arch and npm test.
+exec npx --no-install biome check --staged --no-errors-on-unmatched

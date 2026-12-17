@@ -27,7 +27,7 @@
     "lint:arch": "npm --prefix tools/arch-lint run cruise",
     "lint:arch:setup": "npm --prefix tools/arch-lint install",
     "clean": "tsc -b --clean && rm -rf apps/desktop/out apps/desktop/dist",
-    "postinstall": "node node_modules/electron/install.js && npm --prefix tools/arch-lint install"
+    "postinstall": "node node_modules/electron/install.js && npm --prefix tools/arch-lint install && (git config core.hooksPath .githooks || true)"
   },
   "keywords": [],
   "type": "commonjs",

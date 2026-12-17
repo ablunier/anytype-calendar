@@ -126,6 +126,62 @@ module.exports = {
       to: { path: '^(?:apps/desktop/src/main/test/|node_modules/vitest/)' }
     },
     {
+      name: 'context-entry-points-only',
+      comment:
+        'From outside a context, import only its layer entry points, ' +
+        '@anytype-calendar/<context>/<domain|application|infrastructure>, never a module inside a ' +
+        'layer: re-export it from the layer index.ts instead. Convention: AGENTS.md',
+      severity: 'error',
+      from: { path: '^apps/' },
+      to: {
+        path: '^packages/(?!kernel/)',
+        pathNot: '^packages/[^/]+/(?:domain|application|infrastructure)/index\\.ts$'
+      }
+    },
+    {
+      name: 'context-through-its-alias',
+      comment:
+        'From outside a context, reach it through its alias, @anytype-calendar/<context>/<layer>, ' +
+        'not a relative path into packages/. Convention: AGENTS.md',
+      severity: 'error',
+      from: { path: '^apps/' },
+      to: { path: '^packages/(?!kernel/)', dependencyTypesNot: ['aliased'] }
+    },
+    {
+      name: 'layers-through-their-barrel',
+      comment:
+        "Inside a context, one layer imports another through that layer's barrel ('../domain'), " +
+        'never a module inside it. Convention: docs/architecture.md',
+      severity: 'error',
+      from: { path: '^packages/([^/]+)/([^/]+)/' },
+      to: {
+        path: '^packages/$1/(?!$2/)[^/]+/',
+        pathNot: '^packages/$1/[^/]+/index\\.ts$'
+      }
+    },
+    {
+      name: 'main-electron-only-in-entry',
+      comment:
+        'Nothing under src/main but index.ts, squirrel-startup.ts and updates/auto-update.ts imports ' +
+        'Electron: take what Electron gives through CalendarPlatform, CalendarIpcRegistrar or ' +
+        'CalendarOsActions, which index.ts adapts. Convention: docs/desktop-app.md',
+      severity: 'error',
+      from: {
+        path: '^apps/desktop/src/main/',
+        pathNot: '^apps/desktop/src/main/(?:index|squirrel-startup|updates/auto-update)\\.ts$'
+      },
+      to: { path: '^node_modules/electron/' }
+    },
+    {
+      name: 'context-links-no-node-core',
+      comment:
+        'context-links.ts imports neither Electron nor Node core, so the main project tests it as ' +
+        'plain glue: take a capability as an injected function. Convention: docs/desktop-app.md',
+      severity: 'error',
+      from: { path: '^apps/desktop/src/main/context-links\\.ts$' },
+      to: { dependencyTypes: ['core'] }
+    },
+    {
       name: 'no-circular',
       comment: 'Circular imports make the layering unenforceable and break incremental builds.',
       severity: 'error',

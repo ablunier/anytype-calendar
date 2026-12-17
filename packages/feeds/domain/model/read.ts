@@ -8,7 +8,10 @@ export type FeedsReadFailure =
   | { failure: 'not-calendar' }
 
 /** Another subscription, named `name`, already has the address. */
-export type FeedsDuplicateFailure = { failure: 'duplicate'; name: string }
+export interface FeedsDuplicateFailure {
+  failure: 'duplicate'
+  name: string
+}
 
 /** Why a subscription was not added: nothing is saved for any of these. */
 export type FeedsAddFailure =

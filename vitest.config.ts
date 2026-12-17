@@ -100,6 +100,17 @@ const skillsProject = {
   },
 }
 
+// The repository's own lint and layout rules: each proven to fail on a violation and to pass on
+// code that follows its convention, under the real configuration.
+const rulesProject = {
+  test: {
+    name: 'rules',
+    root: __dirname,
+    environment: 'node' as const,
+    include: ['rules/**/*.test.ts'],
+  },
+}
+
 export default defineConfig({
   test: {
     // Contexts are scaffolded before they have tests; an empty project is not a failure.
@@ -113,6 +124,7 @@ export default defineConfig({
       mainProject,
       integrationProject,
       skillsProject,
+      rulesProject,
     ],
   },
 })

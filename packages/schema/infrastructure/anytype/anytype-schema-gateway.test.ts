@@ -2,9 +2,19 @@ import { AnytypeClient, type AnytypeFetch } from '@ablunier/anytype-client'
 import { describe, expect, test } from 'vitest'
 import { AnytypeSchemaGateway } from './anytype-schema-gateway'
 
-type FetchCall = { url: string; init: Parameters<AnytypeFetch>[1] }
-type Reply = { status: number; body: unknown }
-type FileReply = { status: number; contentType: string | null; bytes: number[] }
+interface FetchCall {
+  url: string
+  init: Parameters<AnytypeFetch>[1]
+}
+interface Reply {
+  status: number
+  body: unknown
+}
+interface FileReply {
+  status: number
+  contentType: string | null
+  bytes: number[]
+}
 
 const API_KEY = 'ak_secret'
 const BASE = 'http://127.0.0.1:31009'

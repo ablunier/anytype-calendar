@@ -1,0 +1,12 @@
+// Convention: docs/desktop-app.md, Tests: components are "asserted on roles, names and states,
+// never on class names".
+language js
+
+JsStaticMemberExpression(member=$member) where {
+  $member <: r"toHaveClass|getElementsByClassName|className|classList",
+  register_diagnostic(
+    span=$member,
+    message="Assert on a role, a name or a state (toBeChecked, toHaveAttribute('aria-…'), toBeVisible), never on class names: jsdom lays nothing out, and a class is how it looks, not what it is. Convention: docs/desktop-app.md (rules/biome/no-class-name-assertions.grit)",
+    severity="error"
+  )
+}

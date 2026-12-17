@@ -45,6 +45,73 @@
   },
   "overrides": [
     {
+      "includes": ["apps/desktop/src/renderer/src/**"],
+      "plugins": ["./rules/biome/renderer-imports-through-alias.grit"]
+    },
+    {
+      "includes": ["apps/desktop/src/renderer/src/**"],
+      "plugins": ["./rules/biome/renderer-same-directory-relative.grit"]
+    },
+    {
+      "includes": [
+        "packages/**",
+        "!**/*.test.ts",
+        "!packages/auth/domain/model/challenge.ts",
+        "!packages/auth/domain/model/credential.ts",
+        "!packages/auth/domain/repositories/credential-repository.ts",
+        "!packages/auth/infrastructure/anytype/anytype-grant.ts",
+        "!packages/auth/infrastructure/encrypted-file/encrypted-file-credential-repository.ts",
+        "!packages/auth/infrastructure/in-memory/in-memory-credential-repository.ts",
+        "!packages/events/domain/model/span.ts",
+        "!packages/feeds/domain/model/read.ts",
+        "!packages/schema/domain/model/date-property.ts",
+        "!packages/schema/domain/model/panel-property.ts"
+      ],
+      "plugins": ["./rules/biome/context-named-exports.grit"]
+    },
+    {
+      "includes": ["apps/desktop/src/renderer/src/lib/**", "!**/*.test.ts", "!**/*-text.ts"],
+      "plugins": ["./rules/biome/lib-translation-free.grit"]
+    },
+    {
+      "includes": [
+        "apps/desktop/src/renderer/src/**",
+        "!apps/desktop/src/renderer/src/lib/{session,schema,events,feeds}.ts",
+        "!apps/desktop/src/renderer/src/lib/{session,schema,events,feeds}.test.ts",
+        "!apps/desktop/src/renderer/src/hooks/**"
+      ],
+      "plugins": ["./rules/biome/snapshot-shapes-in-lib.grit"]
+    },
+    {
+      "includes": ["apps/desktop/src/renderer/src/**/*.test.tsx", "apps/desktop/src/renderer/src/hooks/**/*.test.ts"],
+      "plugins": ["./rules/biome/render-with-i18n.grit"]
+    },
+    {
+      "includes": [
+        "apps/desktop/src/renderer/src/**/*.test.tsx",
+        "apps/desktop/src/renderer/src/hooks/**/*.test.ts",
+        "!apps/desktop/src/renderer/src/screens/calendar/CalendarScreen.test.tsx"
+      ],
+      "plugins": ["./rules/biome/no-class-name-assertions.grit"]
+    },
+    {
+      "includes": [
+        "apps/desktop/src/renderer/src/**/*.test.tsx",
+        "apps/desktop/src/renderer/src/hooks/**/*.test.ts",
+        "!apps/desktop/src/renderer/src/screens/calendar/MonthGrid.test.tsx",
+        "!apps/desktop/src/renderer/src/screens/calendar/TimeGrid.test.tsx"
+      ],
+      "plugins": ["./rules/biome/user-event-not-fire-event.grit"]
+    },
+    {
+      "includes": [
+        "apps/desktop/src/renderer/src/**",
+        "!apps/desktop/src/renderer/src/App.tsx",
+        "!apps/desktop/src/renderer/src/i18n/index.ts"
+      ],
+      "linter": { "rules": { "style": { "noDefaultExport": "error" } } }
+    },
+    {
       "includes": ["**/tsconfig*.json"],
       "json": {
         "parser": {
@@ -70,7 +137,18 @@
         "useExhaustiveDependencies": "error"
       },
       "style": {
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "tsyringe": "Wire by hand in the composition root, apps/desktop/src/main: no DI container. Convention: docs/architecture.md, \"Wiring by hand\"",
+              "inversify": "Wire by hand in the composition root, apps/desktop/src/main: no DI container. Convention: docs/architecture.md, \"Wiring by hand\"",
+              "awilix": "Wire by hand in the composition root, apps/desktop/src/main: no DI container. Convention: docs/architecture.md, \"Wiring by hand\""
+            }
+          }
+        },
         "useImportType": "error",
+        "useConsistentTypeDefinitions": "error",
         "useConst": "error",
         "noNonNullAssertion": "error",
         "useNamingConvention": {

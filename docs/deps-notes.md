@@ -81,13 +81,14 @@ never fires. Running `electron-vite dev` then fails with `Error: Electron uninst
 Fix: the root `postinstall` script explicitly runs Electron's installer:
 
 ```json
-"postinstall": "node node_modules/electron/install.js && npm --prefix tools/arch-lint install"
+"postinstall": "node node_modules/electron/install.js && npm --prefix tools/arch-lint install && (git config core.hooksPath .githooks || true)"
 ```
 
 Under npm workspaces Electron still hoists to the repo root, so
 `node_modules/electron/install.js` resolves from the root unchanged. The
 `tools/arch-lint` install is chained in because that directory is intentionally outside
-the workspaces (see below).
+the workspaces (see below). The `git config core.hooksPath .githooks` step turns on the
+repository's pre-commit hook; `|| true` keeps an install outside a Git checkout working.
 
 Re-check this when bumping the `electron` major version — if a future release restores
 the traditional postinstall-download behavior, this explicit step becomes redundant

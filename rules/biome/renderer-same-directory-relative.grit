@@ -1,0 +1,24 @@
+// Convention: AGENTS.md and docs/desktop-app.md, "Import convention".
+language js
+
+or {
+  JsModuleSource() as $source,
+  `import($source)`
+} where {
+  or {
+    and {
+      $filename <: r".*apps/desktop/src/renderer/src/(.+)/[^/]+"($directory),
+      $source <: r"['\"]@renderer/(.+)/[^/]+['\"]"($target),
+      $target <: $directory
+    },
+    and {
+      $filename <: r".*apps/desktop/src/renderer/src/[^/]+",
+      $source <: r"['\"]@renderer/[^/]+['\"]"
+    }
+  },
+  register_diagnostic(
+    span=$source,
+    message="This module sits in the importing file's own directory: import it relatively (./EventChip), not through @renderer/*. Convention: AGENTS.md (rules/biome/renderer-same-directory-relative.grit)",
+    severity="error"
+  )
+}
