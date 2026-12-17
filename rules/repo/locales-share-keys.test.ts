@@ -5,7 +5,9 @@ import { readRepoFile, trackedFiles } from '../support/repo'
 
 const message = 'Add the key to every locale under apps/desktop/src/renderer/src/i18n/locales/. Convention: AGENTS.md'
 
-type Copy = { [key: string]: string | Copy }
+interface Copy {
+  [key: string]: string | Copy
+}
 
 const keysOf = (copy: Copy, prefix = ''): string[] =>
   Object.entries(copy).flatMap(([key, value]) =>

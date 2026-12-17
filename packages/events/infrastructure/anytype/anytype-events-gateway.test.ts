@@ -3,8 +3,14 @@ import { describe, expect, test } from 'vitest'
 import type { EventsSource } from '../../domain'
 import { AnytypeEventsGateway } from './anytype-events-gateway'
 
-type FetchCall = { url: string; init: Parameters<AnytypeFetch>[1] }
-type Reply = { status: number; body: unknown }
+interface FetchCall {
+  url: string
+  init: Parameters<AnytypeFetch>[1]
+}
+interface Reply {
+  status: number
+  body: unknown
+}
 
 const API_KEY = 'ak_secret'
 const BASE = 'http://127.0.0.1:31009'

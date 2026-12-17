@@ -140,6 +140,7 @@
           }
         },
         "useImportType": "error",
+        "useConsistentTypeDefinitions": "error",
         "useConst": "error",
         "noNonNullAssertion": "error",
         "useNamingConvention": {

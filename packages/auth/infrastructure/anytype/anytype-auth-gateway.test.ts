@@ -2,8 +2,14 @@ import { AnytypeClient, type AnytypeFetch } from '@ablunier/anytype-client'
 import { describe, expect, test } from 'vitest'
 import { AnytypeAuthGateway } from './anytype-auth-gateway'
 
-type Reply = { status: number; text: string }
-type FetchCall = { route: string; init: Parameters<AnytypeFetch>[1] }
+interface Reply {
+  status: number
+  text: string
+}
+interface FetchCall {
+  route: string
+  init: Parameters<AnytypeFetch>[1]
+}
 
 const NO_ROUTE: Reply = { status: 404, text: '404 page not found' }
 const json = (status: number, body: unknown): Reply => ({ status, text: JSON.stringify(body) })

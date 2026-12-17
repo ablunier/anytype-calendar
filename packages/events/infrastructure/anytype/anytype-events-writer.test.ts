@@ -2,7 +2,10 @@ import { AnytypeClient, type AnytypeFetch } from '@ablunier/anytype-client'
 import { describe, expect, test } from 'vitest'
 import { AnytypeEventsWriter } from './anytype-events-writer'
 
-type FetchCall = { url: string; init: Parameters<AnytypeFetch>[1] }
+interface FetchCall {
+  url: string
+  init: Parameters<AnytypeFetch>[1]
+}
 type Reply = { status: number; body: unknown } | { status: number; text: string } | Error
 
 const API_KEY = 'ak_secret'
