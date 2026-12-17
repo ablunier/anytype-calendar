@@ -9,13 +9,16 @@ export function readRepoFile(path: string): string {
   return readFileSync(join(repoRoot, path), 'utf8')
 }
 
-// Tracked files only, so a build output or a stray local file never decides a rule.
+// Tracked files only, so a build output or a stray local file never decides a rule. Git's globs
+// know no braces, and a glob that matches nothing would leave a rule checking nothing, so that throws.
 export function trackedFiles(...pathspecs: string[]): string[] {
   const out = execFileSync('git', ['ls-files', '-z', '--', ...pathspecs.map((p) => `:(glob)${p}`)], {
     cwd: repoRoot,
     encoding: 'utf8',
   })
-  return out.split('\0').filter((path) => path !== '')
+  const files = out.split('\0').filter((path) => path !== '')
+  if (files.length === 0) throw new Error(`No tracked file matches ${pathspecs.join(' ')}`)
+  return files
 }
 
 // tsconfig and biome.json allow comments, which JSON.parse refuses.
