@@ -68,6 +68,7 @@ Run from the repo root. CI runs lint, typecheck, tests, `lint:arch`, the end-to-
   Enforced by: Biome · `style/noRestrictedImports` (only tsyringe, inversify and awilix)
 - Reach Anytype only through `@ablunier/anytype-client`; a missing route or a fix goes in `../anytype-client` and is released, not patched here.
 - Each context's `infrastructure/anytype/` keeps one gateway, which reads the client's `unsupported` (an Anytype without v2) as `outdated` and never signs out for it.
+  Enforced by: Vitest · `rules/repo/one-anytype-gateway.test.ts` (one `Anytype*Gateway`)
 - In the renderer, import outside the file's directory through `@renderer/*`, never `../..`; same-directory imports stay relative.
   Enforced by: Biome · `rules/biome/renderer-imports-through-alias.grit` (never `../`)
   Enforced by: Biome · `rules/biome/renderer-same-directory-relative.grit` (same directory stays relative)
