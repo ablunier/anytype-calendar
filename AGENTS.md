@@ -58,6 +58,7 @@ Run from the repo root. CI runs lint, typecheck, tests, `lint:arch`, the end-to-
 - `domain` imports nothing; `application` imports its domain and `kernel`; `infrastructure` imports its domain and `@ablunier/anytype-client`.
 - `feeds/infrastructure` imports only its domain and `ical.js`.
 - `types: []` covers each context: inject platform capabilities (`fetch`, timers, `console`) from the composition root.
+  Enforced by: Vitest · `rules/repo/packages-without-ambient-types.test.ts` (the `types: []`)
 - Add modules under their role or technology folder and re-export them from the layer's `index.ts`.
 - Exported names carry their context: `AuthSession`, not `Session`.
   Enforced by: Biome · `rules/biome/context-named-exports.grit`
