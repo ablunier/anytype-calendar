@@ -61,6 +61,7 @@ Run from the repo root. CI runs lint, typecheck, tests, `lint:arch`, the end-to-
 - Exported names carry their context: `AuthSession`, not `Session`.
   Enforced by: Biome · `rules/biome/context-named-exports.grit`
 - Do not add a DI container; wiring is by hand.
+  Enforced by: Biome · `style/noRestrictedImports` (only tsyringe, inversify and awilix)
 - Reach Anytype only through `@ablunier/anytype-client`; a missing route or a fix goes in `../anytype-client` and is released, not patched here.
 - Each context's `infrastructure/anytype/` keeps one gateway, which reads the client's `unsupported` (an Anytype without v2) as `outdated` and never signs out for it.
 - In the renderer, import outside the file's directory through `@renderer/*`, never `../..`; same-directory imports stay relative.

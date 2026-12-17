@@ -129,6 +129,16 @@
         "useExhaustiveDependencies": "error"
       },
       "style": {
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "tsyringe": "Wire by hand in the composition root, apps/desktop/src/main: no DI container. Convention: docs/architecture.md, \"Wiring by hand\"",
+              "inversify": "Wire by hand in the composition root, apps/desktop/src/main: no DI container. Convention: docs/architecture.md, \"Wiring by hand\"",
+              "awilix": "Wire by hand in the composition root, apps/desktop/src/main: no DI container. Convention: docs/architecture.md, \"Wiring by hand\""
+            }
+          }
+        },
         "useImportType": "error",
         "useConst": "error",
         "noNonNullAssertion": "error",

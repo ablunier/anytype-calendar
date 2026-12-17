@@ -144,6 +144,9 @@ dependencies object. This is deliberate. Don't add a dependency injection librar
 
 Keep it readable by splitting it into modules, not by adding a container.
 
+Enforced by: Biome · `style/noRestrictedImports` (only the containers named above: tsyringe,
+inversify, awilix)
+
 Contexts are consumed **from source**, not from their built `dist/`, via one pattern alias
 (`@anytype-calendar/<ctx>/<layer>` → `packages/<ctx>/<layer>/index.ts`) in both
 `apps/desktop/electron.vite.config.ts` and root `vitest.config.ts` — so `npm run dev` and
