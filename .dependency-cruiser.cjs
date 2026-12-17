@@ -126,6 +126,19 @@ module.exports = {
       to: { path: '^(?:apps/desktop/src/main/test/|node_modules/vitest/)' }
     },
     {
+      name: 'main-electron-only-in-entry',
+      comment:
+        'Nothing under src/main but index.ts, squirrel-startup.ts and updates/auto-update.ts imports ' +
+        'Electron: take what Electron gives through CalendarPlatform, CalendarIpcRegistrar or ' +
+        'CalendarOsActions, which index.ts adapts. Convention: docs/desktop-app.md',
+      severity: 'error',
+      from: {
+        path: '^apps/desktop/src/main/',
+        pathNot: '^apps/desktop/src/main/(?:index|squirrel-startup|updates/auto-update)\\.ts$'
+      },
+      to: { path: '^node_modules/electron/' }
+    },
+    {
       name: 'no-circular',
       comment: 'Circular imports make the layering unenforceable and break incremental builds.',
       severity: 'error',

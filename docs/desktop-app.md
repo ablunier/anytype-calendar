@@ -11,7 +11,7 @@ Standard electron-vite three-process layout:
   each group's type inferred from its compose function, and each `register*Ipc` takes only its
   own group (`registerEventsIpc` also the session and schema sync it refreshes on focus).
   Nothing under `src/main` but `index.ts` (and `squirrel-startup.ts`, `updates/auto-update.ts`,
-  which only it calls) imports Electron. `composeServices(platform)` takes a `CalendarPlatform`
+  which only it calls) imports Electron. (Enforced by: dependency-cruiser · `main-electron-only-in-entry`.) `composeServices(platform)` takes a `CalendarPlatform`
   (`platform.ts`: the `userData` path, app version, OS and a `CalendarEncryption` over
   `safeStorage`), and each `register*Ipc` takes a `CalendarIpcRegistrar` (`handle`, `broadcast`
   to every window, `onWindowFocus`), plus `clipboard.writeText` or `shell.openExternal` where it
