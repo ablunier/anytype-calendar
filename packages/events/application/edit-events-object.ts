@@ -70,8 +70,8 @@ export class RescheduleEventsObject {
     this.#deps = deps
   }
 
-  async execute({ spaceId, id, source: key, change }: RescheduleEventsObjectInput): Promise<EventsEditOutcome> {
-    const found = shownObject(this.#deps, spaceId, id, key)
+  async execute({ spaceId, id, source: sourceKey, change }: RescheduleEventsObjectInput): Promise<EventsEditOutcome> {
+    const found = shownObject(this.#deps, spaceId, id, sourceKey)
     if (!found) return GONE
     const { object, source } = found
     const moved = rescheduleEventsPlacement(object, change, this.#deps.zone)
@@ -166,17 +166,17 @@ function shownObject(
   { store, sources }: EditEventsObjectDeps,
   spaceId: string,
   id: string,
-  through: EventsSourceKey,
+  sourceKey: EventsSourceKey,
 ): { object: EventsPlacement; source: EventsSource } | null {
   const shown = store.shown()
   const objects = shown.phase === 'idle' ? [] : (shown.last?.objects ?? [])
   const object = objects.find(
-    (candidate) => sameEventsObject(candidate, { spaceId, id }) && sameSourceKey(candidate.source, through),
+    (candidate) => sameEventsObject(candidate, { spaceId, id }) && sameSourceKey(candidate.source, sourceKey),
   )
   if (!object) return null
   const source = sources
     .current()
-    .find((candidate) => candidate.spaceId === spaceId && sameSourceKey(eventsSourceKey(candidate), through))
+    .find((candidate) => candidate.spaceId === spaceId && sameSourceKey(eventsSourceKey(candidate), sourceKey))
   return source ? { object, source } : null
 }
 

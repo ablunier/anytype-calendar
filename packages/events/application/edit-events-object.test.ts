@@ -69,8 +69,9 @@ function deferred<T>() {
 async function setup({
   sources = [MEETINGS, TASKS] as EventsSource[],
   write = async (): Promise<EventsWriteResult<never> | EventsWriteResult> => OK,
+  initial = { meeting: [standup], task: [invoice], q_open: [invoice] } as Record<string, EventsObjectRef[]>,
 } = {}) {
-  let refs: Record<string, EventsObjectRef[]> = { meeting: [standup], task: [invoice], q_open: [invoice] }
+  let refs = initial
   const gateway = {
     listObjects: vi.fn<EventsGateway['listObjects']>(async (_key, source) => ({
       ok: true,
@@ -460,6 +461,28 @@ describe('editing through the source that draws the object', () => {
     await expect(reschedule.execute({ ...target, source: TASK_TYPE, change: { kind: 'clear-end' } })).resolves.toEqual(
       INVALID,
     )
+  })
+
+  test("holds the named source's copy of the object while the write is in flight", async () => {
+    const pending = deferred<EventsWriteResult>()
+    const queryCopy = { ...invoice, start: Date.UTC(2026, 8, 21) }
+    const { reschedule, store } = await setup({
+      sources: [TASKS, QUERY_PICKS],
+      write: () => pending.promise,
+      initial: { task: [invoice], q_open: [queryCopy] },
+    })
+
+    const moving = reschedule.execute({
+      ...target,
+      source: OPEN_QUERY,
+      change: { kind: 'move', start: { day, minute: null } },
+    })
+    const held = objectsIn(store.shown()).filter(({ id }) => id === 'obj_2')
+    // The type's copy is still drawn where Anytype has it; only the query's copy was moved.
+    expect(held).toContainEqual(expect.objectContaining({ start: Date.UTC(2026, 8, 22) }))
+    expect(held).toContainEqual(expect.objectContaining({ start: invoice.start }))
+    pending.resolve(OK)
+    await moving
   })
 
   test('refuses a source that is not chosen, or that does not bring the object, writing nothing', async () => {

@@ -219,7 +219,6 @@ export function createRequestFor(
   return collectionId === null ? request : { ...request, collectionId }
 }
 
-/** Ticks or clears Done through the Source `event` is drawn through, whose checkbox that is. */
 export function setDoneRequestFor(event: CalendarEvent, done: boolean): EventsSetDoneRequest {
   return { spaceId: event.space, id: event.id, source: sourceKeyOf(event), done }
 }

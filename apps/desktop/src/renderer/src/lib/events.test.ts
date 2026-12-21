@@ -455,6 +455,7 @@ describe('edit requests', () => {
 
   test('name the Source the event is drawn through, a type or a query', () => {
     const viaQuery = { ...event, type: 'bafy.space:query:q_open' }
+    const queryKey = { kind: 'query', queryId: 'q_open' }
     expect(clearEndRequestFor(viaQuery).source).toEqual({ kind: 'query', queryId: 'q_open' })
     expect(setDoneRequestFor(viaQuery, true)).toEqual({
       spaceId: 'bafy.space',
@@ -462,6 +463,8 @@ describe('edit requests', () => {
       source: { kind: 'query', queryId: 'q_open' },
       done: true,
     })
+    expect(moveRequestFor(viaQuery, { date: '2026-10-01', minute: 600 }).source).toEqual(queryKey)
+    expect(resizeRequestFor(viaQuery, { date: '2026-10-01', minute: 600 }).source).toEqual(queryKey)
     expect(setDoneRequestFor(event, false).source).toEqual({ kind: 'type', typeKey: 'meeting' })
   })
 
