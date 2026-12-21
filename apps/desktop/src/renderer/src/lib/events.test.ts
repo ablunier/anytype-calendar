@@ -212,6 +212,7 @@ describe('eventsFor', () => {
         id: 'obj_1',
         title: 'Ship it',
         type: 'sp_1:task',
+        source: { kind: 'type', typeKey: 'task' },
         space: 'sp_1',
         rank: 0,
         date: '2026-09-03',
@@ -445,6 +446,7 @@ describe('edit requests', () => {
     id: 'obj_1',
     title: 'Standup',
     type: 'bafy.space:meeting',
+    source: { kind: 'type', typeKey: 'meeting' },
     space: 'bafy.space',
     rank: 0,
     date: '2026-09-14',
@@ -454,7 +456,11 @@ describe('edit requests', () => {
   }
 
   test('name the Source the event is drawn through, a type or a query', () => {
-    const viaQuery = { ...event, type: 'bafy.space:query:q_open' }
+    const viaQuery = {
+      ...event,
+      type: 'bafy.space:query:q_open',
+      source: { kind: 'query', queryId: 'q_open' } as const,
+    }
     const queryKey = { kind: 'query', queryId: 'q_open' }
     expect(clearEndRequestFor(viaQuery).source).toEqual({ kind: 'query', queryId: 'q_open' })
     expect(setDoneRequestFor(viaQuery, true)).toEqual({

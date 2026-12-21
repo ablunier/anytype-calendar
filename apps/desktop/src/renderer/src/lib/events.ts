@@ -227,15 +227,10 @@ function rescheduleRequestFor(event: CalendarEvent, change: EventsReschedule): E
   return { spaceId: event.space, id: event.id, source: sourceKeyOf(event), change }
 }
 
-/** The inverse of the `type` that `calendarEventFor` gives an event: `typeSourceKey` or `querySourceKey`. */
-function sourceKeyOf({ type, space }: CalendarEvent): EventsRescheduleRequest['source'] {
-  const rest = type.slice(space.length + 1)
-  return rest.startsWith(QUERY_PREFIX)
-    ? { kind: 'query', queryId: rest.slice(QUERY_PREFIX.length) }
-    : { kind: 'type', typeKey: rest }
+function sourceKeyOf({ source }: CalendarEvent): EventsRescheduleRequest['source'] {
+  if (!source) throw new Error('Only an event read from Anytype can be edited')
+  return source
 }
-
-const QUERY_PREFIX = 'query:'
 
 function eventsSlotOf({ date, minute }: CalendarSlot): EventsSlot {
   const [year, month = 1, day = 1] = date.split('-').map(Number)
@@ -265,6 +260,7 @@ function calendarEventFor({
   return {
     id,
     title,
+    source,
     type: source.kind === 'type' ? typeSourceKey(spaceId, source.typeKey) : querySourceKey(spaceId, source.queryId),
     space: spaceId,
     rank,

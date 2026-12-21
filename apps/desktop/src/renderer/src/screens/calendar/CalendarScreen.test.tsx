@@ -16,6 +16,7 @@ const report: CalendarEvent = {
   id: 'obj-report',
   title: 'Write the report',
   type: task.key,
+  source: { kind: 'type', typeKey: 'task' },
   space: 'work',
   rank: 0,
   date: '2026-11-11',
@@ -117,7 +118,12 @@ describe('CalendarScreen edit results', () => {
   })
 
   it('edits an object through the query that draws it once its type is hidden', async () => {
-    const viaQuery: CalendarEvent = { ...report, type: 'work:query:q_open', rank: 1 }
+    const viaQuery: CalendarEvent = {
+      ...report,
+      type: 'work:query:q_open',
+      source: { kind: 'query', queryId: 'q_open' },
+      rank: 1,
+    }
     const openTasks = { ...task, key: viaQuery.type }
     const { user, props } = renderCalendar({
       events: [report, viaQuery],
@@ -370,6 +376,7 @@ describe('CalendarScreen agenda', () => {
     id: 'obj-call',
     title: 'Call the bank',
     type: task.key,
+    source: { kind: 'type', typeKey: 'task' },
     space: 'work',
     rank: 0,
     date: '2026-11-05',
