@@ -214,7 +214,7 @@ describe('coming back to the window', () => {
 
     const session = latestBroadcast<SessionSnapshot>(calendar, IpcChannel.sessionChanged)
     expect(apiAccessFor(session)).toMatchObject({ canEdit: false })
-    const edit = { spaceId: 'sp_personal', id: 'obj_1', done: true }
+    const edit = { spaceId: 'sp_personal', id: 'obj_1', source: { kind: 'type', typeKey: 'task' }, done: true }
     expect(await calendar.invoke(IpcChannel.eventsSetDone, edit)).toEqual({ ok: false, failure: 'not-granted' })
   })
 })

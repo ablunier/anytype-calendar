@@ -3,6 +3,7 @@ import {
   eventsFor,
   localDate,
   moveRequestFor,
+  setDoneRequestFor,
   shownSpanFor,
   spanFor,
   spanStatusFor,
@@ -117,7 +118,7 @@ describe('editing events', () => {
     if (!task) throw new Error('the span has no Close the week')
     expect(task.done).toBe(false)
 
-    const outcome = await calendar.invoke(IpcChannel.eventsSetDone, { spaceId: task.space, id: task.id, done: true })
+    const outcome = await calendar.invoke(IpcChannel.eventsSetDone, setDoneRequestFor(task, true))
     await calendar.settle()
 
     expect((outcome as EventsEditResult).ok).toBe(true)
@@ -127,7 +128,12 @@ describe('editing events', () => {
   test('an edit is refused while signed out', async () => {
     const calendar = await launch()
 
-    const outcome = await calendar.invoke(IpcChannel.eventsSetDone, { spaceId: 'sp_personal', id: 'x', done: true })
+    const outcome = await calendar.invoke(IpcChannel.eventsSetDone, {
+      spaceId: 'sp_personal',
+      id: 'x',
+      source: { kind: 'type', typeKey: 'task' },
+      done: true,
+    })
 
     expect(outcome).toEqual({ ok: false, failure: 'not-granted' })
   })

@@ -34,6 +34,8 @@ export interface EditEventsObjectDeps {
 export interface RescheduleEventsObjectInput {
   spaceId: string
   id: string
+  /** The Source the object was drawn through, which names the dates written. */
+  source: EventsSourceKey
   change: EventsReschedule
 }
 
@@ -49,6 +51,8 @@ export interface CreateEventsObjectInput {
 export interface SetEventsObjectDoneInput {
   spaceId: string
   id: string
+  /** The Source the object was drawn through, which names the Done checkbox written. */
+  source: EventsSourceKey
   done: boolean
 }
 
@@ -66,8 +70,8 @@ export class RescheduleEventsObject {
     this.#deps = deps
   }
 
-  async execute({ spaceId, id, change }: RescheduleEventsObjectInput): Promise<EventsEditOutcome> {
-    const found = shownObject(this.#deps, spaceId, id)
+  async execute({ spaceId, id, source: key, change }: RescheduleEventsObjectInput): Promise<EventsEditOutcome> {
+    const found = shownObject(this.#deps, spaceId, id, key)
     if (!found) return GONE
     const { object, source } = found
     const moved = rescheduleEventsPlacement(object, change, this.#deps.zone)
@@ -125,8 +129,8 @@ export class SetEventsObjectDone {
     this.#deps = deps
   }
 
-  async execute({ spaceId, id, done }: SetEventsObjectDoneInput): Promise<EventsEditOutcome> {
-    const found = shownObject(this.#deps, spaceId, id)
+  async execute({ spaceId, id, source: sourceKey, done }: SetEventsObjectDoneInput): Promise<EventsEditOutcome> {
+    const found = shownObject(this.#deps, spaceId, id, sourceKey)
     if (!found) return GONE
     const { object, source } = found
     const key = source.done
@@ -155,24 +159,24 @@ async function addToCollection(
 }
 
 /**
- * The object as shown — a second drag starts where the first left it, not where Anytype last
- * had it — and the Source it was read through, which names its dates.
+ * The object as shown, through the Source it was drawn through — a second drag starts where the
+ * first left it, not where Anytype last had it — and that Source, which names its dates.
  */
 function shownObject(
   { store, sources }: EditEventsObjectDeps,
   spaceId: string,
   id: string,
+  through: EventsSourceKey,
 ): { object: EventsPlacement; source: EventsSource } | null {
   const shown = store.shown()
   const objects = shown.phase === 'idle' ? [] : (shown.last?.objects ?? [])
-  // Of the copies a type and a query each read, the one the lowest-ranked Source places.
-  const object = objects
-    .filter((candidate) => sameEventsObject(candidate, { spaceId, id }))
-    .reduce<EventsPlacement | null>((first, copy) => (first && first.rank <= copy.rank ? first : copy), null)
+  const object = objects.find(
+    (candidate) => sameEventsObject(candidate, { spaceId, id }) && sameSourceKey(candidate.source, through),
+  )
   if (!object) return null
   const source = sources
     .current()
-    .find((candidate) => candidate.spaceId === spaceId && sameSourceKey(eventsSourceKey(candidate), object.source))
+    .find((candidate) => candidate.spaceId === spaceId && sameSourceKey(eventsSourceKey(candidate), through))
   return source ? { object, source } : null
 }
 

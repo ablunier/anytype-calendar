@@ -54,6 +54,8 @@ const standup: EventsObjectRef = {
 const invoice: EventsObjectRef = { id: 'obj_2', title: 'Invoice', start: Date.UTC(2026, 8, 20), end: null, done: false }
 
 const OK: EventsWriteResult = { ok: true, value: null }
+const MEETING_TYPE = { kind: 'type', typeKey: 'meeting' } as const
+const TASK_TYPE_REF = { kind: 'type', typeKey: 'task' } as const
 const INVALID = { ok: false, failure: 'invalid' }
 
 function deferred<T>() {
@@ -121,6 +123,7 @@ describe('rescheduling', () => {
       reschedule.execute({
         spaceId: 'sp_1',
         id: 'obj_1',
+        source: MEETING_TYPE,
         change: { kind: 'move', start: { day: { year: 2026, month: 8, day: 16 }, minute: 14 * 60 } },
       }),
     ).resolves.toEqual({ ok: true })
@@ -140,6 +143,7 @@ describe('rescheduling', () => {
     const done = reschedule.execute({
       spaceId: 'sp_1',
       id: 'obj_1',
+      source: MEETING_TYPE,
       change: { kind: 'move', start: { day: { year: 2026, month: 8, day: 16 }, minute: 14 * 60 } },
     })
     expect(objectsIn(store.shown())).toContainEqual(expect.objectContaining({ id: 'obj_1', start: moved }))
@@ -163,6 +167,7 @@ describe('rescheduling', () => {
       reschedule.execute({
         spaceId: 'sp_1',
         id: 'obj_1',
+        source: MEETING_TYPE,
         change: { kind: 'move', start: { day: { year: 2026, month: 8, day: 16 }, minute: 600 } },
       }),
     ).resolves.toEqual({ ok: false, failure: 'rejected', message: 'not a date' })
@@ -176,6 +181,7 @@ describe('rescheduling', () => {
       reschedule.execute({
         spaceId: 'sp_1',
         id: 'obj_1',
+        source: MEETING_TYPE,
         change: { kind: 'move', start: { day: { year: 2026, month: 8, day: 16 }, minute: 600 } },
       }),
     ).resolves.toEqual({ ok: false, failure: 'unreachable' })
@@ -185,7 +191,12 @@ describe('rescheduling', () => {
     const { reschedule, writer } = await setup()
     const day = { year: 2026, month: 8, day: 22 }
 
-    await reschedule.execute({ spaceId: 'sp_1', id: 'obj_2', change: { kind: 'move', start: { day, minute: null } } })
+    await reschedule.execute({
+      spaceId: 'sp_1',
+      id: 'obj_2',
+      source: TASK_TYPE_REF,
+      change: { kind: 'move', start: { day, minute: null } },
+    })
     expect(writer.reschedule).toHaveBeenCalledWith(
       API_KEY,
       { spaceId: 'sp_1', id: 'obj_2' },
@@ -195,11 +206,16 @@ describe('rescheduling', () => {
     )
 
     await expect(
-      reschedule.execute({ spaceId: 'sp_1', id: 'obj_2', change: { kind: 'resize', end: { day, minute: null } } }),
+      reschedule.execute({
+        spaceId: 'sp_1',
+        id: 'obj_2',
+        source: TASK_TYPE_REF,
+        change: { kind: 'resize', end: { day, minute: null } },
+      }),
     ).resolves.toEqual(INVALID)
-    await expect(reschedule.execute({ spaceId: 'sp_1', id: 'obj_2', change: { kind: 'clear-end' } })).resolves.toEqual(
-      INVALID,
-    )
+    await expect(
+      reschedule.execute({ spaceId: 'sp_1', id: 'obj_2', source: TASK_TYPE_REF, change: { kind: 'clear-end' } }),
+    ).resolves.toEqual(INVALID)
   })
 
   test('writes only the To when it is set, and clears it alone, drawing the object so in between', async () => {
@@ -209,12 +225,13 @@ describe('rescheduling', () => {
 
     await reschedule.execute({
       ...target,
+      source: MEETING_TYPE,
       change: { kind: 'resize', end: { day: { year: 2026, month: 8, day: 14 }, minute: 10 * 60 + 20 } },
     })
     expect(writer.reschedule).toHaveBeenLastCalledWith(API_KEY, target, { end_date: Date.UTC(2026, 8, 14, 10, 20) })
 
     writer.reschedule.mockImplementation(() => pending.promise)
-    const clearing = reschedule.execute({ ...target, change: { kind: 'clear-end' } })
+    const clearing = reschedule.execute({ ...target, source: MEETING_TYPE, change: { kind: 'clear-end' } })
     expect(objectsIn(store.shown())).toContainEqual(
       expect.objectContaining({ id: 'obj_1', start: standup.start, end: null }),
     )
@@ -226,10 +243,13 @@ describe('rescheduling', () => {
   test('refuses to set or clear the To of a source whose To is its From', async () => {
     const { reschedule, writer } = await setup({ sources: [{ ...MEETINGS, to: 'start_date' }, TASKS] })
     const target = { spaceId: 'sp_1', id: 'obj_1' }
-    await expect(reschedule.execute({ ...target, change: { kind: 'clear-end' } })).resolves.toEqual(INVALID)
+    await expect(
+      reschedule.execute({ ...target, source: MEETING_TYPE, change: { kind: 'clear-end' } }),
+    ).resolves.toEqual(INVALID)
     await expect(
       reschedule.execute({
         ...target,
+        source: MEETING_TYPE,
         change: { kind: 'resize', end: { day: { year: 2026, month: 8, day: 15 }, minute: null } },
       }),
     ).resolves.toEqual(INVALID)
@@ -239,7 +259,7 @@ describe('rescheduling', () => {
   test('refuses an object that is not on the span, or whose pick is no longer chosen', async () => {
     const change = { kind: 'move', start: { day: { year: 2026, month: 8, day: 16 }, minute: 600 } } as const
     const { reschedule, writer } = await setup()
-    await expect(reschedule.execute({ spaceId: 'sp_1', id: 'obj_9', change })).resolves.toEqual({
+    await expect(reschedule.execute({ spaceId: 'sp_1', id: 'obj_9', source: TASK_TYPE_REF, change })).resolves.toEqual({
       ok: false,
       failure: 'gone',
     })
@@ -260,7 +280,7 @@ describe('rescheduling', () => {
         store: unchosen.store,
       }),
     })
-    await expect(narrowed.execute({ spaceId: 'sp_1', id: 'obj_1', change })).resolves.toEqual({
+    await expect(narrowed.execute({ spaceId: 'sp_1', id: 'obj_1', source: MEETING_TYPE, change })).resolves.toEqual({
       ok: false,
       failure: 'gone',
     })
@@ -274,6 +294,7 @@ describe('rescheduling', () => {
       reschedule.execute({
         spaceId: 'sp_1',
         id: 'obj_1',
+        source: MEETING_TYPE,
         change: { kind: 'move', start: { day: { year: 2026, month: 8, day: 16 }, minute: 600 } },
       }),
     ).resolves.toEqual({ ok: false, failure: 'unauthorized' })
@@ -383,7 +404,7 @@ describe('completing', () => {
     const pending = deferred<EventsWriteResult>()
     const { setDone, writer, store } = await setup({ write: () => pending.promise })
 
-    const result = setDone.execute({ spaceId: 'sp_1', id: 'obj_2', done: true })
+    const result = setDone.execute({ spaceId: 'sp_1', id: 'obj_2', source: TASK_TYPE_REF, done: true })
     expect(objectsIn(store.shown())).toContainEqual(expect.objectContaining({ id: 'obj_2', done: true }))
     await vi.waitFor(() => expect(writer.setDone).toHaveBeenCalled())
     expect(writer.setDone).toHaveBeenCalledWith(API_KEY, { spaceId: 'sp_1', id: 'obj_2' }, 'done', true)
@@ -395,10 +416,64 @@ describe('completing', () => {
 
   test('refuses an object whose source has no Done', async () => {
     const { setDone, writer } = await setup()
-    await expect(setDone.execute({ spaceId: 'sp_1', id: 'obj_1', done: true })).resolves.toEqual({
+    await expect(setDone.execute({ spaceId: 'sp_1', id: 'obj_1', source: MEETING_TYPE, done: true })).resolves.toEqual({
       ok: false,
       failure: 'invalid',
     })
     expect(writer.setDone).not.toHaveBeenCalled()
+  })
+})
+
+describe('editing through the source that draws the object', () => {
+  const TASK_TYPE = { kind: 'type', typeKey: 'task' } as const
+  const OPEN_QUERY = { kind: 'query', queryId: 'q_open' } as const
+  const target = { spaceId: 'sp_1', id: 'obj_2' }
+  const day = { year: 2026, month: 8, day: 22 }
+  const QUERY_PICKS: EventsSource = { ...OPEN_TASKS, from: 'start_date', to: 'end_date', done: 'finished' }
+
+  test("ticks the Done checkbox of the source it is named through, the type's or the query's", async () => {
+    const { setDone, writer } = await setup({ sources: [TASKS, QUERY_PICKS] })
+
+    await setDone.execute({ ...target, source: OPEN_QUERY, done: true })
+    expect(writer.setDone).toHaveBeenLastCalledWith(API_KEY, target, 'finished', true)
+
+    await setDone.execute({ ...target, source: TASK_TYPE, done: true })
+    expect(writer.setDone).toHaveBeenLastCalledWith(API_KEY, target, 'done', true)
+  })
+
+  test('writes the From and To of the source it is named through, for a move and for setting or clearing To', async () => {
+    const { reschedule, writer } = await setup({ sources: [TASKS, QUERY_PICKS] })
+
+    await reschedule.execute({ ...target, source: OPEN_QUERY, change: { kind: 'move', start: { day, minute: null } } })
+    expect(writer.reschedule).toHaveBeenLastCalledWith(API_KEY, target, { start_date: Date.UTC(2026, 8, 22) })
+    await reschedule.execute({ ...target, source: TASK_TYPE, change: { kind: 'move', start: { day, minute: null } } })
+    expect(writer.reschedule).toHaveBeenLastCalledWith(API_KEY, target, { due_date: Date.UTC(2026, 8, 22) })
+
+    await reschedule.execute({
+      ...target,
+      source: OPEN_QUERY,
+      change: { kind: 'resize', end: { day: { ...day, day: 25 }, minute: null } },
+    })
+    expect(writer.reschedule).toHaveBeenLastCalledWith(API_KEY, target, { end_date: Date.UTC(2026, 8, 25) })
+    await reschedule.execute({ ...target, source: OPEN_QUERY, change: { kind: 'clear-end' } })
+    expect(writer.reschedule).toHaveBeenLastCalledWith(API_KEY, target, { end_date: null })
+    await expect(reschedule.execute({ ...target, source: TASK_TYPE, change: { kind: 'clear-end' } })).resolves.toEqual(
+      INVALID,
+    )
+  })
+
+  test('refuses a source that is not chosen, or that does not bring the object, writing nothing', async () => {
+    const { reschedule, setDone, writer } = await setup({ sources: [TASKS, QUERY_PICKS] })
+    for (const source of [
+      { kind: 'query', queryId: 'q_gone' },
+      { kind: 'type', typeKey: 'meeting' },
+    ] as const) {
+      await expect(setDone.execute({ ...target, source, done: true })).resolves.toEqual({ ok: false, failure: 'gone' })
+      await expect(
+        reschedule.execute({ ...target, source, change: { kind: 'move', start: { day, minute: null } } }),
+      ).resolves.toEqual({ ok: false, failure: 'gone' })
+    }
+    expect(writer.setDone).not.toHaveBeenCalled()
+    expect(writer.reschedule).not.toHaveBeenCalled()
   })
 })

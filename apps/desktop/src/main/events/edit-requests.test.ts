@@ -1,7 +1,20 @@
 import { describe, expect, test } from 'vitest'
 import { toCreateRequest, toRescheduleRequest, toSetDoneRequest } from './edit-requests'
 
+const source = { kind: 'type', typeKey: 'meeting' } as const
 const day = { year: 2026, month: 8, day: 16 }
+
+const BAD_SOURCES = [
+  null,
+  'sp_1:meeting',
+  {},
+  { kind: 'type' },
+  { kind: 'type', typeKey: '' },
+  { kind: 'type', queryId: 'q_1' },
+  { kind: 'query', typeKey: 'meeting' },
+  { kind: 'query', queryId: 7 },
+  { kind: 'other', typeKey: 'meeting' },
+]
 
 describe('a reschedule', () => {
   test('keeps the ids and a well-formed change, and nothing else', () => {
@@ -9,25 +22,43 @@ describe('a reschedule', () => {
       toRescheduleRequest({
         spaceId: 'sp_1',
         id: 'obj_1',
+        source,
         change: { kind: 'move', start: { day, minute: 600 } },
         extra: true,
       }),
-    ).toEqual({ spaceId: 'sp_1', id: 'obj_1', change: { kind: 'move', start: { day, minute: 600 } } })
+    ).toEqual({ spaceId: 'sp_1', id: 'obj_1', source, change: { kind: 'move', start: { day, minute: 600 } } })
   })
 
   test('takes a cleared To, with nothing but its kind', () => {
     expect(
-      toRescheduleRequest({ spaceId: 'sp_1', id: 'obj_1', change: { kind: 'clear-end', end: { day, minute: 600 } } }),
-    ).toEqual({ spaceId: 'sp_1', id: 'obj_1', change: { kind: 'clear-end' } })
+      toRescheduleRequest({
+        spaceId: 'sp_1',
+        id: 'obj_1',
+        source,
+        change: { kind: 'clear-end', end: { day, minute: 600 } },
+      }),
+    ).toEqual({ spaceId: 'sp_1', id: 'obj_1', source, change: { kind: 'clear-end' } })
   })
 
   test('refuses a missing id or a malformed change', () => {
     const change = { kind: 'move', start: { day, minute: 600 } }
-    expect(toRescheduleRequest({ spaceId: 'sp_1', id: '', change })).toBeNull()
-    expect(toRescheduleRequest({ id: 'obj_1', change })).toBeNull()
-    expect(toRescheduleRequest({ spaceId: 'sp_1', id: 'obj_1', change: { kind: 'move', start: { day } } })).toBeNull()
-    expect(toRescheduleRequest({ spaceId: 'sp_1', id: 'obj_1', change: { kind: 'resize' } })).toBeNull()
+    expect(toRescheduleRequest({ spaceId: 'sp_1', id: '', source, change })).toBeNull()
+    expect(toRescheduleRequest({ id: 'obj_1', source, change })).toBeNull()
+    expect(
+      toRescheduleRequest({ spaceId: 'sp_1', id: 'obj_1', source, change: { kind: 'move', start: { day } } }),
+    ).toBeNull()
+    expect(toRescheduleRequest({ spaceId: 'sp_1', id: 'obj_1', source, change: { kind: 'resize' } })).toBeNull()
     expect(toRescheduleRequest('obj_1')).toBeNull()
+  })
+
+  test('refuses a missing or malformed source', () => {
+    const request = { spaceId: 'sp_1', id: 'obj_1', change: { kind: 'move', start: { day, minute: 600 } } }
+    expect(toRescheduleRequest(request)).toBeNull()
+    for (const bad of BAD_SOURCES) expect(toRescheduleRequest({ ...request, source: bad })).toBeNull()
+    expect(toRescheduleRequest({ ...request, source: { kind: 'query', queryId: 'q_1', extra: 1 } })).toEqual({
+      ...request,
+      source: { kind: 'query', queryId: 'q_1' },
+    })
   })
 })
 
@@ -56,11 +87,18 @@ describe('a creation', () => {
 
 describe('setting Done', () => {
   test('takes a boolean only', () => {
-    expect(toSetDoneRequest({ spaceId: 'sp_1', id: 'obj_1', done: false })).toEqual({
+    expect(toSetDoneRequest({ spaceId: 'sp_1', id: 'obj_1', source, done: false })).toEqual({
       spaceId: 'sp_1',
       id: 'obj_1',
+      source,
       done: false,
     })
-    expect(toSetDoneRequest({ spaceId: 'sp_1', id: 'obj_1', done: 'yes' })).toBeNull()
+    expect(toSetDoneRequest({ spaceId: 'sp_1', id: 'obj_1', source, done: 'yes' })).toBeNull()
+  })
+
+  test('refuses a missing or malformed source', () => {
+    expect(toSetDoneRequest({ spaceId: 'sp_1', id: 'obj_1', done: true })).toBeNull()
+    for (const bad of BAD_SOURCES)
+      expect(toSetDoneRequest({ spaceId: 'sp_1', id: 'obj_1', source: bad, done: true })).toBeNull()
   })
 })

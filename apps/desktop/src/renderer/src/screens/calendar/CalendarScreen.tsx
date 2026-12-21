@@ -16,6 +16,7 @@ import {
   createRequestFor,
   moveRequestFor,
   resizeRequestFor,
+  setDoneRequestFor,
   spanCovers,
   spanDays,
 } from '@renderer/lib/events'
@@ -469,7 +470,7 @@ export function CalendarScreen({
             shownDays={shown}
             onClose={() => setDetail(null)}
             onOpenEvent={openEvent}
-            onSetDone={(event, done) => void edit(onSetDone({ spaceId: event.space, id: event.id, done }))}
+            onSetDone={(event, done) => void edit(onSetDone(setDoneRequestFor(event, done)))}
             onReschedule={(request) => void edit(onReschedule(request))}
             onGoToDate={onSelectDate}
           />
