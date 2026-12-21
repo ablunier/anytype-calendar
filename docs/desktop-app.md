@@ -58,7 +58,10 @@ Standard electron-vite three-process layout:
   result. Edits (`RescheduleEventsObject`, `CreateEventsObject`, `SetEventsObjectDone`) write
   through `EventsWriter` — `AnytypeEventsWriter`, or in fake mode the same
   `InMemoryEventsGateway` that reads, so an edit shows on the next read — and then re-run
-  `LoadEventsSpan`. Meanwhile the moved or ticked object is held in `EventsSpanStore` as an
+  `LoadEventsSpan`. A reschedule or Done request names the Source the renderer drew the object
+  through (`source`, an `EventsSourceKey` the renderer reads off `CalendarEvent.type`), so a type
+  and a Query that bring one object write their own keys; a Source that is gone, or does not
+  bring the object, is `gone`. Meanwhile the moved or ticked object is held in `EventsSpanStore` as an
   edit in flight: `get()` is the load the use cases dispatch to, `shown()` draws the edits over
   it and is what IPC pushes, so a drag never snaps back while Anytype is asked, and a refused
   write drops it. `events-ipc.ts` validates each request (`events/edit-requests.ts`) and

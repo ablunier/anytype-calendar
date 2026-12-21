@@ -173,6 +173,8 @@ export interface CalendarEvent {
   title: string
   /** Key of the CalendarSource it was read through: its type, or a query. */
   type: string
+  /** The same source as `type`, structured, for the edits that name it; absent for a feed's event. */
+  source?: { kind: 'type'; typeKey: string } | { kind: 'query'; queryId: string }
   /** Key of the owning Space. */
   space: string
   /**

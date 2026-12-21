@@ -25,7 +25,7 @@ import type {
   EventDetail,
   SyncView,
 } from '@renderer/types'
-import type { EventsCreateRequest, EventsRescheduleRequest, EventsSnapshot } from '@shared/ipc'
+import type { EventsCreateRequest, EventsRescheduleRequest, EventsSetDoneRequest, EventsSnapshot } from '@shared/ipc'
 import { addDays, buildWeek, isoDate } from './calendar'
 import { anytypeTypeKeyOf, elapsedSince, hueOf, querySourceKey, typeSourceKey } from './schema'
 import { minutesOf } from './time-grid'
@@ -219,8 +219,17 @@ export function createRequestFor(
   return collectionId === null ? request : { ...request, collectionId }
 }
 
+export function setDoneRequestFor(event: CalendarEvent, done: boolean): EventsSetDoneRequest {
+  return { spaceId: event.space, id: event.id, source: sourceKeyOf(event), done }
+}
+
 function rescheduleRequestFor(event: CalendarEvent, change: EventsReschedule): EventsRescheduleRequest {
-  return { spaceId: event.space, id: event.id, change }
+  return { spaceId: event.space, id: event.id, source: sourceKeyOf(event), change }
+}
+
+function sourceKeyOf({ source }: CalendarEvent): EventsRescheduleRequest['source'] {
+  if (!source) throw new Error('Only an event read from Anytype can be edited')
+  return source
 }
 
 function eventsSlotOf({ date, minute }: CalendarSlot): EventsSlot {
@@ -251,6 +260,7 @@ function calendarEventFor({
   return {
     id,
     title,
+    source,
     type: source.kind === 'type' ? typeSourceKey(spaceId, source.typeKey) : querySourceKey(spaceId, source.queryId),
     space: spaceId,
     rank,

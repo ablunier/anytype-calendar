@@ -1,4 +1,4 @@
-import { toEventsReschedule, toEventsSlot } from '@anytype-calendar/events/domain'
+import { type EventsSourceKey, toEventsReschedule, toEventsSlot } from '@anytype-calendar/events/domain'
 import type { EventsCreateRequest, EventsRescheduleRequest, EventsSetDoneRequest } from '@shared/ipc'
 
 /** The longest name Anytype takes for an object. */
@@ -12,7 +12,8 @@ export function toRescheduleRequest(value: unknown): EventsRescheduleRequest | n
   const fields = fieldsOf(value)
   const change = toEventsReschedule(fields.change)
   const { spaceId, id } = fields
-  return isId(spaceId) && isId(id) && change ? { spaceId, id, change } : null
+  const source = toSourceKey(fields.source)
+  return isId(spaceId) && isId(id) && source && change ? { spaceId, id, source, change } : null
 }
 
 /** `collectionId` is not checked against the sync: Anytype answers an unknown one with 404. */
@@ -28,8 +29,16 @@ export function toCreateRequest(value: unknown): EventsCreateRequest | null {
 }
 
 export function toSetDoneRequest(value: unknown): EventsSetDoneRequest | null {
-  const { spaceId, id, done } = fieldsOf(value)
-  return isId(spaceId) && isId(id) && typeof done === 'boolean' ? { spaceId, id, done } : null
+  const { spaceId, id, done, source: raw } = fieldsOf(value)
+  const source = toSourceKey(raw)
+  return isId(spaceId) && isId(id) && source && typeof done === 'boolean' ? { spaceId, id, source, done } : null
+}
+
+function toSourceKey(value: unknown): EventsSourceKey | null {
+  const { kind, typeKey, queryId } = fieldsOf(value)
+  if (kind === 'type' && isId(typeKey) && queryId === undefined) return { kind, typeKey }
+  if (kind === 'query' && isId(queryId) && typeKey === undefined) return { kind, queryId }
+  return null
 }
 
 function fieldsOf(value: unknown): Record<string, unknown> {

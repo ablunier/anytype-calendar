@@ -16,6 +16,7 @@ const report: CalendarEvent = {
   id: 'obj-report',
   title: 'Write the report',
   type: task.key,
+  source: { kind: 'type', typeKey: 'task' },
   space: 'work',
   rank: 0,
   date: '2026-11-11',
@@ -116,11 +117,41 @@ describe('CalendarScreen edit results', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Anytype refused the change: The object is locked.')
   })
 
+  it('edits an object through the query that draws it once its type is hidden', async () => {
+    const viaQuery: CalendarEvent = {
+      ...report,
+      type: 'work:query:q_open',
+      source: { kind: 'query', queryId: 'q_open' },
+      rank: 1,
+    }
+    const openTasks = { ...task, key: viaQuery.type }
+    const { user, props } = renderCalendar({
+      events: [report, viaQuery],
+      types: [task, openTasks, note],
+      sources: [task, openTasks, note],
+      hiddenSources: new Set([task.key]),
+    })
+    await user.click(screen.getByRole('button', { name: 'Write the report' }))
+    await user.click(screen.getByRole('switch', { name: 'Done' }))
+    expect(props.onSetDone).toHaveBeenCalledWith(
+      expect.objectContaining({ id: report.id, source: { kind: 'query', queryId: 'q_open' } }),
+    )
+    await user.click(screen.getByRole('button', { name: 'Remove end date' }))
+    expect(props.onReschedule).toHaveBeenCalledWith(
+      expect.objectContaining({ id: report.id, source: { kind: 'query', queryId: 'q_open' } }),
+    )
+  })
+
   it('reads a rejected edit as Anytype being unreachable', async () => {
     const { user, props } = renderCalendar({ onSetDone: vi.fn().mockRejectedValue(new Error('IPC failed')) })
     await user.click(screen.getByRole('button', { name: 'Write the report' }))
     await user.click(screen.getByRole('switch', { name: 'Done' }))
-    expect(props.onSetDone).toHaveBeenCalledWith({ spaceId: 'work', id: report.id, done: true })
+    expect(props.onSetDone).toHaveBeenCalledWith({
+      spaceId: 'work',
+      id: report.id,
+      source: { kind: 'type', typeKey: 'task' },
+      done: true,
+    })
     expect(await screen.findByRole('alert')).toHaveTextContent(edit.failure.unreachable)
   })
 
@@ -345,6 +376,7 @@ describe('CalendarScreen agenda', () => {
     id: 'obj-call',
     title: 'Call the bank',
     type: task.key,
+    source: { kind: 'type', typeKey: 'task' },
     space: 'work',
     rank: 0,
     date: '2026-11-05',
@@ -387,7 +419,12 @@ describe('CalendarScreen agenda', () => {
     const { user, props, update } = renderCalendar({ span: agenda, events: [call] })
     await user.click(within(list()).getByRole('button', { name: /Call the bank/ }))
     await user.click(within(eventPanel() as HTMLElement).getByRole('switch', { name: 'Done' }))
-    expect(props.onSetDone).toHaveBeenCalledWith({ spaceId: 'work', id: call.id, done: true })
+    expect(props.onSetDone).toHaveBeenCalledWith({
+      spaceId: 'work',
+      id: call.id,
+      source: { kind: 'type', typeKey: 'task' },
+      done: true,
+    })
 
     update({ events: [{ ...call, done: true }] })
     expect(within(list()).getByText('Call the bank')).toHaveClass('line-through')

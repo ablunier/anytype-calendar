@@ -15,6 +15,7 @@ import {
   monthOf,
   moveRequestFor,
   resizeRequestFor,
+  setDoneRequestFor,
   shiftSpan,
   shownSpanFor,
   spanCovers,
@@ -211,6 +212,7 @@ describe('eventsFor', () => {
         id: 'obj_1',
         title: 'Ship it',
         type: 'sp_1:task',
+        source: { kind: 'type', typeKey: 'task' },
         space: 'sp_1',
         rank: 0,
         date: '2026-09-03',
@@ -444,6 +446,7 @@ describe('edit requests', () => {
     id: 'obj_1',
     title: 'Standup',
     type: 'bafy.space:meeting',
+    source: { kind: 'type', typeKey: 'meeting' },
     space: 'bafy.space',
     rank: 0,
     date: '2026-09-14',
@@ -452,15 +455,36 @@ describe('edit requests', () => {
     details: [],
   }
 
+  test('name the Source the event is drawn through, a type or a query', () => {
+    const viaQuery = {
+      ...event,
+      type: 'bafy.space:query:q_open',
+      source: { kind: 'query', queryId: 'q_open' } as const,
+    }
+    const queryKey = { kind: 'query', queryId: 'q_open' }
+    expect(clearEndRequestFor(viaQuery).source).toEqual({ kind: 'query', queryId: 'q_open' })
+    expect(setDoneRequestFor(viaQuery, true)).toEqual({
+      spaceId: 'bafy.space',
+      id: 'obj_1',
+      source: { kind: 'query', queryId: 'q_open' },
+      done: true,
+    })
+    expect(moveRequestFor(viaQuery, { date: '2026-10-01', minute: 600 }).source).toEqual(queryKey)
+    expect(resizeRequestFor(viaQuery, { date: '2026-10-01', minute: 600 }).source).toEqual(queryKey)
+    expect(setDoneRequestFor(event, false).source).toEqual({ kind: 'type', typeKey: 'meeting' })
+  })
+
   test('name the object and the slot as a day of the calendar, its month zero-based', () => {
     expect(moveRequestFor(event, { date: '2026-10-01', minute: 600 })).toEqual({
       spaceId: 'bafy.space',
       id: 'obj_1',
+      source: { kind: 'type', typeKey: 'meeting' },
       change: { kind: 'move', start: { day: { year: 2026, month: 9, day: 1 }, minute: 600 } },
     })
     expect(resizeRequestFor(event, { date: '2026-09-14', minute: 615 })).toEqual({
       spaceId: 'bafy.space',
       id: 'obj_1',
+      source: { kind: 'type', typeKey: 'meeting' },
       change: { kind: 'resize', end: { day: { year: 2026, month: 8, day: 14 }, minute: 615 } },
     })
   })
@@ -497,7 +521,12 @@ describe('edit requests', () => {
   })
 
   test('clear the end', () => {
-    expect(clearEndRequestFor(event)).toEqual({ spaceId: 'bafy.space', id: 'obj_1', change: { kind: 'clear-end' } })
+    expect(clearEndRequestFor(event)).toEqual({
+      spaceId: 'bafy.space',
+      id: 'obj_1',
+      source: { kind: 'type', typeKey: 'meeting' },
+      change: { kind: 'clear-end' },
+    })
   })
 
   test('add or remove an end only where the type has a To apart from its From', () => {
