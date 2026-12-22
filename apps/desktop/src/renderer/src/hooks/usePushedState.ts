@@ -6,28 +6,45 @@ export interface PushedSource<T> {
   onChange(listener: (value: T) => void): () => void
 }
 
+export interface PushedRead<T> {
+  /** Undefined until main first answers or pushes. */
+  value: T | undefined
+  /** The first read was rejected and nothing has been pushed since. */
+  failed: boolean
+}
+
 /**
- * Undefined until main first answers. Subscribes before asking, and lets a push win over
- * the answer, so a change that lands between the two is never lost.
+ * Subscribes before asking, and lets a push win over the answer, so a change that lands
+ * between the two is never lost. A push after a failed read clears the failure.
  */
-export function usePushedState<T>(source: PushedSource<T>): T | undefined {
-  const [value, setValue] = useState<T>()
+export function usePushedRead<T>(source: PushedSource<T>): PushedRead<T> {
+  const [read, setRead] = useState<PushedRead<T>>({ value: undefined, failed: false })
 
   useEffect(() => {
     let active = true
     let pushed = false
     const unsubscribe = source.onChange((next) => {
       pushed = true
-      setValue(next)
+      setRead({ value: next, failed: false })
     })
-    source.get().then((current) => {
-      if (active && !pushed) setValue(current)
-    })
+    source.get().then(
+      (current) => {
+        if (active && !pushed) setRead({ value: current, failed: false })
+      },
+      () => {
+        if (active && !pushed) setRead({ value: undefined, failed: true })
+      },
+    )
     return () => {
       active = false
       unsubscribe()
     }
   }, [source])
 
-  return value
+  return read
+}
+
+/** Undefined until main first answers, and after a failed read: for a preference, which keeps its default. */
+export function usePushedState<T>(source: PushedSource<T>): T | undefined {
+  return usePushedRead(source).value
 }

@@ -1,6 +1,6 @@
 import type { FeedsSnapshot } from '@shared/ipc'
-import { usePushedState } from './usePushedState'
+import { type PushedRead, usePushedRead } from './usePushedState'
 
-export function useFeeds(): FeedsSnapshot | undefined {
-  return usePushedState(window.api.feeds)
+export function useFeeds(): PushedRead<FeedsSnapshot> {
+  return usePushedRead(window.api.feeds)
 }

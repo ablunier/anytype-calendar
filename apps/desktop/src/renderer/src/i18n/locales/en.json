@@ -434,5 +434,10 @@
     },
     "urlKeep": "Unchanged ({{host}})",
     "urlEditHint": "Paste a new address to replace it. It is read once before it is saved."
+  },
+  "recovery": {
+    "title": "Something went wrong",
+    "description": "The calendar could not be drawn. Reloading the window usually fixes it.",
+    "reload": "Reload"
   }
 }

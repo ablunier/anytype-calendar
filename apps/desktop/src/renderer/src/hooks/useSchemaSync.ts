@@ -1,6 +1,6 @@
 import type { SchemaSnapshot } from '@shared/ipc'
-import { usePushedState } from './usePushedState'
+import { type PushedRead, usePushedRead } from './usePushedState'
 
-export function useSchemaSync(): SchemaSnapshot | undefined {
-  return usePushedState(window.api.schema)
+export function useSchemaSync(): PushedRead<SchemaSnapshot> {
+  return usePushedRead(window.api.schema)
 }

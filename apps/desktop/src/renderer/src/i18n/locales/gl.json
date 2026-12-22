@@ -434,5 +434,10 @@
     },
     "urlKeep": "Sen cambios ({{host}})",
     "urlEditHint": "Pega un enderezo novo para substituílo. Lese unha vez antes de gardalo."
+  },
+  "recovery": {
+    "title": "Algo foi mal",
+    "description": "Non se puido amosar o calendario. Recargar a xanela adoita solucionalo.",
+    "reload": "Recargar"
   }
 }

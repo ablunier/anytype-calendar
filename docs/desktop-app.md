@@ -145,9 +145,13 @@ Standard electron-vite three-process layout:
   `@electron-toolkit/preload`'s default API as `window.electron`). `index.d.ts` types
   `window.api` for the renderer too — `tsconfig.web.json` includes it.
 - `src/renderer/src` — the React app:
+  - **No blank window**: `main.tsx` wraps `App` in `RenderErrorBoundary`, and `App` itself shows `RecoveryScreen`
+    (a Reload button, `window.location.reload()`) when the first read of the session, schema, selection, events or feeds
+    is rejected; a push arriving later lets it carry on. Before main first answers the window stays blank, with no
+    recovery flash. A failed first read of a preference (`usePushedState`) keeps its default and blocks nothing.
   - `App.tsx` is the renderer root: screen switching and theme. **Screens derive from the session**: until it is
     connected, the auth card shown is `authViewFor(session)` (`lib/session.ts`) of the
-    snapshot main pushes (`hooks/useSession.ts`, over the generic `usePushedState`), and
+    snapshot main pushes (`hooks/useSession.ts`, over the generic `usePushedRead`), and
     auth buttons only send intents over `window.api`. Once connected, navigation between success / onboarding / config / calendar
     is local `useState`, not a router — four fixed screens, no URLs. Entering `connected`
     lands on the success card when the window drew the sign-in; a window whose first
