@@ -10,6 +10,6 @@ export function useCalendarVisibility(): [
   return usePendingPushedState(
     window.api.calendarVisibility,
     () => SHOWING_EVERYTHING,
-    (next) => void window.api.calendarVisibility.save(next),
+    (next) => window.api.calendarVisibility.save(next),
   )
 }

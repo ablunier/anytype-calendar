@@ -67,7 +67,7 @@ describe('useCalendarVisibility', () => {
   it('builds the next update on a pushed value, not on the one it had saved', async () => {
     const { source, save } = stubVisibility()
     const { result } = renderHook(() => useCalendarVisibility())
-    act(() => result.current[1]((current) => ({ ...current, collapsed: true })))
+    await act(async () => result.current[1]((current) => ({ ...current, collapsed: true })))
     source.push({ hidden: ['sp_1:task'], collapsed: false, collapsedSpaces: [] })
     act(() => result.current[1]((current) => ({ ...current, collapsedSpaces: ['sp_2'] })))
     expect(save).toHaveBeenLastCalledWith({ hidden: ['sp_1:task'], collapsed: false, collapsedSpaces: ['sp_2'] })

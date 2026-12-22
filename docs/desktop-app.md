@@ -186,7 +186,8 @@ Standard electron-vite three-process layout:
     (`collapsedSpaces`; folding only hides the rows, never the sources); keys no longer in the selection are
     dropped on the next save. `useCalendarVisibility` and `useTheme` share `usePendingPushedState`: a change shows at once and is
     worked out from the latest value saved, so two toggles in a row both count whatever renders between them;
-    a value main pushes replaces it. The mini month follows the span on
+    a value main pushes replaces it, unless a save is still in flight (then it is the echo of an earlier one and the
+    newer change stays). A save that fails is dropped and the pushed value shows again. The mini month follows the span on
     screen (it starts over on the span's anchor whenever that changes), steps through months on its own, and a
     clicked day asks main for `spanFor(span.kind, date)`; it marks no days that hold objects.
     The theme toggle lives in the

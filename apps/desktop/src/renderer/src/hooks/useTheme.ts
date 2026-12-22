@@ -15,10 +15,8 @@ function systemTheme(): Theme {
  * individual elements.
  */
 export function useTheme(): [Theme, () => void] {
-  const [theme, change] = usePendingPushedState<Theme>(
-    window.api.theme,
-    systemTheme,
-    (next) => void window.api.theme.save(next),
+  const [theme, change] = usePendingPushedState<Theme>(window.api.theme, systemTheme, (next) =>
+    window.api.theme.save(next),
   )
 
   useEffect(() => {
