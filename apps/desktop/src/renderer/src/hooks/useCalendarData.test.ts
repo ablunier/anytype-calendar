@@ -1,7 +1,7 @@
 import type { EventsPlacement } from '@anytype-calendar/events/domain'
 import type { EventsSnapshot, FeedsSnapshot, SchemaSelectionSnapshot, SchemaSnapshot } from '@shared/ipc'
 import { renderHook } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useCalendarData } from './useCalendarData'
 
 const local = (month: number, day: number, hours = 0): number => new Date(2026, month, day, hours).getTime()
@@ -44,8 +44,6 @@ interface Props {
   now: number
 }
 
-const ORIGINAL_TZ = process.env.TZ
-
 function render(initial: Partial<Props> = {}) {
   return renderHook(
     (props: Props) =>
@@ -69,8 +67,7 @@ function render(initial: Partial<Props> = {}) {
 }
 
 afterEach(() => {
-  if (ORIGINAL_TZ === undefined) process.env.TZ = undefined
-  else process.env.TZ = ORIGINAL_TZ
+  vi.unstubAllEnvs()
 })
 
 describe('useCalendarData', () => {
@@ -137,11 +134,11 @@ describe('useCalendarData', () => {
   })
 
   it('moves the events to the new local time when the time zone changes', () => {
-    process.env.TZ = 'Europe/Madrid'
+    vi.stubEnv('TZ', 'Europe/Madrid')
     const events = loaded([placement(Date.UTC(2026, 8, 3, 13))])
     const { result, rerender } = render({ events })
     expect(result.current?.events?.[0]?.time).toBe('15:00')
-    process.env.TZ = 'America/New_York'
+    vi.stubEnv('TZ', 'America/New_York')
     rerender({ events, feeds: NO_FEEDS, view: 'month', agendaDays: 14, now: NOW })
     expect(result.current?.events?.[0]?.time).toBe('09:00')
   })
