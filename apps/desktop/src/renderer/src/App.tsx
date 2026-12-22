@@ -44,7 +44,7 @@ import type { AuthView, CalendarView, ConnectedScreen } from './types'
 /** Often enough for "synced 3 min ago" to stay true, and for today to move soon after midnight. */
 const SYNC_AGE_TICK_MS = 30_000
 
-function reloadWindow(): void {
+export function reloadWindow(): void {
   window.location.reload()
 }
 

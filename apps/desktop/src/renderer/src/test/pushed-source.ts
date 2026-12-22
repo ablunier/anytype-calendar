@@ -7,7 +7,9 @@ export interface FakePushedSource<T> extends PushedSource<T> {
   onChange: Mock<PushedSource<T>['onChange']>
   /** Resolves every `get()` still pending, as main answering. */
   answer(value: T): Promise<void>
-  /** Rejects every `get()` still pending, as a failed IPC call. */
+  /** Rejects every `get()` still pending, as one failed IPC call. */
+  failOnce(error: unknown): Promise<void>
+  /** Rejects every `get()` until the hook stops asking, as an IPC that stays down. */
   fail(error: unknown): Promise<void>
   /** Calls every listener, as main pushing a change. */
   push(value: T): void
@@ -31,9 +33,18 @@ export function fakePushedSource<T>(): FakePushedSource<T> {
         for (const { resolve } of pending.splice(0)) resolve(value)
       })
     },
-    fail: async (error) => {
+    failOnce: async (error) => {
       await act(async () => {
         for (const { reject } of pending.splice(0)) reject(error)
+      })
+    },
+    fail: async (error) => {
+      await act(async () => {
+        while (pending.length > 0) {
+          for (const { reject } of pending.splice(0)) reject(error)
+          await Promise.resolve()
+          await Promise.resolve()
+        }
       })
     },
     push: (value) => {

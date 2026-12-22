@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
 
+/** Main only pushes on a change, so a transient rejection at startup would otherwise leave the window failed. */
+const READ_RETRIES = 2
+
 /** State main owns and pushes to every window, e.g. `window.api.session`. Must be stable. */
 export interface PushedSource<T> {
   get(): Promise<T>
@@ -9,7 +12,7 @@ export interface PushedSource<T> {
 export interface PushedRead<T> {
   /** Undefined until main first answers or pushes. */
   value: T | undefined
-  /** The first read was rejected and nothing has been pushed since. */
+  /** The first read was rejected, even after retries, and nothing has been pushed since. */
   failed: boolean
 }
 
@@ -27,14 +30,20 @@ export function usePushedRead<T>(source: PushedSource<T>): PushedRead<T> {
       pushed = true
       setRead({ value: next, failed: false })
     })
-    source.get().then(
-      (current) => {
-        if (active && !pushed) setRead({ value: current, failed: false })
-      },
-      () => {
-        if (active && !pushed) setRead({ value: undefined, failed: true })
-      },
-    )
+    const ask = (attemptsLeft: number): void => {
+      source.get().then(
+        (current) => {
+          if (active && !pushed) setRead({ value: current, failed: false })
+        },
+        (error: unknown) => {
+          if (!active || pushed) return
+          if (attemptsLeft > 0) return ask(attemptsLeft - 1)
+          console.error('Reading pushed state failed', error)
+          setRead({ value: undefined, failed: true })
+        },
+      )
+    }
+    ask(READ_RETRIES)
     return () => {
       active = false
       unsubscribe()
