@@ -39,7 +39,7 @@ const latestEvents = (calendar: CalendarHarness) => latestBroadcast<EventsSnapsh
 
 const latestFeeds = (calendar: CalendarHarness) => latestBroadcast<FeedsSnapshot>(calendar, IpcChannel.feedsChanged)
 
-const shownSpan = (calendar: CalendarHarness) => shownSpanFor(latestEvents(calendar), 'month', Date.now(), 7)
+const shownSpan = (calendar: CalendarHarness) => shownSpanFor(latestEvents(calendar), 'month', localDate(Date.now()), 7)
 
 const broadcastCount = (calendar: CalendarHarness, channel: string) => calendar.broadcasts(channel).length
 

@@ -60,12 +60,12 @@ const loaded = (objects: EventsPlacement[], span: EventsSpanResult['span'] = SEP
 
 describe('shownSpanFor', () => {
   test("is the saved view's span around today before main's first load", () => {
-    expect(shownSpanFor({ phase: 'idle' }, 'month', NOW, 14)).toEqual(SEPTEMBER)
-    expect(shownSpanFor({ phase: 'idle' }, 'day', NOW, 14)).toEqual({
+    expect(shownSpanFor({ phase: 'idle' }, 'month', localDate(NOW), 14)).toEqual(SEPTEMBER)
+    expect(shownSpanFor({ phase: 'idle' }, 'day', localDate(NOW), 14)).toEqual({
       kind: 'day',
       start: { year: 2026, month: 8, day: 14 },
     })
-    expect(shownSpanFor({ phase: 'idle' }, 'agenda', NOW, 7)).toEqual({
+    expect(shownSpanFor({ phase: 'idle' }, 'agenda', localDate(NOW), 7)).toEqual({
       kind: 'agenda',
       start: { year: 2026, month: 8, day: 14 },
       days: 7,
@@ -73,11 +73,13 @@ describe('shownSpanFor', () => {
   })
 
   test('is the span main is loading, even while it holds another', () => {
-    expect(shownSpanFor({ phase: 'loading', span: OCTOBER, last: result([]) }, 'month', NOW, 14)).toEqual(OCTOBER)
+    expect(shownSpanFor({ phase: 'loading', span: OCTOBER, last: result([]) }, 'month', localDate(NOW), 14)).toEqual(
+      OCTOBER,
+    )
   })
 
   test('is the span main loaded', () => {
-    expect(shownSpanFor(loaded([], OCTOBER), 'month', NOW, 14)).toEqual(OCTOBER)
+    expect(shownSpanFor(loaded([], OCTOBER), 'month', localDate(NOW), 14)).toEqual(OCTOBER)
   })
 })
 

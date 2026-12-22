@@ -57,7 +57,7 @@ describe('loading a span', () => {
 
     const reply = await eventsReply(calendar)
     expect(spanStatusFor(reply, span, Date.now())).toMatchObject({ state: 'synced', hasResult: true })
-    expect(shownSpanFor(reply, 'month', Date.now(), 7)).toEqual(span)
+    expect(shownSpanFor(reply, 'month', localDate(Date.now()), 7)).toEqual(span)
     const titles = eventsFor(reply, span)?.map((event) => event.title)
     expect(titles).toEqual(expect.arrayContaining(['Weekly planning', 'Standup', 'Close the week']))
     const broadcast = latestBroadcast<EventsSnapshot>(calendar, IpcChannel.eventsChanged)

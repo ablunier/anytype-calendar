@@ -1,8 +1,17 @@
 import { fakePushedSource } from '@renderer/test/pushed-source'
 import { renderWithI18n } from '@renderer/test/render'
-import { screen } from '@testing-library/react'
+import { act, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
+import type { CalendarScreenProps } from './screens/calendar/CalendarScreen'
+
+const shown = vi.hoisted(() => ({ props: [] as unknown[] }))
+vi.mock('./screens/calendar/CalendarScreen', () => ({
+  CalendarScreen: (props: unknown) => {
+    shown.props.push(props)
+    return null
+  },
+}))
 
 type Sources = Record<string, ReturnType<typeof fakePushedSource<unknown>>>
 
@@ -85,5 +94,107 @@ describe('App', () => {
     sources.session.push({ phase: 'signed-out' })
     expect(screen.queryByText('Something went wrong')).toBeNull()
     expect(container.textContent).not.toBe('')
+  })
+
+  describe('on the calendar', () => {
+    const NOW = new Date('2026-09-14T10:00:00')
+    const task = {
+      key: 'task',
+      name: 'Task',
+      icon: null,
+      dateProperties: [{ key: 'due_date', name: 'Due date' }],
+      checkboxProperties: [],
+      textProperties: [],
+      panelProperties: [],
+      selectProperties: [],
+    }
+
+    async function showCalendar(): Promise<void> {
+      await sources.session.answer({ phase: 'connected', key: { hint: 'ab12', issuedAt: 1 }, access: null })
+      await sources.schema.answer({
+        phase: 'synced',
+        last: {
+          spaces: [{ id: 'sp_1', name: 'Personal', types: [task], queries: [], collections: [] }],
+          hasNotGrantedSpaces: false,
+          syncedAt: NOW.getTime(),
+        },
+      })
+      await sources.schemaSelection.answer({
+        phase: 'saved',
+        selection: {
+          spaceIds: ['sp_1'],
+          types: [
+            {
+              spaceId: 'sp_1',
+              typeKey: 'task',
+              from: 'due_date',
+              to: null,
+              includesTime: false,
+              colourBy: null,
+              panel: [],
+              done: null,
+              location: null,
+            },
+          ],
+          queries: [],
+        },
+      })
+      await sources.events.answer({
+        phase: 'loaded',
+        last: {
+          span: { kind: 'month', year: 2026, month: 8 },
+          objects: [
+            {
+              id: 'obj_1',
+              spaceId: 'sp_1',
+              source: { kind: 'type', typeKey: 'task' },
+              rank: 0,
+              title: 'Ship it',
+              start: new Date(2026, 8, 14).getTime(),
+              end: null,
+              allDay: true,
+              details: [],
+            },
+          ],
+          loadedAt: NOW.getTime(),
+        },
+      })
+      await sources.feeds.answer({ subscriptions: [], window: { start: 0, end: 1 }, events: [] })
+    }
+
+    const last = (): CalendarScreenProps => shown.props.at(-1) as CalendarScreenProps
+
+    beforeEach(() => {
+      vi.useFakeTimers({ now: NOW, toFake: ['setInterval', 'clearInterval', 'Date'] })
+      shown.props.length = 0
+    })
+    afterEach(() => vi.useRealTimers())
+
+    it('hands the calendar the same lists after a clock tick that changes no data', async () => {
+      renderWithI18n(<App />)
+      await showCalendar()
+      const before = last()
+      await act(async () => {
+        vi.advanceTimersByTime(30_000)
+      })
+      const after = last()
+      expect(after).not.toBe(before)
+      expect(after.events).not.toBeNull()
+      expect(after.events).toBe(before.events)
+      expect(after.sources).toBe(before.sources)
+      expect(after.spaces).toBe(before.spaces)
+      expect(after.types).toBe(before.types)
+      expect(after.span).toBe(before.span)
+    })
+
+    it('still moves the current time on a tick', async () => {
+      renderWithI18n(<App />)
+      await showCalendar()
+      const before = last()
+      await act(async () => {
+        vi.advanceTimersByTime(60_000)
+      })
+      expect(last().nowMinute).toBe(before.nowMinute + 1)
+    })
   })
 })

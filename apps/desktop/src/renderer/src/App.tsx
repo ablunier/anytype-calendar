@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { RecoveryScreen } from './components/app/RecoveryScreen'
 import { TimeFormatContext } from './hooks/TimeFormatContext'
 import { useAgendaDays } from './hooks/useAgendaDays'
+import { useCalendarData } from './hooks/useCalendarData'
 import { useCalendarView } from './hooks/useCalendarView'
 import { useCalendarVisibility } from './hooks/useCalendarVisibility'
 import { useEvents } from './hooks/useEvents'
@@ -18,24 +19,20 @@ import { useTimeFormat } from './hooks/useTimeFormat'
 import { useUpdate } from './hooks/useUpdate'
 import { useWeekNumbers } from './hooks/useWeekNumbers'
 import { useWeekStart } from './hooks/useWeekStart'
-import { withDates } from './lib/calendar'
-import { eventsFor, localDate, shiftSpan, shownSpanFor, spanFor, spanStatusFor, switchDateFor } from './lib/events'
-import { feedEventsFor, feedsFor, mergedEvents } from './lib/feeds'
+import { localDate, shiftSpan, spanFor, switchDateFor } from './lib/events'
+import { feedsFor } from './lib/feeds'
 import { reloadWindow } from './lib/reload-window'
 import {
-  collectionsBySpaceFor,
-  creatableTypesFor,
   hasNotGrantedSpaces,
   isOnboarded,
   schemaSelectionFor,
   selectionFor,
   spacesFor,
   syncViewFor,
-  tracksAnyType,
   typesFor,
 } from './lib/schema'
 import { apiAccessFor, apiKeyFor, authViewFor, editAccessFor } from './lib/session'
-import { prunedHidden, sourcesOnCalendar, withVisibility } from './lib/visibility'
+import { prunedHidden, withVisibility } from './lib/visibility'
 import { AuthScreen } from './screens/auth/AuthScreen'
 import { CalendarScreen } from './screens/calendar/CalendarScreen'
 import { ConfigScreen } from './screens/config/ConfigScreen'
@@ -81,6 +78,10 @@ function App(): React.JSX.Element | null {
   const { value: feeds } = feedsRead
   const update = useUpdate()
   const now = useNow(SYNC_AGE_TICK_MS)
+  const today = localDate(now)
+  // Nothing on the calendar is drawn, so nothing of it is derived, until the session is connected.
+  const calendarReads = session?.phase === 'connected' ? { schema, selection, events, feeds } : {}
+  const calendar = useCalendarData(calendarReads, calendarView, agendaDays, today, now)
   const [screen, setScreen] = useState<ConnectedScreen>('success')
   // Whether Settings was opened to add a calendar, so it opens at that form.
   const [addingFeed, setAddingFeed] = useState(false)
@@ -190,7 +191,9 @@ function App(): React.JSX.Element | null {
     )
   }
 
-  const span = shownSpanFor(events, calendarView, now, agendaDays)
+  // The calendar is derived once all four snapshots are present, which the guard above ensures.
+  if (!calendar) return null
+  const { span, status, types: typesOnCalendar, selected, sources } = calendar
   const showSpan = (next: EventsSpan): void => {
     void window.api.events.showSpan(next)
   }
@@ -200,11 +203,6 @@ function App(): React.JSX.Element | null {
     setCalendarView(view)
     showSpan(spanFor(view, switchDateFor(span, localDate(now)), weekStart, agendaDays))
   }
-  const types = typesFor(schema)
-  const selected = selectionFor(selection, types)
-  const typesOnCalendar = withDates(types, selected.dates)
-  const today = localDate(now)
-  const sources = sourcesOnCalendar(typesOnCalendar, selected)
   const subscriptions = feedsFor(feeds, now)
   /* Only keys of sources the calendar still holds are saved, so what the selection dropped,
    * or a subscription removed, since stops being remembered. */
@@ -216,17 +214,6 @@ function App(): React.JSX.Element | null {
         [...sources, ...subscriptions].map(({ key }) => key),
       ),
     }))
-  /* The feeds never wait on Anytype: they are drawn while its read of the span is running, and
-   * only a read that failed with nothing to show hides them behind its error. */
-  const status = spanStatusFor(events, span, now)
-  const anytypeEvents = eventsFor(events, span)
-  const feedEvents = feedEventsFor(feeds)
-  const calendarEvents =
-    anytypeEvents !== null
-      ? mergedEvents(anytypeEvents, feedEvents)
-      : status.state !== 'error' && feedEvents.length > 0
-        ? feedEvents
-        : null
   const toggleSpaceCollapsed = (spaceKey: string): void =>
     updateVisibility((current) => ({
       ...current,
@@ -238,25 +225,25 @@ function App(): React.JSX.Element | null {
     <TimeFormatContext value={timeFormat}>
       <CalendarScreen
         span={span}
-        events={calendarEvents}
+        events={calendar.events}
         status={status}
         types={typesOnCalendar}
-        spaces={spacesFor(schema)}
+        spaces={calendar.spaces}
         trackedSpaceKeys={selected.spaceKeys}
         sources={sources}
         feeds={subscriptions}
         hiddenSources={hiddenSources}
         sidebarCollapsed={visibility.collapsed}
         collapsedSpaces={collapsedSpaces}
-        tracksAnything={tracksAnyType(selection) || subscriptions.length > 0}
+        tracksAnything={calendar.tracksAnyType || subscriptions.length > 0}
         today={today}
         nowMinute={minutesOf(now)}
         theme={theme}
         showWeekNumbers={showWeekNumbers}
         weekStart={weekStart}
         editAccess={editAccessFor(session)}
-        creatableTypes={creatableTypesFor(typesOnCalendar, selected)}
-        collectionsBySpace={collectionsBySpaceFor(schema)}
+        creatableTypes={calendar.creatableTypes}
+        collectionsBySpace={calendar.collectionsBySpace}
         onReschedule={(request) => window.api.events.reschedule(request)}
         onCreate={(request) => window.api.events.create(request)}
         onSetDone={(request) => window.api.events.setDone(request)}
