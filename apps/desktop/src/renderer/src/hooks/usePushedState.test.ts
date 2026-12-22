@@ -1,7 +1,7 @@
 import { fakePushedSource } from '@renderer/test/pushed-source'
 import { renderHook } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
-import { usePushedState } from './usePushedState'
+import { describe, expect, it, vi } from 'vitest'
+import { usePushedRead, usePushedState } from './usePushedState'
 
 describe('usePushedState', () => {
   it('is undefined until main first answers, then holds the answer', async () => {
@@ -45,6 +45,54 @@ describe('usePushedState', () => {
     unmount()
     expect(source.listeners).toBe(0)
     await source.answer('late')
+    expect(result.current).toBeUndefined()
+  })
+})
+
+describe('usePushedRead', () => {
+  it('has not failed while main has yet to answer', () => {
+    const source = fakePushedSource<string>()
+    const { result } = renderHook(() => usePushedRead(source))
+    expect(result.current).toEqual({ value: undefined, failed: false })
+  })
+
+  it('reports a failed first read', async () => {
+    const source = fakePushedSource<string>()
+    const { result } = renderHook(() => usePushedRead(source))
+    await source.fail(new Error('ipc down'))
+    expect(result.current).toEqual({ value: undefined, failed: true })
+  })
+
+  it('recovers when a push arrives after the failed read', async () => {
+    const source = fakePushedSource<string>()
+    const { result } = renderHook(() => usePushedRead(source))
+    await source.fail(new Error('ipc down'))
+    source.push('pushed')
+    expect(result.current).toEqual({ value: 'pushed', failed: false })
+  })
+
+  it('does not report a failure after a push already answered', async () => {
+    const source = fakePushedSource<string>()
+    const { result } = renderHook(() => usePushedRead(source))
+    source.push('pushed')
+    await source.fail(new Error('ipc down'))
+    expect(result.current).toEqual({ value: 'pushed', failed: false })
+  })
+
+  it('logs the cause of a failed read', async () => {
+    const error = new Error('ipc down')
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const source = fakePushedSource<string>()
+    renderHook(() => usePushedRead(source))
+    await source.fail(error)
+    expect(logged).toHaveBeenCalledWith(expect.any(String), error)
+    logged.mockRestore()
+  })
+
+  it('stays undefined after a failed read, for a preference to keep its default', async () => {
+    const source = fakePushedSource<string>()
+    const { result } = renderHook(() => usePushedState(source))
+    await source.fail(new Error('ipc down'))
     expect(result.current).toBeUndefined()
   })
 })

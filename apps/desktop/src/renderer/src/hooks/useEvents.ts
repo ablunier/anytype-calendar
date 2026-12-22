@@ -1,6 +1,6 @@
 import type { EventsSnapshot } from '@shared/ipc'
-import { usePushedState } from './usePushedState'
+import { type PushedRead, usePushedRead } from './usePushedState'
 
-export function useEvents(): EventsSnapshot | undefined {
-  return usePushedState(window.api.events)
+export function useEvents(): PushedRead<EventsSnapshot> {
+  return usePushedRead(window.api.events)
 }

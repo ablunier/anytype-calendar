@@ -1,6 +1,6 @@
 import type { SchemaSelectionSnapshot } from '@shared/ipc'
-import { usePushedState } from './usePushedState'
+import { type PushedRead, usePushedRead } from './usePushedState'
 
-export function useSchemaSelection(): SchemaSelectionSnapshot | undefined {
-  return usePushedState(window.api.schemaSelection)
+export function useSchemaSelection(): PushedRead<SchemaSelectionSnapshot> {
+  return usePushedRead(window.api.schemaSelection)
 }

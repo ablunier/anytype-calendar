@@ -1,6 +1,7 @@
 import type { EventsSpan } from '@anytype-calendar/events/domain'
 import { EMPTY_SCHEMA_SELECTION } from '@anytype-calendar/schema/domain'
 import { useMemo, useState } from 'react'
+import { RecoveryScreen } from './components/app/RecoveryScreen'
 import { TimeFormatContext } from './hooks/TimeFormatContext'
 import { useAgendaDays } from './hooks/useAgendaDays'
 import { useCalendarView } from './hooks/useCalendarView'
@@ -20,6 +21,7 @@ import { useWeekStart } from './hooks/useWeekStart'
 import { withDates } from './lib/calendar'
 import { eventsFor, localDate, shiftSpan, shownSpanFor, spanFor, spanStatusFor, switchDateFor } from './lib/events'
 import { feedEventsFor, feedsFor, mergedEvents } from './lib/feeds'
+import { reloadWindow } from './lib/reload-window'
 import {
   collectionsBySpaceFor,
   creatableTypesFor,
@@ -67,11 +69,16 @@ function App(): React.JSX.Element | null {
   const [visibility, updateVisibility] = useCalendarVisibility()
   const hiddenSources = useMemo(() => new Set(visibility.hidden), [visibility.hidden])
   const collapsedSpaces = useMemo(() => new Set(visibility.collapsedSpaces), [visibility.collapsedSpaces])
-  const session = useSession()
-  const schema = useSchemaSync()
-  const selection = useSchemaSelection()
-  const events = useEvents()
-  const feeds = useFeeds()
+  const sessionRead = useSession()
+  const schemaRead = useSchemaSync()
+  const selectionRead = useSchemaSelection()
+  const eventsRead = useEvents()
+  const feedsRead = useFeeds()
+  const { value: session } = sessionRead
+  const { value: schema } = schemaRead
+  const { value: selection } = selectionRead
+  const { value: events } = eventsRead
+  const { value: feeds } = feedsRead
   const update = useUpdate()
   const now = useNow(SYNC_AGE_TICK_MS)
   const [screen, setScreen] = useState<ConnectedScreen>('success')
@@ -91,7 +98,11 @@ function App(): React.JSX.Element | null {
     if (session?.phase === 'connected') setScreen(phase === undefined ? 'calendar' : 'success')
   }
 
-  if (!session || !schema || !selection || !events || !feeds) return null
+  if (!session || !schema || !selection || !events || !feeds) {
+    // Blank only for the moment before main answers; a rejected first read would leave it blank for good.
+    const failed = [sessionRead, schemaRead, selectionRead, eventsRead, feedsRead].some((read) => read.failed)
+    return failed ? <RecoveryScreen onReload={reloadWindow} /> : null
+  }
 
   const authView: AuthView | null = authViewFor(session) ?? (screen === 'success' ? { stage: 'success' } : null)
   const apiKey = apiKeyFor(session)
