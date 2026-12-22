@@ -75,4 +75,84 @@ describe('useTheme', () => {
     expect(result.current[0]).toBe('light')
     expect(save.mock.calls).toEqual([['dark'], ['light']])
   })
+
+  it('counts two toggles with an unrelated render between them', () => {
+    const { save } = stubTheme('light')
+    const { result, rerender } = renderHook(() => useTheme())
+    act(() => result.current[1]())
+    rerender()
+    act(() => result.current[1]())
+    expect(result.current[0]).toBe('light')
+    expect(save.mock.calls).toEqual([['dark'], ['light']])
+  })
+
+  it('lets a pushed theme win over a toggle made before main answered', async () => {
+    const { source } = stubTheme('light')
+    const { result } = renderHook(() => useTheme())
+    act(() => result.current[1]())
+    await source.answer('light')
+    expect(result.current[0]).toBe('light')
+  })
+
+  it('keeps a toggle made before main answered that nothing was saved', async () => {
+    const { source } = stubTheme('light')
+    const { result } = renderHook(() => useTheme())
+    act(() => result.current[1]())
+    await source.answer(null)
+    expect(result.current[0]).toBe('dark')
+  })
+
+  it('lets main win with the very theme it already had', async () => {
+    const { source } = stubTheme('light')
+    const { result } = renderHook(() => useTheme())
+    await source.answer('light')
+    await act(async () => result.current[1]())
+    expect(result.current[0]).toBe('dark')
+    source.push('light')
+    expect(result.current[0]).toBe('light')
+  })
+
+  it('toggles from the theme main pushed, though it equals the one before', async () => {
+    const { source } = stubTheme('light')
+    const { result } = renderHook(() => useTheme())
+    await source.answer('light')
+    await act(async () => result.current[1]())
+    source.push('light')
+    act(() => result.current[1]())
+    expect(result.current[0]).toBe('dark')
+  })
+
+  it('keeps a change when the echo of an earlier save lands first', async () => {
+    const { source, save } = stubTheme('light')
+    const resolvers: (() => void)[] = []
+    save.mockImplementation(() => new Promise<void>((resolve) => resolvers.push(resolve)))
+    const { result } = renderHook(() => useTheme())
+    await source.answer('light')
+    act(() => result.current[1]())
+    act(() => result.current[1]())
+    act(() => result.current[1]())
+    source.push('dark')
+    expect(result.current[0]).toBe('dark')
+    source.push('light')
+    expect(result.current[0]).toBe('dark')
+    expect(save.mock.calls).toEqual([['dark'], ['light'], ['dark']])
+    await act(async () => {
+      for (const resolve of resolvers) resolve()
+    })
+    source.push('dark')
+    expect(result.current[0]).toBe('dark')
+  })
+
+  it('shows the pushed theme again when the save fails', async () => {
+    const { source, save } = stubTheme('light')
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    save.mockRejectedValue(new Error('EACCES'))
+    const { result } = renderHook(() => useTheme())
+    await source.answer('light')
+    await act(async () => result.current[1]())
+    expect(result.current[0]).toBe('light')
+    act(() => result.current[1]())
+    expect(save).toHaveBeenLastCalledWith('dark')
+    error.mockRestore()
+  })
 })
