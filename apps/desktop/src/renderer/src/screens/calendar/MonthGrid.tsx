@@ -182,7 +182,6 @@ export function MonthGrid({
                   doubleClick.press(click, cell.date)
                   if (!cell.outside) onSelectDay(cell.day)
                 }}
-                doubleClick={doubleClick.capture}
                 onKeyDown={(event) => handleKeyDown(event, cell.day)}
                 onOpenEvent={(event) => onOpenEvent(event, cell.date)}
                 drag={drag}
