@@ -81,7 +81,7 @@ function App(): React.JSX.Element | null {
   const today = localDate(now)
   // Nothing on the calendar is drawn, so nothing of it is derived, until the session is connected.
   const calendarReads = session?.phase === 'connected' ? { schema, selection, events, feeds } : {}
-  const calendar = useCalendarData(calendarReads, calendarView, agendaDays, today, now)
+  const calendar = useCalendarData(calendarReads, calendarView, agendaDays, now)
   const [screen, setScreen] = useState<ConnectedScreen>('success')
   // Whether Settings was opened to add a calendar, so it opens at that form.
   const [addingFeed, setAddingFeed] = useState(false)
@@ -191,7 +191,6 @@ function App(): React.JSX.Element | null {
     )
   }
 
-  // The calendar is derived once all four snapshots are present, which the guard above ensures.
   if (!calendar) return null
   const { span, status, types: typesOnCalendar, selected, sources } = calendar
   const showSpan = (next: EventsSpan): void => {

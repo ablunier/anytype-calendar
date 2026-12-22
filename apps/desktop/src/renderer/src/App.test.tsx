@@ -195,6 +195,8 @@ describe('App', () => {
         vi.advanceTimersByTime(60_000)
       })
       expect(last().nowMinute).toBe(before.nowMinute + 1)
+      expect(before.status).toMatchObject({ detail: { elapsed: { key: 'justNow' } } })
+      expect(last().status).toMatchObject({ detail: { elapsed: { key: 'minutesAgo', count: 1 } } })
     })
   })
 })

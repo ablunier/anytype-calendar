@@ -1,6 +1,6 @@
 import type { EventsAgendaDays, EventsSpan } from '@anytype-calendar/events/domain'
 import { withDates } from '@renderer/lib/calendar'
-import { eventsFor, shownSpanFor, spanStatusFor } from '@renderer/lib/events'
+import { eventsFor, localDate, shownSpanFor, spanStatusFor } from '@renderer/lib/events'
 import { feedEventsFor, mergedEvents } from '@renderer/lib/feeds'
 import {
   collectionsBySpaceFor,
@@ -51,9 +51,9 @@ export function useCalendarData(
   { schema, selection, events, feeds }: Snapshots,
   view: CalendarView,
   agendaDays: EventsAgendaDays,
-  today: string,
   now: number,
 ): CalendarData | null {
+  const today = localDate(now)
   const fromSchema = useMemo(() => {
     if (!schema || !selection) return null
     const types = typesFor(schema)
