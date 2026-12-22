@@ -54,6 +54,8 @@ export function useCalendarData(
   now: number,
 ): CalendarData | null {
   const today = localDate(now)
+  // eventsFor and feedEventsFor draw local times, so a change of zone must recompute them.
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
   const fromSchema = useMemo(() => {
     if (!schema || !selection) return null
     const types = typesFor(schema)
@@ -78,13 +80,14 @@ export function useCalendarData(
   const status = events && span ? spanStatusFor(events, span, now) : null
   const failed = status?.state === 'error'
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: timeZone is read through the local times these events are built with
   const merged = useMemo(() => {
     if (!events || !feeds || !span) return null
     const anytype = eventsFor(events, span)
     const feedEvents = feedEventsFor(feeds)
     if (anytype !== null) return mergedEvents(anytype, feedEvents)
     return !failed && feedEvents.length > 0 ? feedEvents : null
-  }, [events, feeds, span, failed])
+  }, [events, feeds, span, failed, timeZone])
 
   if (!fromSchema || !span || !status) return null
   return { ...fromSchema, span, status, events: merged }
