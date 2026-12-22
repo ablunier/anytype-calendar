@@ -101,4 +101,14 @@ describe('useTheme', () => {
     await source.answer(null)
     expect(result.current[0]).toBe('dark')
   })
+
+  it('lets main win with the very theme it already had', async () => {
+    const { source } = stubTheme('light')
+    const { result } = renderHook(() => useTheme())
+    await source.answer('light')
+    act(() => result.current[1]())
+    expect(result.current[0]).toBe('dark')
+    source.push('light')
+    expect(result.current[0]).toBe('light')
+  })
 })
