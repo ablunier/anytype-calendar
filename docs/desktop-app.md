@@ -245,6 +245,8 @@ Standard electron-vite three-process layout:
     `SchemaSnapshot` (`hooks/useSchemaSync.ts`) and a `SchemaSelectionSnapshot`
     (`hooks/useSchemaSelection.ts`): it turns them into `Space[]`, `CalendarSource[]`, a
     `SyncView` and `CalendarSelection`, and turns the Selection back into the `SchemaSelection` to save.
+    `hooks/useCalendarData.ts` runs those derivations for the calendar screen, each memoized on the
+    snapshots it reads, so a clock tick changes only the sync status, today and the current minute.
     `lib/events.ts` does the same for an `EventsSnapshot` (`hooks/useEvents.ts`): the span
     on screen, its status, and its objects as `CalendarEvent`s in local `YYYY-MM-DD` dates
     and `HH:MM` times, keyed to their `CalendarSource` with `lib/schema.ts`'s `typeSourceKey`, or

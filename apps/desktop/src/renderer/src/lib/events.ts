@@ -32,14 +32,14 @@ import { minutesOf } from './time-grid'
 
 const MINUTES_PER_DAY = 1440
 
-/** The span main holds, or before any load the one `now` (epoch milliseconds) opens on. */
+/** The span main holds, or before any load the one `today` opens on. */
 export function shownSpanFor(
   snapshot: EventsSnapshot,
   view: CalendarView,
-  now: number,
+  today: string,
   agendaDays: EventsAgendaDays,
 ): EventsSpan {
-  return shownEventsSpan(snapshot) ?? spanFor(view, localDate(now), 0, agendaDays)
+  return shownEventsSpan(snapshot) ?? spanFor(view, today, 0, agendaDays)
 }
 
 /** `instant` is epoch milliseconds. */
