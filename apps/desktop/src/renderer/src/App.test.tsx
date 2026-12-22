@@ -56,6 +56,18 @@ describe('App', () => {
     expect(reload).toHaveBeenCalledOnce()
   })
 
+  it('draws the app after a reload once main answers the reads that failed', async () => {
+    const first = renderWithI18n(<App />)
+    await sources.session.fail(new Error('ipc down'))
+    expect(screen.getByText('Something went wrong')).toBeTruthy()
+    first.unmount()
+
+    const { container } = renderWithI18n(<App />)
+    await answerExcept(sources, '')
+    expect(screen.queryByText('Something went wrong')).toBeNull()
+    expect(container.textContent).not.toBe('')
+  })
+
   it('draws the app on its defaults when only a preference read fails', async () => {
     const { container } = renderWithI18n(<App />)
     await sources.theme.fail(new Error('ipc down'))
