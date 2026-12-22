@@ -5,7 +5,6 @@ export interface RecoveryScreenProps {
   onReload: () => void
 }
 
-/** What the window shows when the app cannot draw, so it is never blank. */
 export function RecoveryScreen({ onReload }: RecoveryScreenProps): React.JSX.Element {
   const { t } = useTranslation()
   return (

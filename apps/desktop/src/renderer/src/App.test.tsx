@@ -22,6 +22,18 @@ function stubApi(): Sources {
   return sources
 }
 
+/** Enough for the signed-out card: the gate only needs each snapshot present. */
+async function answerExcept(sources: Sources, skip: string): Promise<void> {
+  const answers: Record<string, unknown> = {
+    session: { phase: 'signed-out' },
+    schema: { phase: 'idle' },
+    schemaSelection: {},
+    events: {},
+    feeds: {},
+  }
+  for (const [key, value] of Object.entries(answers)) if (key !== skip) await sources[key].answer(value)
+}
+
 describe('App', () => {
   let sources: Sources
   beforeEach(() => {
@@ -44,17 +56,22 @@ describe('App', () => {
     expect(reload).toHaveBeenCalledOnce()
   })
 
-  it('keeps the app blank rather than recovering when only a preference read fails', async () => {
+  it('draws the app on its defaults when only a preference read fails', async () => {
     const { container } = renderWithI18n(<App />)
     await sources.theme.fail(new Error('ipc down'))
+    await sources.weekStart.fail(new Error('ipc down'))
+    await answerExcept(sources, '')
     expect(screen.queryByText('Something went wrong')).toBeNull()
-    expect(container.textContent).toBe('')
+    expect(container.textContent).not.toBe('')
   })
 
-  it('carries on when a push arrives after the failed read', async () => {
-    renderWithI18n(<App />)
+  it('carries on and draws the app when a push arrives after the failed read', async () => {
+    const { container } = renderWithI18n(<App />)
     await sources.session.fail(new Error('ipc down'))
-    sources.session.push({ phase: 'unauthenticated' })
+    expect(screen.getByText('Something went wrong')).toBeTruthy()
+    await answerExcept(sources, 'session')
+    sources.session.push({ phase: 'signed-out' })
     expect(screen.queryByText('Something went wrong')).toBeNull()
+    expect(container.textContent).not.toBe('')
   })
 })
