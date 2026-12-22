@@ -32,6 +32,7 @@ describe('RenderErrorBoundary', () => {
       </RenderErrorBoundary>,
     )
     expect(screen.getByText('Something went wrong')).toBeTruthy()
+    expect(console.error).toHaveBeenCalledOnce()
     await user.click(screen.getByRole('button', { name: 'Reload' }))
     expect(onReload).toHaveBeenCalledOnce()
   })

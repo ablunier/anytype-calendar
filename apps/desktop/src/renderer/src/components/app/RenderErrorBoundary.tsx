@@ -1,4 +1,4 @@
-import { Component, type ErrorInfo, type ReactNode } from 'react'
+import { Component, type ReactNode } from 'react'
 import { RecoveryScreen } from './RecoveryScreen'
 
 export interface RenderErrorBoundaryProps {
@@ -6,16 +6,12 @@ export interface RenderErrorBoundaryProps {
   onReload: () => void
 }
 
-/** A class because React offers no hook for catching a render error. */
+/** A class because React offers no hook for catching a render error, which React itself logs. */
 export class RenderErrorBoundary extends Component<RenderErrorBoundaryProps, { failed: boolean }> {
   state = { failed: false }
 
   static getDerivedStateFromError(): { failed: boolean } {
     return { failed: true }
-  }
-
-  componentDidCatch(error: Error, info: ErrorInfo): void {
-    console.error('The renderer failed to draw', error, info.componentStack)
   }
 
   render(): ReactNode {

@@ -1,7 +1,8 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import App, { reloadWindow } from './App'
+import App from './App'
 import { RenderErrorBoundary } from './components/app/RenderErrorBoundary'
+import { reloadWindow } from './lib/reload-window'
 import './i18n'
 import './styles/index.css'
 

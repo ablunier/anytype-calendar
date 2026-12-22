@@ -21,6 +21,7 @@ import { useWeekStart } from './hooks/useWeekStart'
 import { withDates } from './lib/calendar'
 import { eventsFor, localDate, shiftSpan, shownSpanFor, spanFor, spanStatusFor, switchDateFor } from './lib/events'
 import { feedEventsFor, feedsFor, mergedEvents } from './lib/feeds'
+import { reloadWindow } from './lib/reload-window'
 import {
   collectionsBySpaceFor,
   creatableTypesFor,
@@ -43,10 +44,6 @@ import type { AuthView, CalendarView, ConnectedScreen } from './types'
 
 /** Often enough for "synced 3 min ago" to stay true, and for today to move soon after midnight. */
 const SYNC_AGE_TICK_MS = 30_000
-
-export function reloadWindow(): void {
-  window.location.reload()
-}
 
 /**
  * The renderer's root: the screen switcher and the theme.
@@ -103,9 +100,7 @@ function App(): React.JSX.Element | null {
 
   if (!session || !schema || !selection || !events || !feeds) {
     // Blank only for the moment before main answers; a rejected first read would leave it blank for good.
-    const failed = [sessionRead, schemaRead, selectionRead, eventsRead, feedsRead].some(
-      (read) => read.value === undefined && read.failed,
-    )
+    const failed = [sessionRead, schemaRead, selectionRead, eventsRead, feedsRead].some((read) => read.failed)
     return failed ? <RecoveryScreen onReload={reloadWindow} /> : null
   }
 
