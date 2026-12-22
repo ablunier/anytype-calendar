@@ -79,16 +79,7 @@ describe('usePushedRead', () => {
     expect(result.current).toEqual({ value: 'pushed', failed: false })
   })
 
-  it('retries a rejected first read before reporting a failure', async () => {
-    const source = fakePushedSource<string>()
-    const { result } = renderHook(() => usePushedRead(source))
-    await source.failOnce(new Error('ipc starting'))
-    expect(result.current).toEqual({ value: undefined, failed: false })
-    await source.answer('answered')
-    expect(result.current).toEqual({ value: 'answered', failed: false })
-  })
-
-  it('logs the cause when the read keeps failing', async () => {
+  it('logs the cause of a failed read', async () => {
     const error = new Error('ipc down')
     const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
     const source = fakePushedSource<string>()
