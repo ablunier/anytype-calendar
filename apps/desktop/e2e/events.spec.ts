@@ -21,11 +21,6 @@ test('an event created on the grid can be rescheduled and marked done', async ({
 
   // The day number is clear of any object drawn in the cell.
   const dayNumber = cell(created).locator('time')
-  // Selecting a day opens the detail panel, which can cover the spot just pressed; a
-  // double-click whose second press lands on the panel creates nothing (#77), so the day is
-  // selected first.
-  await dayNumber.click()
-  await expect(window.getByRole('complementary', { name: copy.calendar.detailPanel.dayDetailLabel })).toBeVisible()
   await dayNumber.dblclick()
   await window.getByRole('textbox', { name: copy.calendar.create.name }).fill(title)
   await window.getByRole('combobox', { name: copy.calendar.create.type }).selectOption({ label: TASK.name })

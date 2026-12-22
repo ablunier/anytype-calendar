@@ -192,7 +192,6 @@ export function TimeGrid({
                       isWeekendColumn(weekStart, index) ? 'bg-surface-rail' : 'bg-surface-card',
                     ].join(' ')}
                     {...drag?.timeTarget(day.date)}
-                    {...doubleClick.capture}
                   >
                     {/* The pointer's target for the empty day, under the objects drawn after it. */}
                     <div
