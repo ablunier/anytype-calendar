@@ -75,4 +75,30 @@ describe('useTheme', () => {
     expect(result.current[0]).toBe('light')
     expect(save.mock.calls).toEqual([['dark'], ['light']])
   })
+
+  it('counts two toggles with an unrelated render between them', () => {
+    const { save } = stubTheme('light')
+    const { result, rerender } = renderHook(() => useTheme())
+    act(() => result.current[1]())
+    rerender()
+    act(() => result.current[1]())
+    expect(result.current[0]).toBe('light')
+    expect(save.mock.calls).toEqual([['dark'], ['light']])
+  })
+
+  it('lets a pushed theme win over a toggle made before main answered', async () => {
+    const { source } = stubTheme('light')
+    const { result } = renderHook(() => useTheme())
+    act(() => result.current[1]())
+    await source.answer('light')
+    expect(result.current[0]).toBe('light')
+  })
+
+  it('keeps a toggle made before main answered that nothing was saved', async () => {
+    const { source } = stubTheme('light')
+    const { result } = renderHook(() => useTheme())
+    act(() => result.current[1]())
+    await source.answer(null)
+    expect(result.current[0]).toBe('dark')
+  })
 })
