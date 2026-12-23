@@ -1,9 +1,9 @@
 import { objectType } from '@renderer/test/fixtures'
 import { renderWithI18n } from '@renderer/test/render'
-import type { CalendarSelection } from '@renderer/types'
+import type { CalendarSelection, CalendarSubscription } from '@renderer/types'
 import { screen } from '@testing-library/react'
 import { StrictMode } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ConfigScreen, type ConfigScreenProps } from './ConfigScreen'
 
 const task = objectType('work', 'task', 'Task', {
@@ -57,6 +57,9 @@ function configProps(overrides: Partial<ConfigScreenProps> = {}): ConfigScreenPr
     ...overrides,
   }
 }
+
+const beforeRead = { types: [], sync: { state: 'syncing', hasResult: false } } satisfies Partial<ConfigScreenProps>
+const afterRead = { types: [task], sync: { state: 'synced', hasResult: true } } satisfies Partial<ConfigScreenProps>
 
 const taskCheckbox = (): HTMLElement => screen.getByRole('checkbox', { name: 'Show Task objects on the calendar' })
 
@@ -116,17 +119,88 @@ describe('ConfigScreen first read', () => {
         },
       },
     }
-    const props = configProps({ types: [], initial: unread, sync: { state: 'syncing', hasResult: false } })
+    const props = configProps({ ...beforeRead, initial: unread })
     const { user, rerender } = renderWithI18n(<ConfigScreen {...props} />)
     expect(screen.getByText('Reading your spaces…')).toBeInTheDocument()
 
-    rerender(<ConfigScreen {...props} types={[task]} initial={saved} sync={{ state: 'synced', hasResult: true }} />)
+    rerender(<ConfigScreen {...props} {...afterRead} initial={saved} />)
     expect(taskCheckbox()).toBeChecked()
     expect(screen.getByText('Due date · all day')).toBeInTheDocument()
     expect(props.onSave).not.toHaveBeenCalled()
 
     await user.click(screen.getByRole('checkbox', { name: 'Work' }))
     expect(props.onSave).toHaveBeenCalledWith({ ...saved, spaceKeys: [] })
+  })
+
+  it('keeps what was typed in the add-a-calendar form, and its refusal, through the first read', async () => {
+    const onAdd = vi.fn().mockResolvedValue({ ok: false, failure: 'invalid-url' })
+    const props = configProps({
+      ...beforeRead,
+      feedActions: { ...configProps().feedActions, onAdd },
+    })
+    const { user, rerender } = renderWithI18n(<ConfigScreen {...props} />)
+
+    await user.type(screen.getByRole('textbox', { name: 'iCal address' }), 'nope')
+    await user.type(screen.getByRole('textbox', { name: 'Name (optional)' }), 'Team')
+    await user.click(screen.getByRole('radio', { name: 'Teal' }))
+    await user.click(screen.getByRole('button', { name: /^Add calendar$/ }))
+    await user.type(screen.getByRole('textbox', { name: 'iCal address' }), '!')
+
+    rerender(<ConfigScreen {...props} {...afterRead} />)
+
+    expect(screen.getByRole('textbox', { name: 'iCal address' })).toHaveValue('nope!')
+    expect(screen.getByRole('textbox', { name: 'Name (optional)' })).toHaveValue('Team')
+    expect(screen.getByRole('radio', { name: 'Teal' })).toBeChecked()
+    expect(screen.getByRole('textbox', { name: 'iCal address' })).toHaveAccessibleDescription(/isn't a web address/)
+  })
+
+  it('keeps an open subscription editor and a pending removal confirmation through the first read', async () => {
+    const holidays: CalendarSubscription = {
+      key: 'feed:holidays',
+      id: 'holidays',
+      name: 'Holidays',
+      category: 'clay',
+      colour: 'red',
+      host: 'example.com',
+      status: { state: 'synced' },
+    }
+    const birthdays: CalendarSubscription = { ...holidays, key: 'feed:birthdays', id: 'birthdays', name: 'Birthdays' }
+    const props = configProps({ ...beforeRead, feeds: [holidays, birthdays] })
+    const { user, rerender } = renderWithI18n(<ConfigScreen {...props} />)
+
+    await user.click(screen.getByRole('button', { name: 'Edit Holidays' }))
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), ' 2027')
+    await user.click(screen.getByRole('button', { name: 'Remove Birthdays' }))
+    rerender(<ConfigScreen {...props} {...afterRead} />)
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Holidays 2027')
+    expect(screen.getByText('Remove it?')).toBeInTheDocument()
+  })
+})
+
+describe('ConfigScreen add-a-calendar focus', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  function openedToAddBeforeRead() {
+    const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView')
+    const props = configProps({ ...beforeRead, focusAddFeed: true })
+    const { rerender } = renderWithI18n(<ConfigScreen {...props} />)
+    const address = screen.getByRole('textbox', { name: 'iCal address' })
+    expect(address).toHaveFocus()
+    scrollIntoView.mockClear()
+    return { address, scrollIntoView, landRead: () => rerender(<ConfigScreen {...props} {...afterRead} />) }
+  }
+
+  it('scrolls the form back into view when the first read lands while the focus is in it', () => {
+    const { scrollIntoView, landRead } = openedToAddBeforeRead()
+    landRead()
+    expect(scrollIntoView).toHaveBeenCalledOnce()
+  })
+
+  it('leaves the scroll alone when the focus has gone elsewhere', () => {
+    const { address, scrollIntoView, landRead } = openedToAddBeforeRead()
+    address.blur()
+    landRead()
+    expect(scrollIntoView).not.toHaveBeenCalled()
   })
 })
 
