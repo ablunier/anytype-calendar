@@ -1,6 +1,6 @@
 import { objectType } from '@renderer/test/fixtures'
 import { renderWithI18n } from '@renderer/test/render'
-import type { CalendarSelection } from '@renderer/types'
+import type { CalendarSelection, CalendarSubscription } from '@renderer/types'
 import { screen } from '@testing-library/react'
 import { StrictMode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
@@ -128,9 +128,7 @@ describe('ConfigScreen first read', () => {
     await user.click(screen.getByRole('checkbox', { name: 'Work' }))
     expect(props.onSave).toHaveBeenCalledWith({ ...saved, spaceKeys: [] })
   })
-})
 
-describe('ConfigScreen first read', () => {
   it('keeps what was typed in the add-a-calendar form, and its refusal, through the first read', async () => {
     const onAdd = vi.fn().mockResolvedValue({ ok: false, failure: 'invalid-url' })
     const props = configProps({
@@ -150,6 +148,28 @@ describe('ConfigScreen first read', () => {
     expect(screen.getByRole('textbox', { name: 'iCal address' })).toHaveValue('nope!')
     expect(screen.getByRole('textbox', { name: 'Name (optional)' })).toHaveValue('Team')
     expect(screen.getByRole('textbox', { name: 'iCal address' })).toHaveAccessibleDescription(/isn't a web address/)
+  })
+
+  it('keeps an open subscription editor and a pending removal confirmation through the first read', async () => {
+    const holidays: CalendarSubscription = {
+      key: 'feed:holidays',
+      id: 'holidays',
+      name: 'Holidays',
+      category: 'clay',
+      colour: 'red',
+      host: 'example.com',
+      status: { state: 'synced' },
+    }
+    const birthdays: CalendarSubscription = { ...holidays, key: 'feed:birthdays', id: 'birthdays', name: 'Birthdays' }
+    const props = configProps({ types: [], sync: { state: 'syncing', hasResult: false }, feeds: [holidays, birthdays] })
+    const { user, rerender } = renderWithI18n(<ConfigScreen {...props} />)
+
+    await user.click(screen.getByRole('button', { name: 'Edit Holidays' }))
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), ' 2027')
+    await user.click(screen.getByRole('button', { name: 'Remove Birthdays' }))
+    rerender(<ConfigScreen {...props} types={[task]} sync={{ state: 'synced', hasResult: true }} />)
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Holidays 2027')
+    expect(screen.getByText('Remove it?')).toBeInTheDocument()
   })
 })
 
