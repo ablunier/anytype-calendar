@@ -2,7 +2,7 @@ import { EVENTS_AGENDA_LENGTHS } from '@anytype-calendar/events/domain'
 import { NotGrantedSpacesHint } from '@renderer/components/app/NotGrantedSpacesHint'
 import { Wordmark } from '@renderer/components/app/Wordmark'
 import { Button, Card, Checkbox, EmptyState, Icon, Select, SyncStatus } from '@renderer/components/ui'
-import { type SourceSelection, useSourceSelection } from '@renderer/hooks/useSourceSelection'
+import { useSourceSelection } from '@renderer/hooks/useSourceSelection'
 import { queriesInSpace, typesInSpace, weekdayNames } from '@renderer/lib/calendar'
 import { syncDetailText } from '@renderer/lib/sync-text'
 import type {
@@ -67,16 +67,7 @@ export interface ConfigScreenProps {
   focusAddFeed?: boolean
 }
 
-/**
- * The Selection starts from the saved selection over the synced types, so it must not start
- * before the account has been read: over no types every saved date would fall back, and
- * the first save would write those fallbacks. The first read remounts the screen instead.
- */
-export function ConfigScreen(props: ConfigScreenProps): React.JSX.Element {
-  return <Settings key={props.sync.hasResult ? 'read' : 'unread'} {...props} />
-}
-
-function Settings({
+export function ConfigScreen({
   spaces,
   types,
   sync,
@@ -109,29 +100,6 @@ function Settings({
   focusAddFeed = false,
 }: ConfigScreenProps): React.JSX.Element {
   const { t, i18n } = useTranslation()
-  const selection = useSourceSelection(types, initial)
-  const [saveFailed, setSaveFailed] = useState(false)
-
-  const save = useCallback(
-    (selected: CalendarSelection): void => {
-      // Saves land in order, and each carries every pick, so the last to settle has the say.
-      onSave(selected).then(
-        () => setSaveFailed(false),
-        () => setSaveFailed(true),
-      )
-    },
-    [onSave],
-  )
-
-  /* Every change is saved as it is made. Keyed on the Selection object rather than on a first-run
-   * flag, so StrictMode running the effect twice on mount saves nothing. */
-  const sent = useRef(selection.selected)
-  useEffect(() => {
-    if (selection.selected === sent.current) return
-    sent.current = selection.selected
-    save(selection.selected)
-  }, [selection.selected, save])
-
   const read = sync.hasResult
   const syncing = sync.state === 'syncing'
 
@@ -184,11 +152,10 @@ function Settings({
               <SpacesAndTypes
                 spaces={spaces}
                 types={types}
-                selection={selection}
+                initial={initial}
                 syncing={syncing}
-                saveFailed={saveFailed}
                 onReread={onReread}
-                onRetrySave={() => save(selection.selected)}
+                onSave={onSave}
               />
             ) : (
               <Card>
@@ -293,23 +260,39 @@ function Settings({
 interface SpacesAndTypesProps {
   spaces: Space[]
   types: CalendarSource[]
-  selection: SourceSelection
+  initial: CalendarSelection
   syncing: boolean
-  saveFailed: boolean
   onReread: () => void
-  onRetrySave: () => void
+  onSave: (selected: CalendarSelection) => Promise<void>
 }
 
-function SpacesAndTypes({
-  spaces,
-  types,
-  selection,
-  syncing,
-  saveFailed,
-  onReread,
-  onRetrySave,
-}: SpacesAndTypesProps): React.JSX.Element {
+function SpacesAndTypes({ spaces, types, initial, syncing, onReread, onSave }: SpacesAndTypesProps): React.JSX.Element {
   const { t } = useTranslation()
+  // Mounted only once the account has been read: the Selection starts from the saved selection over
+  // the synced types, and over no types every saved date would fall back and the first save write those.
+  const selection = useSourceSelection(types, initial)
+  const [saveFailed, setSaveFailed] = useState(false)
+
+  const save = useCallback(
+    (selected: CalendarSelection): void => {
+      // Saves land in order, and each carries every pick, so the last to settle has the say.
+      onSave(selected).then(
+        () => setSaveFailed(false),
+        () => setSaveFailed(true),
+      )
+    },
+    [onSave],
+  )
+
+  /* Every change is saved as it is made. Keyed on the Selection object rather than on a first-run
+   * flag, so StrictMode running the effect twice on mount saves nothing. */
+  const sent = useRef(selection.selected)
+  useEffect(() => {
+    if (selection.selected === sent.current) return
+    sent.current = selection.selected
+    save(selection.selected)
+  }, [selection.selected, save])
+
   if (spaces.length === 0) {
     return (
       <Card>
@@ -345,7 +328,7 @@ function SpacesAndTypes({
         <div className="mt-8 flex items-center gap-8">
           <Icon name="circle-alert" size={14} className="text-ink-danger" />
           <span className="type-caption text-tiny text-ink-danger">{t('config.lastChangeFailed')}</span>
-          <Button variant="quiet" size="sm" onClick={onRetrySave}>
+          <Button variant="quiet" size="sm" onClick={() => save(selection.selected)}>
             {t('common.tryAgain')}
           </Button>
         </div>

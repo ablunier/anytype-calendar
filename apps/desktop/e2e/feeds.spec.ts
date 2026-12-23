@@ -6,12 +6,6 @@ import { copy, expect, openSettings, signInWithApiKey, test } from './app'
 const ADDRESS = 'https://calendars.example/team.ics'
 const { weekly, holiday, newYork } = IN_MEMORY_FEEDS_SAMPLE_TITLES
 
-// Settings remounts when the account is first read, dropping what was typed, so wait for that read.
-async function openSettingsOnceRead(window: Page): Promise<void> {
-  await openSettings(window)
-  await expect(window.getByText(copy.config.changesApply)).toBeVisible()
-}
-
 // A chip's name starts with its time, and 'Weekly team sync' must not match the moved week's
 // 'Weekly team sync (moved)', which is a separate VEVENT and would hide a broken RRULE.
 function endingWith(title: string): RegExp {
@@ -28,7 +22,7 @@ async function subscribe(window: Page, address: string, name = ''): Promise<void
 test('subscribing to an iCal address shows its events on the calendar', async ({ launch }) => {
   const { window } = await launch()
   await signInWithApiKey(window)
-  await openSettingsOnceRead(window)
+  await openSettings(window)
 
   await subscribe(window, ADDRESS)
   await expect(window.getByRole('list', { name: copy.feeds.listLabel })).toContainText(IN_MEMORY_FEEDS_SAMPLE_NAME)
@@ -43,7 +37,7 @@ test('subscribing to an iCal address shows its events on the calendar', async ({
 test('subscribing to the same address again is refused, naming the subscription that has it', async ({ launch }) => {
   const { window } = await launch()
   await signInWithApiKey(window)
-  await openSettingsOnceRead(window)
+  await openSettings(window)
   // Not the feed's own name, so the message can only have taken it from the subscription.
   const name = 'Team'
   const subscriptions = window.getByRole('list', { name: copy.feeds.listLabel }).getByRole('listitem')

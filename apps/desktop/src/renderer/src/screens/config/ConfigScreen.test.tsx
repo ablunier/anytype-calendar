@@ -130,6 +130,29 @@ describe('ConfigScreen first read', () => {
   })
 })
 
+describe('ConfigScreen first read', () => {
+  it('keeps what was typed in the add-a-calendar form, and its refusal, through the first read', async () => {
+    const onAdd = vi.fn().mockResolvedValue({ ok: false, failure: 'invalid-url' })
+    const props = configProps({
+      types: [],
+      sync: { state: 'syncing', hasResult: false },
+      feedActions: { ...configProps().feedActions, onAdd },
+    })
+    const { user, rerender } = renderWithI18n(<ConfigScreen {...props} />)
+
+    await user.type(screen.getByRole('textbox', { name: 'iCal address' }), 'nope')
+    await user.type(screen.getByRole('textbox', { name: 'Name (optional)' }), 'Team')
+    await user.click(screen.getByRole('button', { name: /^Add calendar$/ }))
+    await user.type(screen.getByRole('textbox', { name: 'iCal address' }), '!')
+
+    rerender(<ConfigScreen {...props} types={[task]} sync={{ state: 'synced', hasResult: true }} />)
+
+    expect(screen.getByRole('textbox', { name: 'iCal address' })).toHaveValue('nope!')
+    expect(screen.getByRole('textbox', { name: 'Name (optional)' })).toHaveValue('Team')
+    expect(screen.getByRole('textbox', { name: 'iCal address' })).toHaveAccessibleDescription(/isn't a web address/)
+  })
+})
+
 describe('ConfigScreen sync errors', () => {
   it('offers to read the spaces again', async () => {
     const props = configProps({
