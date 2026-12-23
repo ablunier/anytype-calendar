@@ -140,6 +140,7 @@ describe('ConfigScreen first read', () => {
 
     await user.type(screen.getByRole('textbox', { name: 'iCal address' }), 'nope')
     await user.type(screen.getByRole('textbox', { name: 'Name (optional)' }), 'Team')
+    await user.click(screen.getByRole('radio', { name: 'Teal' }))
     await user.click(screen.getByRole('button', { name: /^Add calendar$/ }))
     await user.type(screen.getByRole('textbox', { name: 'iCal address' }), '!')
 
@@ -147,6 +148,7 @@ describe('ConfigScreen first read', () => {
 
     expect(screen.getByRole('textbox', { name: 'iCal address' })).toHaveValue('nope!')
     expect(screen.getByRole('textbox', { name: 'Name (optional)' })).toHaveValue('Team')
+    expect(screen.getByRole('radio', { name: 'Teal' })).toBeChecked()
     expect(screen.getByRole('textbox', { name: 'iCal address' })).toHaveAccessibleDescription(/isn't a web address/)
   })
 
@@ -170,6 +172,32 @@ describe('ConfigScreen first read', () => {
     rerender(<ConfigScreen {...props} types={[task]} sync={{ state: 'synced', hasResult: true }} />)
     expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Holidays 2027')
     expect(screen.getByText('Remove it?')).toBeInTheDocument()
+  })
+})
+
+describe('ConfigScreen add-a-calendar focus', () => {
+  it('scrolls the form back into view when the first read lands while the focus is in it', () => {
+    const scrollIntoView = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
+    const props = configProps({ types: [], sync: { state: 'syncing', hasResult: false }, focusAddFeed: true })
+    const { rerender } = renderWithI18n(<ConfigScreen {...props} />)
+    expect(screen.getByRole('textbox', { name: 'iCal address' })).toHaveFocus()
+    scrollIntoView.mockClear()
+
+    rerender(<ConfigScreen {...props} types={[task]} sync={{ state: 'synced', hasResult: true }} />)
+    expect(scrollIntoView).toHaveBeenCalledOnce()
+  })
+
+  it('leaves the scroll alone when the focus has gone elsewhere', () => {
+    const scrollIntoView = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
+    const props = configProps({ types: [], sync: { state: 'syncing', hasResult: false }, focusAddFeed: true })
+    const { rerender } = renderWithI18n(<ConfigScreen {...props} />)
+    screen.getByRole('textbox', { name: 'iCal address' }).blur()
+    scrollIntoView.mockClear()
+
+    rerender(<ConfigScreen {...props} types={[task]} sync={{ state: 'synced', hasResult: true }} />)
+    expect(scrollIntoView).not.toHaveBeenCalled()
   })
 })
 

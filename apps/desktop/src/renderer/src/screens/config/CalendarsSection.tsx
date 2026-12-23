@@ -20,6 +20,8 @@ export interface CalendarsSectionProps {
   onRefresh: () => void
   /** Scrolls to the section and focuses the address to add, e.g. when the sidebar's plus opened Settings. */
   focusAdd?: boolean
+  /** The spaces above this section have been read: their cards replaced a smaller one and pushed it down. */
+  accountRead?: boolean
 }
 
 /**
@@ -36,6 +38,7 @@ export function CalendarsSection({
   onReorder,
   onRefresh,
   focusAdd = false,
+  accountRead = false,
 }: CalendarsSectionProps): React.JSX.Element {
   const { t } = useTranslation()
   const [failed, setFailed] = useState(false)
@@ -128,6 +131,7 @@ export function CalendarsSection({
           onAdd={onAdd}
           taken={feeds.flatMap(({ colour }) => (isFeedsColour(colour) ? [colour] : []))}
           focus={focusAdd}
+          accountRead={accountRead}
         />
       </Card>
     </section>
@@ -368,9 +372,10 @@ interface AddFeedFormProps extends Pick<CalendarsSectionProps, 'onAdd'> {
   /** The colours the subscriptions already have, so the form offers one none has yet. */
   taken: FeedsColour[]
   focus: boolean
+  accountRead: boolean
 }
 
-function AddFeedForm({ onAdd, taken, focus }: AddFeedFormProps): React.JSX.Element {
+function AddFeedForm({ onAdd, taken, focus, accountRead }: AddFeedFormProps): React.JSX.Element {
   const { t } = useTranslation()
   const [url, setUrl] = useState('')
   const [name, setName] = useState('')
@@ -386,6 +391,12 @@ function AddFeedForm({ onAdd, taken, focus }: AddFeedFormProps): React.JSX.Eleme
     form.current?.scrollIntoView({ block: 'center' })
     form.current?.querySelector('input')?.focus()
   }, [focus])
+  useEffect(() => {
+    // Only while the focus is still in the form, so someone who has gone elsewhere is not moved.
+    if (focus && accountRead && form.current?.contains(document.activeElement)) {
+      form.current.scrollIntoView({ block: 'center' })
+    }
+  }, [focus, accountRead])
 
   const add = async (): Promise<void> => {
     setAdding(true)

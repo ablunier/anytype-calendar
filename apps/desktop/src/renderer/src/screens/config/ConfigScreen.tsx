@@ -62,7 +62,7 @@ export interface ConfigScreenProps {
   onOpenRelease: () => void
   /** The subscribed calendars, in the user's order. */
   feeds: CalendarSubscription[]
-  feedActions: Omit<CalendarsSectionProps, 'feeds' | 'focusAdd'>
+  feedActions: Omit<CalendarsSectionProps, 'feeds' | 'focusAdd' | 'accountRead'>
   /** Opened to add a calendar: the subscribed calendars' form is scrolled to and focused. */
   focusAddFeed?: boolean
 }
@@ -185,7 +185,7 @@ export function ConfigScreen({
             )}
           </section>
 
-          <CalendarsSection feeds={feeds} {...feedActions} focusAdd={focusAddFeed} />
+          <CalendarsSection feeds={feeds} {...feedActions} focusAdd={focusAddFeed} accountRead={read} />
 
           <section>
             <h2 className="mb-10 type-heading text-h4 text-ink-primary">{t('config.calendar')}</h2>
