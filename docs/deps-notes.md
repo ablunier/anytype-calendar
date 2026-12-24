@@ -9,16 +9,10 @@ Conditions that currently block installing everything at `@latest`:
   with the `vite@^7` pin above — so plugin-react must be pinned to `^5.2.0`, the last
   5.x line that supports vite 7 (`vite: '^4.2.0 || ^5.0.0 || ^6.0.0 || ^7.0.0'`).
 
-- `electron` is an **exact** version. electron-builder, which packaged the app before
-  Electron Forge, needed that: under npm workspaces Electron hoists to the repo root, and
-  electron-builder could not resolve a range from `apps/desktop`. Forge reads the installed
-  `node_modules/electron` next to the lockfile, so a range would now work too.
-
 Pinned versions in use:
 
 - `vite@^7.3.6`
 - `@vitejs/plugin-react@^5.2.0`
-- `electron`, exact (the version is in `apps/desktop/package.json`)
 
 Everything else (`@electron-forge/*`, `electron-vite`, `typescript`, `@types/*`,
 `@playwright/test`) installs fine at `@latest`.
@@ -27,7 +21,7 @@ Everything else (`@electron-forge/*`, `electron-vite`, `typescript`, `@types/*`,
 
 `@playwright/test` (1.65) drives Electron 44 through `_electron`, which sets no Electron
 version bound of its own: it connects over CDP and the Node inspector, and the end-to-end
-tests pass against the pinned Electron. Its loader always appends Chromium's test switches,
+tests pass against the installed Electron. Its loader always appends Chromium's test switches,
 `--password-store=basic` among them, and on Linux `--no-sandbox`, so under Playwright
 `safeStorage` always uses the `basic_text` backend (see `docs/testing.md`). Re-check that the
 journeys pass when bumping either `electron` or `@playwright/test`.
@@ -70,7 +64,7 @@ Re-check these pins when bumping `electron-vite` or `@vitejs/plugin-react`.
 
 Older Electron versions declared their own `postinstall` script (`node install.js`)
 that downloaded the platform binary automatically during `npm install`. Electron 44
-(the version pinned here) dropped that — its `package.json` has no `scripts` field
+(the major in use) dropped that — its `package.json` has no `scripts` field
 at all. Instead, `node_modules/electron/index.js` downloads the binary lazily, the
 first time something does `require('electron')`.
 
