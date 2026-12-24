@@ -7,16 +7,7 @@
 
 /** Decorative only — never the sole carrier of meaning. Types have one; spaces do not. */
 export type CategoryHue =
-  | 'sage'
-  | 'clay'
-  | 'ochre'
-  | 'mustard'
-  | 'dusk'
-  | 'denim'
-  | 'plum'
-  | 'teal'
-  | 'rose'
-  | 'graphite'
+  'sage' | 'clay' | 'ochre' | 'mustard' | 'dusk' | 'denim' | 'plum' | 'teal' | 'rose' | 'graphite'
 
 export interface Space {
   key: string
@@ -310,10 +301,7 @@ export type Elapsed =
 
 /** Untranslated: a component resolves this to text with `syncDetailText` (`lib/sync-text.ts`). */
 export type SyncDetail =
-  | { kind: 'elapsed'; elapsed: Elapsed }
-  | { kind: 'unauthorized' }
-  | { kind: 'unreachable' }
-  | { kind: 'outdated' }
+  { kind: 'elapsed'; elapsed: Elapsed } | { kind: 'unauthorized' } | { kind: 'unreachable' } | { kind: 'outdated' }
 
 /** How the last read of the account went, ready for SyncStatus. */
 export interface SyncView {
