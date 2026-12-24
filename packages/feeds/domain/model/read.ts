@@ -15,10 +15,7 @@ export interface FeedsDuplicateFailure {
 
 /** Why a subscription was not added: nothing is saved for any of these. */
 export type FeedsAddFailure =
-  | FeedsReadFailure
-  | FeedsDuplicateFailure
-  | { failure: 'invalid-url' }
-  | { failure: 'invalid-name' }
+  FeedsReadFailure | FeedsDuplicateFailure | { failure: 'invalid-url' } | { failure: 'invalid-name' }
 
 export type FeedsAddOutcome = { ok: true; id: string } | ({ ok: false } & FeedsAddFailure)
 

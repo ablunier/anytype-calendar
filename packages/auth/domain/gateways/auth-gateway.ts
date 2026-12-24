@@ -8,8 +8,7 @@ export type AuthChallengeResult = { ok: true; challengeId: string } | { ok: fals
  * breakdown rejects the promise.
  */
 export type AuthExchangeResult =
-  | { ok: true; apiKey: string; access: AuthAccess }
-  | { ok: false; failure: 'invalid-code' | 'expired' | 'outdated' }
+  { ok: true; apiKey: string; access: AuthAccess } | { ok: false; failure: 'invalid-code' | 'expired' | 'outdated' }
 
 /** A key Anytype does not recognise is an expected answer too, not an error. */
 export type AuthVerifyResult = { ok: true; access: AuthAccess } | { ok: false; failure: 'invalid-key' | 'outdated' }
