@@ -60,6 +60,8 @@ export function DetailPanel({
         <FeedEventDetail event={event} feed={event.feed} />
       ) : event ? (
         <EventDetail
+          // What the panel holds of one Event, such as an expanded text, is not carried to the next.
+          key={`${event.space}/${event.id}`}
           event={event}
           type={typesByKey.get(event.type)}
           spacesByKey={spacesByKey}
