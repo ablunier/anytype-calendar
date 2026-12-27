@@ -1,4 +1,5 @@
 import { type ReactNode, useCallback, useEffect, useId, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import { IconButton } from './IconButton'
 
 export type DialogWidth = 'default' | 'wide'
@@ -38,6 +39,7 @@ export function Dialog({
   footer,
   width = 'default',
 }: DialogProps): React.JSX.Element | null {
+  const { t } = useTranslation()
   const id = useId()
   const sheetRef = useRef<HTMLDivElement>(null)
   const returnFocusRef = useRef<HTMLElement | null>(null)
@@ -109,7 +111,7 @@ export function Dialog({
               </p>
             ) : null}
           </div>
-          <IconButton icon="x" label="Close" onClick={onClose} />
+          <IconButton icon="x" label={t('common.close')} onClick={onClose} />
         </div>
         {/* Only the body scrolls, so a tall one keeps its title and footer in view. */}
         {children ? <div className="min-h-0 overflow-y-auto px-20 pb-16">{children}</div> : null}

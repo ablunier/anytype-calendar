@@ -17,7 +17,6 @@ export interface IconButtonProps {
   label: string
   size?: IconButtonSize
   variant?: 'ghost' | 'outline'
-  active?: boolean
   disabled?: boolean
   className?: string
   onClick?: () => void
@@ -28,7 +27,6 @@ export function IconButton({
   label,
   size = 'md',
   variant = 'ghost',
-  active = false,
   disabled = false,
   className,
   onClick,
@@ -37,17 +35,14 @@ export function IconButton({
     <button
       type="button"
       aria-label={label}
-      aria-pressed={active}
       title={label}
       disabled={disabled}
       onClick={onClick}
       className={[
-        'inline-flex items-center justify-center rounded-6 border p-0 transition duration-fast ease-standard',
-        'disabled:cursor-not-allowed disabled:opacity-40',
+        'inline-flex items-center justify-center rounded-6 border p-0 text-ink-secondary transition duration-fast ease-standard',
+        'hover:not-disabled:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-40',
         boxClass[size],
         variant === 'outline' ? 'border-line-default bg-surface-card' : 'border-transparent',
-        active ? 'bg-surface-active text-ink-primary' : 'text-ink-secondary',
-        active ? '' : 'hover:not-disabled:bg-surface-hover',
         className ?? '',
       ].join(' ')}
     >

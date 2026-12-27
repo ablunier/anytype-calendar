@@ -16,6 +16,7 @@ export function useLocale(): [Locale, LanguageSnapshot, (next: LanguageSnapshot)
 
   useEffect(() => {
     void i18n.changeLanguage(locale)
+    document.documentElement.lang = locale
   }, [locale])
 
   const setLanguage = (next: LanguageSnapshot): void => {
