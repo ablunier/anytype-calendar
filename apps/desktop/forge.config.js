@@ -1,6 +1,7 @@
 const { resolve } = require('path')
 const { FusesPlugin } = require('@electron-forge/plugin-fuses')
 const { FuseV1Options, FuseVersion } = require('@electron/fuses')
+const { version } = require('./package.json')
 
 const productName = 'Calendar for Anytype'
 const executableName = 'calendar-for-anytype'
@@ -22,6 +23,17 @@ const linuxOptions = {
   // the entry is named after the package instead, so without it the window gets a generic
   // taskbar icon.
   desktopTemplate: resolve(__dirname, 'build/linux/desktop.ejs')
+}
+
+const rpmOptions = {
+  ...linuxOptions,
+  // RPM sorts `~` before the release, so a beta updates to it. The maker would write `.`, which
+  // sorts after. The deb maker writes `~` itself.
+  version: version.replace('-', '~'),
+  // Electron links to libasound, which the maker's own dependencies leave out. Fedora's name for
+  // it, then openSUSE's.
+  requires: ['(alsa-lib or libasound2)'],
+  specTemplate: resolve(__dirname, 'build/linux/spec.ejs')
 }
 
 /** @type {import('@electron-forge/shared-types').ForgeConfig} */
@@ -52,7 +64,8 @@ module.exports = {
     },
     { name: '@electron-forge/maker-dmg', config: { icon: resolve(__dirname, 'build/icon.icns') } },
     { name: '@electron-forge/maker-zip', platforms: ['darwin'] },
-    { name: '@electron-forge/maker-deb', config: { options: linuxOptions } }
+    { name: '@electron-forge/maker-deb', config: { options: linuxOptions } },
+    { name: '@electron-forge/maker-rpm', config: { options: rpmOptions } }
   ],
   plugins: [
     // Also re-applies the ad-hoc signature flipping invalidates, without which macOS on Apple
