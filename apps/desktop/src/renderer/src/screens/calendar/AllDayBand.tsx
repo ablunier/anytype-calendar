@@ -17,7 +17,6 @@ export interface AllDayBandProps {
   /** Null where objects cannot be moved. */
   drag: CalendarDrag | null
   onCreate: (date: string) => void
-  /** Every lane is drawn. */
   expanded: boolean
   /** Must be applied by the time it returns: focus then moves to the control that replaces the one used. */
   onExpandedChange: (expanded: boolean) => void
@@ -41,10 +40,10 @@ export function AllDayBand({
   const { t, i18n } = useTranslation()
   // One bar per object, so an object covering several of these days is laid out once.
   const events = [...new Map(eventsByDay.flat().map((event) => [event.id, event])).values()]
-  const full = layOutWeek(events, days, Number.POSITIVE_INFINITY)
+  const fullLayout = layOutWeek(events, days, Number.POSITIVE_INFINITY)
   // One lane over is drawn too: the row of "+N more" would take the room of the bar it hides.
-  const crowded = full.lanes > COLLAPSED_LANES + 1
-  const layout = crowded && !expanded ? layOutWeek(events, days, COLLAPSED_LANES) : full
+  const crowded = fullLayout.lanes > COLLAPSED_LANES + 1
+  const layout = crowded && !expanded ? layOutWeek(events, days, COLLAPSED_LANES) : fullLayout
 
   const showLess = useRef<HTMLButtonElement>(null)
   const grid = useRef<HTMLDivElement>(null)

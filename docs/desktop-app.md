@@ -320,7 +320,7 @@ Standard electron-vite three-process layout:
     its own. `TimeGrid` holds that state, scrolls to the top on expanding and back to the
     hour that was in view on collapsing, and drops it when the days change. A bar dropped on a
     crowded day of the collapsed band may land among the hidden ones: the count goes up, and
-    the bars keep their order.
+    the band neither expands nor departs from its usual lane order to show it.
   - `lib/agenda.ts` — `buildAgenda` turns an agenda span's events into the days it lists, as many
     as the span's `days`: only
     those holding something, plus today wherever the agenda covers it; all-day rows first,

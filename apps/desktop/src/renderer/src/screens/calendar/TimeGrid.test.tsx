@@ -78,6 +78,7 @@ describe('TimeGrid', () => {
 })
 
 const WEEK = buildWeek('2026-11-11', 0)
+const DAY = [{ date: '2026-11-11', outside: false }]
 
 function allDay(title: string, date: string, until?: string): CalendarEvent {
   return {
@@ -119,6 +120,7 @@ function bandGrid(events: CalendarEvent[], days = WEEK) {
 const renamed = (event: CalendarEvent): CalendarEvent => ({ ...event, id: `${event.date} ${event.id}` })
 const drawn = () => screen.queryAllByRole('button', { name: /^Object / })
 const more = () => screen.queryAllByRole('button', { name: /more on/ })
+const showLess = () => screen.queryByRole('button', { name: 'Show less' })
 
 describe('TimeGrid all-day band', () => {
   afterEach(() => {
@@ -127,7 +129,7 @@ describe('TimeGrid all-day band', () => {
 
   it.each([
     ['week', WEEK],
-    ['day', [{ date: '2026-11-11', outside: false }]],
+    ['day', DAY],
   ])('draws all of five lanes in the %s view', (_, days) => {
     renderWithI18n(bandGrid(crowd(5), days))
     expect(drawn()).toHaveLength(5)
@@ -136,7 +138,7 @@ describe('TimeGrid all-day band', () => {
 
   it.each([
     ['week', WEEK],
-    ['day', [{ date: '2026-11-11', outside: false }]],
+    ['day', DAY],
   ])('draws four of six lanes in the %s view and counts the rest', (_, days) => {
     renderWithI18n(bandGrid(crowd(6), days))
     expect(drawn()).toHaveLength(4)
@@ -152,8 +154,6 @@ describe('TimeGrid all-day band', () => {
     renderWithI18n(bandGrid(trips))
     expect(more().map((button) => button.textContent)).toEqual(['+2 more', '+2 more'])
   })
-  const showLess = () => screen.queryByRole('button', { name: 'Show less' })
-
   it('expands the whole band from any day, and collapses it again, by keyboard', async () => {
     const { user } = renderWithI18n(bandGrid([...crowd(6), ...crowd(7, '2026-11-12').map(renamed)]))
     expect(showLess()).not.toBeInTheDocument()
@@ -185,7 +185,7 @@ describe('TimeGrid all-day band', () => {
 
   it.each([
     ['the dates change', buildWeek('2026-11-18', 0)],
-    ['the view is switched', [{ date: '2026-11-11', outside: false }]],
+    ['the view is switched', DAY],
   ])('collapses when %s', async (_, days) => {
     const events = [...crowd(6), ...crowd(6, '2026-11-18').map(renamed)]
     const { user, rerender } = renderWithI18n(bandGrid(events))
