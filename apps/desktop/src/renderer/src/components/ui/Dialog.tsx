@@ -12,7 +12,8 @@ const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
 /* Not a select: where arrow keys change a closed one, a stray press would edit its value. */
-const TEXT_FIELD = 'input:not([disabled]):not([type="checkbox"]):not([type="radio"]), textarea:not([disabled])'
+const TEXT_FIELD =
+  'input:is(:not([type]), [type="text"], [type="password"], [type="email"], [type="time"]):not([disabled]), textarea:not([disabled])'
 
 export interface DialogProps {
   open: boolean
@@ -26,8 +27,8 @@ export interface DialogProps {
 
 /**
  * Beyond the design system's version this moves focus into the sheet on open (to its first
- * text field, else its first control), restores it to the invoking control on close, and keeps Tab inside the dialog while it is open —
- * without which a modal is unusable from the keyboard.
+ * text field, else its first control), restores it to the invoking control on close, and keeps
+ * Tab inside the dialog while it is open — without which a modal is unusable from the keyboard.
  */
 export function Dialog({
   open,

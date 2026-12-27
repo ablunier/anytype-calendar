@@ -75,6 +75,11 @@ const collectionField = () => screen.queryByRole('combobox', { name: 'Collection
 const createButton = () => screen.getByRole('button', { name: 'Create' })
 
 describe('CreateEventDialog', () => {
+  it('opens with focus in Name', () => {
+    renderDialog()
+    expect(nameField()).toHaveFocus()
+  })
+
   it('describes the slot by its long date', () => {
     const { dialog } = renderDialog()
     expect(dialog).toHaveAccessibleDescription('November 10, 2026')

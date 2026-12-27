@@ -67,6 +67,17 @@ describe('Dialog', () => {
     expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus()
   })
 
+  it('passes over an input that takes no typing', () => {
+    renderWithI18n(
+      <Dialog open title="Settings" onClose={() => {}}>
+        <input type="hidden" />
+        <input type="range" aria-label="Opacity" />
+        <input aria-label="Name" />
+      </Dialog>,
+    )
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus()
+  })
+
   it('keeps Tab and Shift+Tab inside the sheet', async () => {
     const { user } = renderDialog()
     const close = screen.getByRole('button', { name: 'Close' })
