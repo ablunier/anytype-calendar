@@ -227,7 +227,8 @@ Standard electron-vite three-process layout:
     resolving `null` to an actual locale needs a JS-visible value, so it happens in the
     renderer: `resolveLocale` (`lib/locale.ts`) matches `navigator.languages` against the three
     shipped locales, and `useLocale` (mirroring `useTheme`'s "follow the OS until overridden"
-    shape) feeds the result to `i18next.changeLanguage`. Components read translations with
+    shape) feeds the result to `i18next.changeLanguage` and to the page's `<html lang>`, so screen
+    readers pronounce the copy right. Components read translations with
     `react-i18next`'s own `useTranslation`, not a bespoke context. The pure `lib/` modules
     (`calendar.ts`, `schema.ts`, `events.ts`) have no hook access, so they stay
     translation-free: `lib/calendar.ts`'s date/weekday/time formatting takes a `locale`
