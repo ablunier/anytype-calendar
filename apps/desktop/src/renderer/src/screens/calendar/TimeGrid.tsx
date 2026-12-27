@@ -99,19 +99,13 @@ export function TimeGrid({
   })
   useEffect(() => scrollToNow(days), [days])
 
-  const [bandExpanded, setBandExpanded] = useState(false)
+  // Kept as the days it was expanded for, so no frame draws the other dates' band expanded.
+  const [expandedDays, setExpandedDays] = useState<DayColumn[] | null>(null)
+  const bandExpanded = expandedDays === days
   const scrollBeforeExpanding = useRef(0)
-  // Reset during render, so no frame draws the other dates' band expanded.
-  const daysKey = `${days[0]?.date}/${days.length}`
-  const [shownDaysKey, setShownDaysKey] = useState(daysKey)
-  if (daysKey !== shownDaysKey) {
-    setShownDaysKey(daysKey)
-    setBandExpanded(false)
-  }
   const changeBandExpanded = (expanded: boolean): void => {
-    // The pinned block covers exactly the space above the day canvas, so this is the hour in view.
     if (expanded) scrollBeforeExpanding.current = scroller.current?.scrollTop ?? 0
-    flushSync(() => setBandExpanded(expanded))
+    flushSync(() => setExpandedDays(expanded ? days : null))
     scroller.current?.scrollTo({ top: expanded ? 0 : scrollBeforeExpanding.current })
   }
 
@@ -145,12 +139,7 @@ export function TimeGrid({
         <div className={bandExpanded ? 'contents' : 'sticky top-0 z-10 bg-surface-card'}>
           {/* A day view needs no column header: the navigator's own heading already names it. */}
           {days.length > 1 ? (
-            <div
-              className={[
-                'flex border-b border-grid-line',
-                bandExpanded ? 'sticky top-0 z-10 bg-surface-card' : '',
-              ].join(' ')}
-            >
+            <div className="sticky top-0 z-10 flex border-b border-grid-line bg-surface-card">
               <span className="w-hour-gutter shrink-0" />
               <div className="grid-days grid min-w-0 flex-1" style={{ '--days': days.length } as CSSProperties}>
                 {days.map((day, index) => {

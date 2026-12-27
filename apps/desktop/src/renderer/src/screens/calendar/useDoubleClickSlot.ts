@@ -15,7 +15,8 @@ export interface DoubleClickSlot<Slot> {
  * another minute, an object, or the panel itself, outside the grid. Listening on the document
  * while the grid is mounted catches it wherever it lands; caught on the way down, that press
  * neither moves focus, selects, nor reaches the target. A double-click whose first press was
- * on an object is let through.
+ * on an object is let through. With an `onCreate` that does nothing, the rest of the
+ * double-click is only dropped.
  */
 export function useDoubleClickSlot<Slot>(onCreate: (slot: Slot) => void): DoubleClickSlot<Slot> {
   const first = useRef<{ slot: Slot; at: number } | null>(null)

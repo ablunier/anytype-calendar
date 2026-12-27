@@ -315,14 +315,14 @@ Standard electron-vite three-process layout:
     the same utility serves a seven-column month row and a one-column day band).
   - `screens/calendar/AllDayBand.tsx` — collapsed, the band draws four lanes and a `+N more`
     button under each day that hides something; five lanes are all drawn, since that row
-    would take the room of the bar it hides. Any of those buttons expands the whole band, as
-    bars span days, and "Show less" in the gutter collapses it. The second press of a
-    double-click on the button is dropped, as it lands on what expanding drew there. Expanded, every lane is drawn
-    and the band is no longer pinned: it scrolls away with the hour grid, having no scroller of
-    its own. `TimeGrid` holds that state, scrolls to the top on expanding and back to the
-    hour that was in view on collapsing, and drops it when the days change. A bar dropped on a
-    crowded day of the collapsed band may land among the hidden ones: the count goes up, and
-    the band neither expands nor departs from its usual lane order to show it.
+    would take the room of the bar it hides. A bar dropped on a crowded day may land among the
+    hidden ones: the count goes up, and the band neither expands nor departs from its usual
+    lane order to show it. Any of those buttons expands the whole band, as bars span days; the
+    second press of a double-click on one is dropped, as it lands on what expanding drew there.
+    Expanded, every lane is drawn and the band is no longer pinned: it scrolls away with the
+    hour grid, having no scroller of its own. "Show less" in the gutter collapses it.
+    `TimeGrid` holds that state: it scrolls to the top on expanding and back to the hour that
+    was in view on collapsing, and collapses the band when the days change.
   - `lib/agenda.ts` — `buildAgenda` turns an agenda span's events into the days it lists, as many
     as the span's `days`: only
     those holding something, plus today wherever the agenda covers it; all-day rows first,
