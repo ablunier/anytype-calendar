@@ -39,13 +39,12 @@ export function OnboardingScreen({
 }: OnboardingScreenProps): React.JSX.Element {
   const { t } = useTranslation()
   const [saveFailed, setSaveFailed] = useState(false)
-  const settle = (save: Promise<void>): void => {
-    save.then(
-      () => setSaveFailed(false),
-      () => setSaveFailed(true),
-    )
+  const reportFailure = (saving: Promise<void>): void => {
+    // Down while the save runs, so that failing again is seen, and announced, again.
+    setSaveFailed(false)
+    saving.catch(() => setSaveFailed(true))
   }
-  const skip = (): void => settle(onSkip())
+  const skip = (): void => reportFailure(onSkip())
   return (
     <div className="flex h-full flex-col bg-surface-page">
       <header className="flex h-topbar shrink-0 items-center gap-12 border-b border-line-subtle bg-surface-card px-16">
@@ -63,7 +62,7 @@ export function OnboardingScreen({
           hasNotGrantedSpaces={hasNotGrantedSpaces}
           types={types}
           initial={initial}
-          onContinue={(selected) => settle(onContinue(selected))}
+          onContinue={(selected) => reportFailure(onContinue(selected))}
           onSkip={skip}
         />
       ) : (

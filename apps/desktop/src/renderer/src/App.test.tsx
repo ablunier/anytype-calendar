@@ -218,8 +218,8 @@ describe('App', () => {
       await sources.feeds.answer({ subscriptions: [], window: { start: 0, end: 1 }, events: [] })
     }
 
-    /** The next save fails; the one after it works, and main pushes the saved Selection. */
-    function failOnce(): ReturnType<typeof vi.fn> {
+    /** A save that works pushes the Selection before it resolves, as main does. */
+    function failFirstSave(): ReturnType<typeof vi.fn> {
       const save = (window.api.schemaSelection as unknown as { save: ReturnType<typeof vi.fn> }).save
       save.mockRejectedValueOnce(new Error('disk full')).mockImplementation(async (selection: unknown) => {
         sources.schemaSelection.push({ phase: 'saved', selection })
@@ -230,7 +230,7 @@ describe('App', () => {
     it('says so when Continue fails, keeps the choices, and goes on once a retry works', async () => {
       const { user } = renderWithI18n(<App />)
       await showOnboarding()
-      const save = failOnce()
+      const save = failFirstSave()
 
       await user.click(screen.getByRole('checkbox', { name: 'Personal' }))
       await user.click(screen.getByRole('button', { name: 'Continue' }))
@@ -245,11 +245,28 @@ describe('App', () => {
       expect(screen.queryByRole('button', { name: 'Continue' })).not.toBeInTheDocument()
     })
 
+    it('takes the message down while a retry runs, so a second failure shows it anew', async () => {
+      const { user } = renderWithI18n(<App />)
+      await showOnboarding()
+      let failRetry: (error: Error) => void = () => {}
+      failFirstSave().mockImplementationOnce(() => new Promise((_resolve, reject) => (failRetry = reject)))
+      const skip = screen.getByRole('button', { name: 'Skip' })
+
+      await user.click(skip)
+      await user.click(skip)
+
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+      await act(async () => failRetry(new Error('disk full')))
+
+      expect(screen.getByRole('alert')).toHaveTextContent(NOT_SAVED)
+    })
+
     // Skip is in the header and, once the account is read, in the footer too.
     it.each(['Skip', 'Skip for now'])('says so when %s fails, and goes on once a retry works', async (name) => {
       const { user } = renderWithI18n(<App />)
       await showOnboarding()
-      failOnce()
+      failFirstSave()
 
       await user.click(screen.getByRole('button', { name }))
 
