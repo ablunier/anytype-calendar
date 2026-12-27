@@ -20,6 +20,8 @@ function renderTimeField(format: TimeFormatSnapshot) {
   const view = renderWithI18n(tree('09:30'))
   const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'Start time' })
   const changeSavedTime = (value: string) => view.rerender(tree(value))
+  // The dialog opens with focus in it; these start from a field the user has yet to click into.
+  field.blur()
   return { ...view, onCommit, onClose, field, changeSavedTime }
 }
 

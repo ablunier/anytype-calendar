@@ -58,8 +58,6 @@ function renderCombobox() {
   const onClose = vi.fn()
   const view = renderWithI18n(<Harness onChange={onChange} onSubmit={onSubmit} onClose={onClose} />)
   const field = screen.getByRole('combobox', { name: 'Fruit' })
-  // The dialog puts focus on its first control, its Close button.
-  field.focus()
   return { ...view, onChange, onSubmit, onClose, field }
 }
 
