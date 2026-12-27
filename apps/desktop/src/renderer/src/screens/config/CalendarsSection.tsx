@@ -51,10 +51,10 @@ export function CalendarsSection({
   }
 
   const [dragging, setDragging] = useState<string | null>(null)
-  const [order, setOrder] = useState<string[] | null>(null)
+  const [dragOrder, setDragOrder] = useState<string[] | null>(null)
   // Sent and not yet saved: the next move starts from it, not from the list main last pushed.
   const [pending, setPending] = useState<string[] | null>(null)
-  const shown = inOrder(feeds, order ?? pending)
+  const shown = inOrder(feeds, dragOrder ?? pending)
   const ids = shown.map(({ id }) => id)
 
   const latestReorder = useRef(0)
@@ -72,12 +72,12 @@ export function CalendarsSection({
     event.preventDefault()
     const from = ids.indexOf(dragging)
     const to = ids.indexOf(id)
-    if (from !== -1 && to !== -1 && from !== to) setOrder(movedOrder(ids, from, to))
+    if (from !== -1 && to !== -1 && from !== to) setDragOrder(movedOrder(ids, from, to))
   }
   const endDrag = (dropped: boolean): void => {
-    if (dropped && order !== null) reorder(order)
+    if (dropped && dragOrder !== null) reorder(dragOrder)
     setDragging(null)
-    setOrder(null)
+    setDragOrder(null)
   }
   const move = (index: number, delta: number): void => reorder(movedOrder(ids, index, index + delta))
 

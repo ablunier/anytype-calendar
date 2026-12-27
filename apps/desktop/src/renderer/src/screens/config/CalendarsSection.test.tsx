@@ -3,7 +3,7 @@ import en from '@renderer/i18n/locales/en.json'
 import { hueOf } from '@renderer/lib/schema'
 import { renderWithI18n } from '@renderer/test/render'
 import type { CalendarSubscription } from '@renderer/types'
-// biome-ignore lint/plugin: user-event cannot drive native drag and drop.
+// biome-ignore lint/plugin/user-event-not-fire-event: user-event cannot drive native drag and drop.
 import { act, fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { CalendarsSection } from './CalendarsSection'
@@ -73,6 +73,8 @@ function subscription(id: string): CalendarSubscription {
   return { key: `feed:${id}`, id, name: id, category: hueOf('blue'), colour: 'blue', host, status: { state: 'synced' } }
 }
 
+const moveDownName = (id: string) => en.feeds.moveDown.replace('{{name}}', id)
+
 /** `onReorder` stays unsaved until the test settles it; `push` is main sending the list. */
 function renderList(...ids: string[]) {
   const saves: { resolve: () => void; reject: (error: Error) => void }[] = []
@@ -92,6 +94,7 @@ function renderList(...ids: string[]) {
     />
   )
   const view = renderWithI18n(section(ids))
+  const list = ['a', 'b', 'c', 'd']
   const rows = () => within(screen.getByRole('list', { name: en.feeds.listLabel })).getAllByRole('listitem')
   return {
     ...view,
@@ -99,10 +102,9 @@ function renderList(...ids: string[]) {
     push: (...list: string[]) => view.rerender(section(list)),
     save: (index: number) => act(async () => saves[index]?.resolve()),
     fail: (index: number) => act(async () => saves[index]?.reject(new Error('disk full'))),
-    shown: () => rows().map((row) => row.querySelector('.type-ui')?.textContent),
+    shown: () => rows().map((row) => list.find((id) => within(row).queryByRole('button', { name: moveDownName(id) }))),
     row: (id: string) => rows().find((row) => within(row).queryByText(id)) as HTMLElement,
-    moveDown: (id: string) =>
-      view.user.click(screen.getByRole('button', { name: en.feeds.moveDown.replace('{{name}}', id) })),
+    moveDown: (id: string) => view.user.click(screen.getByRole('button', { name: moveDownName(id) })),
   }
 }
 
