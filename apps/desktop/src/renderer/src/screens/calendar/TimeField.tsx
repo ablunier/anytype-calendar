@@ -14,6 +14,17 @@ export interface TimeFieldProps {
   onCommit: (time: string) => void
 }
 
+/** Keeps the selection on the same part of the time, as the hour can gain or lose a digit. */
+function replaceText(input: HTMLInputElement, text: string): void {
+  const { value, selectionStart, selectionEnd, selectionDirection } = input
+  if (value === text) return
+  input.value = text
+  if (document.activeElement !== input) return
+  const shift = text.search(/\D/) - value.search(/\D/)
+  const moved = (position: number | null): number => (position ? Math.max(0, position + shift) : 0)
+  input.setSelectionRange(moved(selectionStart), moved(selectionEnd), selectionDirection ?? undefined)
+}
+
 /**
  * A time typed in, drawn in the user's time format. It is read when it loses focus or on
  * Enter; Escape, or anything that is not a time, puts back the saved one.
@@ -27,9 +38,9 @@ export function TimeField({ value, label, onCommit }: TimeFieldProps): React.JSX
   const cancelled = useRef(false)
   const input = useRef<HTMLInputElement>(null)
 
-  // A new value drops the selection made on focus, and typing would then add to the time.
+  // Written here rather than through `value`, which would drop the selection before it could be read.
   useLayoutEffect(() => {
-    if (draft === null && document.activeElement === input.current) input.current?.setSelectionRange(0, shown.length)
+    if (input.current) replaceText(input.current, draft ?? shown)
   }, [draft, shown])
 
   const commit = (): void => {
@@ -50,7 +61,6 @@ export function TimeField({ value, label, onCommit }: TimeFieldProps): React.JSX
       inputMode="text"
       aria-label={label}
       size={8}
-      value={draft ?? shown}
       onFocus={(event) => event.currentTarget.select()}
       onChange={(event) => setDraft(event.target.value)}
       onBlur={commit}

@@ -103,4 +103,20 @@ describe.each([
     await user.keyboard(`${typed}{Enter}`)
     expect(onCommit).toHaveBeenCalledExactlyOnceWith('14:45')
   })
+
+  it.each([
+    { part: 'the minutes selected', from: ':', length: 2, keys: '15', written: '11:15' },
+    { part: 'the hour selected', from: 'start', length: 'hour', keys: '10', written: '10:00' },
+    { part: 'the caret after the minutes', from: 'after', length: 0, keys: '{Backspace}5', written: '11:05' },
+  ])('keeps $part when the saved time changes under it', async ({ from, length, keys, written }) => {
+    const { user, field, onCommit, changeSavedTime } = renderTimeField(format)
+    const input = field as HTMLInputElement
+    await user.click(input)
+    const colon = input.value.indexOf(':')
+    const start = from === ':' ? colon + 1 : from === 'after' ? colon + 3 : 0
+    input.setSelectionRange(start, start + (length === 'hour' ? colon : Number(length)))
+    changeSavedTime('11:00')
+    await user.keyboard(`${keys}{Enter}`)
+    expect(onCommit).toHaveBeenCalledExactlyOnceWith(written)
+  })
 })
