@@ -69,6 +69,11 @@ describe('Dialog', () => {
     expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus()
   })
 
+  it('names Close in the language of the app', () => {
+    renderWithI18n(<Dialog open title="Renombrar" onClose={() => {}} />, { locale: 'es' })
+    expect(screen.getByRole('button', { name: 'Cerrar' })).toBeInTheDocument()
+  })
+
   it('keeps Tab and Shift+Tab inside the sheet', async () => {
     const { user } = renderDialog()
     const close = screen.getByRole('button', { name: 'Close' })
