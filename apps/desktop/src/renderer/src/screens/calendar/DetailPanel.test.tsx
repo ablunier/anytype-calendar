@@ -39,11 +39,10 @@ function panel(event: CalendarEvent) {
 }
 
 describe('DetailPanel long texts', () => {
-  // jsdom lays nothing out, so a long text is told apart by its length.
+  // jsdom lays nothing out and reports every height as 0, so a long text is told apart by its length.
   beforeEach(() => {
-    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(80)
     vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockImplementation(function (this: Element) {
-      return (this.textContent?.length ?? 0) > 100 ? 200 : 80
+      return (this.textContent?.length ?? 0) > 100 ? 1 : 0
     })
   })
 

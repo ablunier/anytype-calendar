@@ -45,6 +45,8 @@ export function DetailPanel({
     detail.kind === 'event'
       ? (events.find(({ id, space }) => id === detail.event.id && space === detail.event.space) ?? detail.event)
       : null
+  // What the panel holds of one event, such as an expanded text or its scroll, is not carried to the next.
+  const eventKey = event && `${event.space}:${event.id}`
   return (
     <aside
       aria-label={
@@ -57,11 +59,10 @@ export function DetailPanel({
       </div>
 
       {event?.feed ? (
-        <FeedEventDetail event={event} feed={event.feed} />
+        <FeedEventDetail key={eventKey} event={event} feed={event.feed} />
       ) : event ? (
         <EventDetail
-          // What the panel holds of one Event, such as an expanded text, is not carried to the next.
-          key={`${event.space}/${event.id}`}
+          key={eventKey}
           event={event}
           type={typesByKey.get(event.type)}
           spacesByKey={spacesByKey}
