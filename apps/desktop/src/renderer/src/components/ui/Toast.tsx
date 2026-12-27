@@ -33,7 +33,7 @@ export function Toast({ message, onDismiss }: ToastProps): React.JSX.Element {
       ].join(' ')}
     >
       <Icon name="circle-alert" size={16} className="mt-4 shrink-0 text-ink-danger" />
-      <span className="flex-1 py-2 type-body text-small text-pretty text-ink-body">{message}</span>
+      <span className="min-w-0 flex-1 break-words py-2 type-body text-small text-pretty text-ink-body">{message}</span>
       <IconButton icon="x" label={t('common.dismiss')} onClick={onDismiss} />
     </div>
   )

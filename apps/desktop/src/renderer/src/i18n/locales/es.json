@@ -344,7 +344,8 @@
       "noCollectionMatch": "Ninguna colección coincide",
       "collectionModified": "modificada el {{date}}",
       "collectionBacklinksMore": "{{names}} +{{more}}",
-      "notAdded": "Se creó, pero no se añadió a la colección. {{reason}}",
+      "notCreated": "No se creó «{{name}}». {{reason}}",
+      "notAdded": "Se creó «{{name}}», pero no se añadió a la colección. {{reason}}",
       "time": "Hora",
       "submit": "Crear"
     },
