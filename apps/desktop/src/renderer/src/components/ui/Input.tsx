@@ -1,5 +1,5 @@
 import type { IconName } from '@renderer/types'
-import { useId } from 'react'
+import { type Ref, useId } from 'react'
 import { Icon } from './Icon'
 
 export type FieldSize = 'sm' | 'md' | 'lg'
@@ -23,6 +23,7 @@ export interface InputProps {
   disabled?: boolean
   /** For keys and identifiers. */
   mono?: boolean
+  ref?: Ref<HTMLInputElement>
 }
 
 export function Input({
@@ -37,6 +38,7 @@ export function Input({
   size = 'md',
   disabled = false,
   mono = false,
+  ref,
 }: InputProps): React.JSX.Element {
   const id = useId()
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined
@@ -59,6 +61,7 @@ export function Input({
       >
         {icon ? <Icon name={icon} size={14} className="text-ink-tertiary" /> : null}
         <input
+          ref={ref}
           id={id}
           type={type}
           value={value}
