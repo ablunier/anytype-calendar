@@ -262,6 +262,23 @@ describe('App', () => {
       expect(screen.getByRole('alert')).toHaveTextContent(NOT_SAVED)
     })
 
+    it('ignores Continue and Skip while a save is running', async () => {
+      const { user } = renderWithI18n(<App />)
+      await showOnboarding()
+      const save = failFirstSave()
+        .mockReset()
+        .mockImplementation(() => new Promise(() => {}))
+
+      await user.click(screen.getByRole('checkbox', { name: 'Personal' }))
+      await user.click(screen.getByRole('button', { name: 'Continue' }))
+      await user.click(screen.getByRole('button', { name: 'Continue' }))
+      await user.click(screen.getByRole('button', { name: 'Skip' }))
+      await user.click(screen.getByRole('button', { name: 'Skip for now' }))
+
+      expect(save).toHaveBeenCalledOnce()
+      expect(save).toHaveBeenCalledWith(expect.objectContaining({ spaceIds: ['sp_1'] }))
+    })
+
     // Skip is in the header and, once the account is read, in the footer too.
     it.each(['Skip', 'Skip for now'])('says so when %s fails, and goes on once a retry works', async (name) => {
       const { user } = renderWithI18n(<App />)

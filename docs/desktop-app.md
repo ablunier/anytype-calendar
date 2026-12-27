@@ -162,6 +162,7 @@ Standard electron-vite three-process layout:
     card is onboarding, so a restored key that never finished it still gets it. Continue
     saves the Selection; Skip saves an empty selection on first run and saves nothing later.
     A failed save on either leaves onboarding up, every pick intact, with a message until a save works.
+    Both actions are ignored while a save runs, so a Skip cannot queue behind a Continue.
     Settings (`screens/config`) saves each change as it is made, and `SaveSchemaSelection`
     runs those saves one at a time, in order. Both screens start their Selection only once the
     account has been read: over no types, every saved date would fall back to a default.

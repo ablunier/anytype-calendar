@@ -6,7 +6,7 @@ import { useSourceSelection } from '@renderer/hooks/useSourceSelection'
 import { queriesInSpace, typesInSpace } from '@renderer/lib/calendar'
 import { syncDetailText } from '@renderer/lib/sync-text'
 import type { CalendarSelection, CalendarSource, Space, SyncView } from '@renderer/types'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SpacePicker } from './SpacePicker'
 import { TypeCard } from './TypeCard'
@@ -39,12 +39,20 @@ export function OnboardingScreen({
 }: OnboardingScreenProps): React.JSX.Element {
   const { t } = useTranslation()
   const [saveFailed, setSaveFailed] = useState(false)
-  const reportFailure = (saving: Promise<void>): void => {
+  const saving = useRef(false)
+  const saveOnce = (save: () => Promise<void>): void => {
+    // Saves run in order, so a Skip behind a pending Continue would overwrite the choices.
+    if (saving.current) return
+    saving.current = true
     // Down while the save runs, so that failing again is seen, and announced, again.
     setSaveFailed(false)
-    saving.catch(() => setSaveFailed(true))
+    save()
+      .catch(() => setSaveFailed(true))
+      .finally(() => {
+        saving.current = false
+      })
   }
-  const skip = (): void => reportFailure(onSkip())
+  const skip = (): void => saveOnce(onSkip)
   return (
     <div className="flex h-full flex-col bg-surface-page">
       <header className="flex h-topbar shrink-0 items-center gap-12 border-b border-line-subtle bg-surface-card px-16">
@@ -62,7 +70,7 @@ export function OnboardingScreen({
           hasNotGrantedSpaces={hasNotGrantedSpaces}
           types={types}
           initial={initial}
-          onContinue={(selected) => reportFailure(onContinue(selected))}
+          onContinue={(selected) => saveOnce(() => onContinue(selected))}
           onSkip={skip}
         />
       ) : (
