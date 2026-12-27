@@ -61,26 +61,29 @@ export function buildAgenda(events: CalendarEvent[], span: AgendaSpan, today: st
   return days
 }
 
+/**
+ * What the time column says for `event` on `date`. The agenda and the day panel both read it, so a
+ * timed range reads the same in either: its start on the first day, "until" its end on the last,
+ * all day in between.
+ */
+export function timeOn(event: CalendarEvent, date: string): AgendaTime {
+  if (event.allDay || event.time === undefined) return { kind: 'all-day' }
+  const until = lastDayOf(event)
+  if (date === event.date) {
+    const sameDay = event.date === until
+    return { kind: 'at', start: event.time, ...(sameDay && event.end !== undefined ? { end: event.end } : {}) }
+  }
+  if (date === until && event.end !== undefined && !endsAtMidnight(event)) return { kind: 'until', end: event.end }
+  return { kind: 'all-day' }
+}
+
 function rowFor(event: CalendarEvent, date: string, today: string, nowMinute: number): AgendaRow {
   const until = lastDayOf(event)
   const of = daysBetween(event.date, until) + 1
   const ended = endedBy(event, today, nowMinute)
-  if (of === 1) {
-    const time: AgendaTime =
-      event.allDay || event.time === undefined
-        ? { kind: 'all-day' }
-        : { kind: 'at', start: event.time, ...(event.end === undefined ? {} : { end: event.end }) }
-    return { event, time, ended }
-  }
-  const time: AgendaTime =
-    event.allDay || event.time === undefined
-      ? { kind: 'all-day' }
-      : date === event.date
-        ? { kind: 'at', start: event.time }
-        : date === until && event.end !== undefined && !endsAtMidnight(event)
-          ? { kind: 'until', end: event.end }
-          : { kind: 'all-day' }
-  return { event, time, range: { day: daysBetween(event.date, date) + 1, of }, ended }
+  const time = timeOn(event, date)
+  const range = of === 1 ? {} : { range: { day: daysBetween(event.date, date) + 1, of } }
+  return { event, time, ...range, ended }
 }
 
 /**
