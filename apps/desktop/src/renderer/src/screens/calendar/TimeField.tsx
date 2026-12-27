@@ -22,7 +22,7 @@ export function TimeField({ value, label, onCommit }: TimeFieldProps): React.JSX
   const { i18n } = useTranslation()
   const format = useTimeFormatValue()
   const shown = formatTime(value, format, i18n.language)
-  /** Null while it is not being typed in. */
+  /** Null until edited: a draft copied on focus would write back a time the object no longer has. */
   const [draft, setDraft] = useState<string | null>(null)
   const cancelled = useRef(false)
 
@@ -44,10 +44,7 @@ export function TimeField({ value, label, onCommit }: TimeFieldProps): React.JSX
       aria-label={label}
       size={8}
       value={draft ?? shown}
-      onFocus={(event) => {
-        setDraft(shown)
-        event.currentTarget.select()
-      }}
+      onFocus={(event) => event.currentTarget.select()}
       onChange={(event) => setDraft(event.target.value)}
       onBlur={commit}
       onKeyDown={(event) => {
