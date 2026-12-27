@@ -52,9 +52,20 @@ export function CalendarsSection({
 
   const [dragging, setDragging] = useState<string | null>(null)
   const [order, setOrder] = useState<string[] | null>(null)
-  const ids = order ?? feeds.map(({ id }) => id)
-  const byId = new Map(feeds.map((feed) => [feed.id, feed]))
-  const shown = ids.flatMap((id) => byId.get(id) ?? [])
+  // Sent and not yet saved: the next move starts from it, not from the list main last pushed.
+  const [pending, setPending] = useState<string[] | null>(null)
+  const shown = inOrder(feeds, order ?? pending)
+  const ids = shown.map(({ id }) => id)
+
+  const latestReorder = useRef(0)
+  const reorder = (next: string[]): void => {
+    const sent = ++latestReorder.current
+    setPending(next)
+    const saving = onReorder(next).finally(() => {
+      if (latestReorder.current === sent) setPending(null)
+    })
+    run(saving)
+  }
 
   const dragOver = (event: DragEvent, id: string): void => {
     if (dragging === null) return
@@ -64,20 +75,11 @@ export function CalendarsSection({
     if (from !== -1 && to !== -1 && from !== to) setOrder(movedOrder(ids, from, to))
   }
   const endDrag = (dropped: boolean): void => {
-    if (dropped && order !== null) run(onReorder(order))
+    if (dropped && order !== null) reorder(order)
     setDragging(null)
     setOrder(null)
   }
-  const move = (index: number, delta: number): void =>
-    run(
-      onReorder(
-        movedOrder(
-          feeds.map(({ id }) => id),
-          index,
-          index + delta,
-        ),
-      ),
-    )
+  const move = (index: number, delta: number): void => reorder(movedOrder(ids, index, index + delta))
 
   return (
     <section>
@@ -136,6 +138,13 @@ export function CalendarsSection({
       </Card>
     </section>
   )
+}
+
+/** `feeds` as `order` has them; one it does not name, added since, goes last, as main adds it. */
+function inOrder(feeds: CalendarSubscription[], order: string[] | null): CalendarSubscription[] {
+  if (order === null) return feeds
+  const byId = new Map(feeds.map((feed) => [feed.id, feed]))
+  return [...order.flatMap((id) => byId.get(id) ?? []), ...feeds.filter(({ id }) => !order.includes(id))]
 }
 
 interface FeedRowProps {
