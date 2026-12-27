@@ -199,4 +199,66 @@ describe('App', () => {
       expect(last().status).toMatchObject({ detail: { elapsed: { key: 'minutesAgo', count: 1 } } })
     })
   })
+
+  describe('at the end of onboarding', () => {
+    const NOT_SAVED = 'Your choices could not be saved. Try again.'
+
+    async function showOnboarding(): Promise<void> {
+      await sources.session.answer({ phase: 'connected', key: { hint: 'ab12', issuedAt: 1 }, access: null })
+      await sources.schema.answer({
+        phase: 'synced',
+        last: {
+          spaces: [{ id: 'sp_1', name: 'Personal', types: [], queries: [], collections: [] }],
+          hasNotGrantedSpaces: false,
+          syncedAt: 0,
+        },
+      })
+      await sources.schemaSelection.answer({ phase: 'unset' })
+      await sources.events.answer({ phase: 'idle' })
+      await sources.feeds.answer({ subscriptions: [], window: { start: 0, end: 1 }, events: [] })
+    }
+
+    /** The next save fails; the one after it works, and main pushes the saved Selection. */
+    function failOnce(): ReturnType<typeof vi.fn> {
+      const save = (window.api.schemaSelection as unknown as { save: ReturnType<typeof vi.fn> }).save
+      save.mockRejectedValueOnce(new Error('disk full')).mockImplementation(async (selection: unknown) => {
+        sources.schemaSelection.push({ phase: 'saved', selection })
+      })
+      return save
+    }
+
+    it('says so when Continue fails, keeps the choices, and goes on once a retry works', async () => {
+      const { user } = renderWithI18n(<App />)
+      await showOnboarding()
+      const save = failOnce()
+
+      await user.click(screen.getByRole('checkbox', { name: 'Personal' }))
+      await user.click(screen.getByRole('button', { name: 'Continue' }))
+
+      expect(screen.getByRole('alert')).toHaveTextContent(NOT_SAVED)
+      expect(screen.getByRole('checkbox', { name: 'Personal' })).toBeChecked()
+
+      await user.click(screen.getByRole('button', { name: 'Continue' }))
+
+      expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ spaceIds: ['sp_1'] }))
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Continue' })).not.toBeInTheDocument()
+    })
+
+    // Skip is in the header and, once the account is read, in the footer too.
+    it.each(['Skip', 'Skip for now'])('says so when %s fails, and goes on once a retry works', async (name) => {
+      const { user } = renderWithI18n(<App />)
+      await showOnboarding()
+      failOnce()
+
+      await user.click(screen.getByRole('button', { name }))
+
+      expect(screen.getByRole('alert')).toHaveTextContent(NOT_SAVED)
+
+      await user.click(screen.getByRole('button', { name }))
+
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
+    })
+  })
 })

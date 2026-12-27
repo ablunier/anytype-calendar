@@ -9,7 +9,7 @@ const trip = objectType('home', 'trip', 'Trip')
 
 describe('OnboardingScreen', () => {
   it('hands on the spaces and types picked when continuing', async () => {
-    const onContinue = vi.fn()
+    const onContinue = vi.fn().mockResolvedValue(undefined)
     const { user } = renderWithI18n(
       <OnboardingScreen
         spaces={[

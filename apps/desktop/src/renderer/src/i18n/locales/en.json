@@ -137,6 +137,7 @@
     "typesCount_other": "{{count}} types",
     "skipForNow": "Skip for now",
     "continue": "Continue",
+    "saveFailed": "Your choices could not be saved. Try again.",
     "spacePicker": {
       "heading": "Spaces",
       "note": "Unchecked spaces stay hidden. Nothing is written back to Anytype."

@@ -140,9 +140,9 @@ function App(): React.JSX.Element | null {
         hasNotGrantedSpaces={hasNotGrantedSpaces(schema)}
         initial={selectionFor(selection, types)}
         onRetrySync={() => void window.api.schema.sync()}
-        onContinue={(selected) => void save(schemaSelectionFor(schema, selected, selection))}
+        onContinue={(selected) => save(schemaSelectionFor(schema, selected, selection))}
         // Skipping on first run saves an empty selection; later, it keeps what was saved.
-        onSkip={() => (isOnboarded(selection) ? setScreen('calendar') : void save())}
+        onSkip={async () => (isOnboarded(selection) ? setScreen('calendar') : save())}
       />
     )
   }
