@@ -26,12 +26,16 @@ export function editFailureText(t: TFunction, result: Exclude<EventsEditResult, 
   }
 }
 
-/** Why an object was created but not added to the collection picked for it. */
-export function notAddedText(
-  t: TFunction,
-  failure: NonNullable<Extract<EventsEditResult, { ok: true }>['collection']>,
-): string {
-  return t('calendar.create.notAdded', { reason: editFailureText(t, { ok: false, ...failure }) })
+/**
+ * What went wrong with creating an object; null when nothing did. It names the object, since the
+ * toast can come up after its dialog was cancelled, over the dialog of another.
+ */
+export function createProblemText(t: TFunction, name: string, result: EventsEditResult): string | null {
+  const named = name || t('common.untitled')
+  if (!result.ok) return t('calendar.create.notCreated', { name: named, reason: editFailureText(t, result) })
+  if (!result.collection) return null
+  const reason = editFailureText(t, { ok: false, ...result.collection })
+  return t('calendar.create.notAdded', { name: named, reason })
 }
 
 /** Why the calendar cannot edit; null when it can. */

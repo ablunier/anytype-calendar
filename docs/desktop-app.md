@@ -68,7 +68,8 @@ Standard electron-vite three-process layout:
   answers `not-granted` without writing unless `authAccessCanWrite(session.access)`: a
   read/write grant, or no grant of its own. The renderer reads the same rule as an
   `EditAccess` (`editAccessFor`, `lib/session.ts`), which turns dragging off and has a
-  double-click say why; every failed edit is a toast (`lib/edit-text.ts`). A move is
+  double-click say why; every failed edit is a toast (`lib/edit-text.ts`), and
+  a create's names its object, since cancelling the dialog does not stop the create. A move is
   worked out in the domain (`rescheduleEventsPlacement`): an all-day date is written as the
   first instant of its day and a range keeps its day count, a timed one lands on the wall-clock
   minute asked for (`EventsTimeZone.at`, which a DST day would put an hour off as

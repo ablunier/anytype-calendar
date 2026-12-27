@@ -103,9 +103,18 @@ describe('CalendarScreen edit results', () => {
   it('says why in a toast when a create fails, and keeps the dialog open', async () => {
     const { user } = renderCalendar({ onCreate: edited({ ok: false, failure: 'not-granted' }) })
     await createOn(user, 20)
-    expect(await screen.findByRole('alert')).toHaveTextContent(edit.failure.notGranted)
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      `“Plan the trip” wasn't created. ${edit.failure.notGranted}`,
+    )
     expect(createDialog()).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Plan the trip')
+  })
+
+  it('calls an object with no name Untitled when its create fails', async () => {
+    const { user } = renderCalendar({ onCreate: edited({ ok: false, failure: 'not-granted' }) })
+    await user.dblClick(day(20))
+    await user.click(screen.getByRole('button', { name: 'Create' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent("“Untitled” wasn't created.")
   })
 
   it('says why in a toast when a change of dates fails', async () => {
@@ -160,7 +169,7 @@ describe('CalendarScreen edit results', () => {
     const { user } = renderCalendar({ onCreate: edited({ ok: true, collection: { failure: 'gone' } }) })
     await createOn(user, 20)
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      `Created, but not added to the collection. ${edit.failure.gone}`,
+      `“Plan the trip” was created, but not added to the collection. ${edit.failure.gone}`,
     )
     expect(createDialog()).not.toBeInTheDocument()
   })
@@ -215,20 +224,49 @@ describe('CalendarScreen creating', () => {
 })
 
 describe('CalendarScreen with a create cancelled while pending', () => {
-  it('leaves the next dialog open, as typed, when the first create finishes', async () => {
-    let resolve: (result: EventsEditResult) => void = () => {}
-    const promise = new Promise<EventsEditResult>((done) => {
-      resolve = done
+  /** Leaves a second dialog open, filled in, with the first one's create still pending. */
+  async function cancelThenOpenAnother(emptySlot: () => HTMLElement, overrides: Partial<CalendarScreenProps> = {}) {
+    let finish: (result: EventsEditResult) => void = () => {}
+    const pending = new Promise<EventsEditResult>((resolve) => {
+      finish = resolve
     })
-    const { user } = renderCalendar({ onCreate: vi.fn().mockReturnValue(promise) })
-    await createOn(user, 20)
+    const { user } = renderCalendar({ onCreate: vi.fn().mockReturnValue(pending), ...overrides })
+    await user.dblClick(emptySlot())
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Plan the trip')
+    await user.click(screen.getByRole('button', { name: 'Create' }))
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
-    await user.dblClick(day(21))
+    await user.dblClick(emptySlot())
     await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Book the hotel')
+    return (result: EventsEditResult) => act(async () => finish(result))
+  }
 
-    await act(async () => resolve({ ok: true }))
+  const monthDay = (): HTMLElement => day(20)
+  const timeGridDay = (): HTMLElement => {
+    const slots = document.querySelector<HTMLElement>('[data-slots="2026-11-20"]')
+    if (!slots) throw new Error('No empty day for November 20')
+    // jsdom lays nothing out, so it is given 24 rows of 40px.
+    slots.getBoundingClientRect = () => ({ top: 0, height: 960 }) as DOMRect
+    return slots
+  }
 
-    expect(createDialog()).toHaveAccessibleDescription('November 21, 2026')
+  it.each([
+    ['month', { kind: 'month', year: 2026, month: 10 }, monthDay],
+    ['week', { kind: 'week', start: { year: 2026, month: 10, day: 16 } }, timeGridDay],
+    ['day', { kind: 'day', start: { year: 2026, month: 10, day: 20 } }, timeGridDay],
+  ] as const)(
+    'in the %s view, leaves the next dialog open, as typed, when the first create finishes',
+    async (_, span, emptySlot) => {
+      const finish = await cancelThenOpenAnother(emptySlot, { span })
+      await finish({ ok: true })
+      expect(createDialog()).toHaveAccessibleDescription('November 20, 2026')
+      expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Book the hotel')
+    },
+  )
+
+  it('names the object that failed, not the one of the dialog now open', async () => {
+    const finish = await cancelThenOpenAnother(monthDay)
+    await finish({ ok: false, failure: 'unreachable' })
+    expect(screen.getByRole('alert')).toHaveTextContent(`“Plan the trip” wasn't created. ${edit.failure.unreachable}`)
     expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Book the hotel')
   })
 })
