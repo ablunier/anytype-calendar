@@ -1,4 +1,5 @@
-# electron-installer-redhat's stock template, plus the _build_id_links and chmod lines.
+# electron-installer-redhat's stock template, plus the _build_id_links and chmod lines, and
+# an absolute path in %%install.
 #
 # rpmbuild would otherwise add /usr/lib/.build-id links for Electron's own binaries, and any other package
 # shipping the same Electron build owns the same paths, so the two could not be installed together.
@@ -29,7 +30,8 @@ print('\n\n\n') }
 
 %>%install
 mkdir -p %{buildroot}/usr/
-cp <%= process.platform === 'darwin' ? '-R' : '-r' %> usr/* %{buildroot}/usr/
+# Since RPM 4.20 this runs in a folder of its own under BUILD, not in BUILD, where the maker puts usr.
+cp <%= process.platform === 'darwin' ? '-R' : '-r' %> %{_topdir}/BUILD/usr/* %{buildroot}/usr/
 # The copy drops the setuid bit the maker sets. Without it, the app aborts at launch on systems
 # that restrict unprivileged user namespaces.
 chmod 4755 %{buildroot}/usr/lib/<%= name %>/chrome-sandbox
