@@ -1,6 +1,6 @@
 import { useTimeFormatValue } from '@renderer/hooks/TimeFormatContext'
 import { formatTime, parseTime } from '@renderer/lib/calendar'
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 export interface TimeFieldProps {
@@ -25,6 +25,12 @@ export function TimeField({ value, label, onCommit }: TimeFieldProps): React.JSX
   /** Null until edited: a draft copied on focus would write back a time the object no longer has. */
   const [draft, setDraft] = useState<string | null>(null)
   const cancelled = useRef(false)
+  const input = useRef<HTMLInputElement>(null)
+
+  // A new value drops the selection made on focus, and typing would then add to the time.
+  useLayoutEffect(() => {
+    if (draft === null && document.activeElement === input.current) input.current?.setSelectionRange(0, shown.length)
+  }, [draft, shown])
 
   const commit = (): void => {
     const typed = draft
@@ -39,6 +45,7 @@ export function TimeField({ value, label, onCommit }: TimeFieldProps): React.JSX
 
   return (
     <input
+      ref={input}
       type="text"
       inputMode="text"
       aria-label={label}

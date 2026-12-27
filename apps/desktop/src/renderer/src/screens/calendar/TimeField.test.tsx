@@ -95,4 +95,12 @@ describe.each([
     changeSavedTime('11:00')
     expect(field).toHaveValue(changed)
   })
+
+  it('replaces the new saved time with what is typed next', async () => {
+    const { user, field, onCommit, changeSavedTime } = renderTimeField(format)
+    await user.click(field)
+    changeSavedTime('11:00')
+    await user.keyboard(`${typed}{Enter}`)
+    expect(onCommit).toHaveBeenCalledExactlyOnceWith('14:45')
+  })
 })
