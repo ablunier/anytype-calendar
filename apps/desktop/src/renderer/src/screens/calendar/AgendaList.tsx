@@ -1,10 +1,10 @@
 import { TypeTile } from '@renderer/components/app/TypeTile'
 import { Icon } from '@renderer/components/ui'
 import { useTimeFormatValue } from '@renderer/hooks/TimeFormatContext'
-import type { AgendaDay, AgendaRow, AgendaTime } from '@renderer/lib/agenda'
+import type { AgendaDay, AgendaRow } from '@renderer/lib/agenda'
+import { agendaTimeText, type TimedAgendaTime } from '@renderer/lib/agenda-text'
 import { addDays, eventHue, formatTime, shortDate } from '@renderer/lib/calendar'
 import type { CalendarEvent, CalendarSource, Space } from '@renderer/types'
-import type { TFunction } from 'i18next'
 import { useEffect, useEffectEvent, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EventRow } from './EventRow'
@@ -53,7 +53,7 @@ export function AgendaList({
   useEffect(() => scrollToToday(start), [start])
 
   const time = (value: TimedAgendaTime): string =>
-    timeText(t, value, (hhmm) => formatTime(hhmm, timeFormat, i18n.language))
+    agendaTimeText(t, value, (hhmm) => formatTime(hhmm, timeFormat, i18n.language))
 
   return (
     <div ref={scroller} className="relative min-h-0 flex-1 overflow-auto">
@@ -136,18 +136,6 @@ export function AgendaList({
       </ol>
     </div>
   )
-}
-
-/** All-day rows are left to `EventRow`, which says so the way the day panel does. */
-type TimedAgendaTime = Exclude<AgendaTime, { kind: 'all-day' }>
-
-function timeText(t: TFunction, time: TimedAgendaTime, format: (hhmm: string) => string): string {
-  switch (time.kind) {
-    case 'until':
-      return t('calendar.agenda.until', { time: format(time.end) })
-    case 'at':
-      return time.end === undefined ? format(time.start) : `${format(time.start)} – ${format(time.end)}`
-  }
 }
 
 /** The type and space it was read through, or the subscribed calendar, then where it is. */
