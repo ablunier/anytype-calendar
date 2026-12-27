@@ -1,6 +1,6 @@
 import { useTimeFormatValue } from '@renderer/hooks/TimeFormatContext'
 import { formatTime, parseTime } from '@renderer/lib/calendar'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 export interface TimeFieldProps {
@@ -33,24 +33,19 @@ export function TimeField({ value, label, onCommit }: TimeFieldProps): React.JSX
   const { i18n } = useTranslation()
   const format = useTimeFormatValue()
   const shown = formatTime(value, format, i18n.language)
-  /** Null until edited: a draft copied on focus would write back a time the object no longer has. */
-  const [draft, setDraft] = useState<string | null>(null)
-  const cancelled = useRef(false)
+  /** Set by typing, not by focus: an untouched field would write back a time the object no longer has. */
+  const edited = useRef(false)
   const input = useRef<HTMLInputElement>(null)
 
   // Written here rather than through `value`, which would drop the selection before it could be read.
   useLayoutEffect(() => {
-    if (input.current) replaceText(input.current, draft ?? shown)
-  }, [draft, shown])
+    if (input.current && !edited.current) replaceText(input.current, shown)
+  }, [shown])
 
-  const commit = (): void => {
-    const typed = draft
-    setDraft(null)
-    if (cancelled.current || typed === null) {
-      cancelled.current = false
-      return
-    }
-    const time = parseTime(typed)
+  const commit = (field: HTMLInputElement): void => {
+    const time = edited.current ? parseTime(field.value) : null
+    edited.current = false
+    replaceText(field, shown)
     if (time !== null && time !== value) onCommit(time)
   }
 
@@ -62,13 +57,15 @@ export function TimeField({ value, label, onCommit }: TimeFieldProps): React.JSX
       aria-label={label}
       size={8}
       onFocus={(event) => event.currentTarget.select()}
-      onChange={(event) => setDraft(event.target.value)}
-      onBlur={commit}
+      onChange={() => {
+        edited.current = true
+      }}
+      onBlur={(event) => commit(event.currentTarget)}
       onKeyDown={(event) => {
         if (event.key === 'Enter') event.currentTarget.blur()
         else if (event.key === 'Escape') {
           event.stopPropagation()
-          cancelled.current = true
+          edited.current = false
           event.currentTarget.blur()
         }
       }}

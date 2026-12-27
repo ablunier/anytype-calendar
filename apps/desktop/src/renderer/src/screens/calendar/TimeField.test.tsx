@@ -18,7 +18,7 @@ function renderTimeField(format: TimeFormatSnapshot) {
     </TimeFormatContext.Provider>
   )
   const view = renderWithI18n(tree('09:30'))
-  const field = screen.getByRole('textbox', { name: 'Start time' })
+  const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'Start time' })
   const changeSavedTime = (value: string) => view.rerender(tree(value))
   return { ...view, onCommit, onClose, field, changeSavedTime }
 }
@@ -104,17 +104,19 @@ describe.each([
     expect(onCommit).toHaveBeenCalledExactlyOnceWith('14:45')
   })
 
-  it.each([
-    { part: 'the minutes selected', from: ':', length: 2, keys: '15', written: '11:15' },
-    { part: 'the hour selected', from: 'start', length: 'hour', keys: '10', written: '10:00' },
-    { part: 'the caret after the minutes', from: 'after', length: 0, keys: '{Backspace}5', written: '11:05' },
-  ])('keeps $part when the saved time changes under it', async ({ from, length, keys, written }) => {
+  it.each<{ part: string; range: (colon: number) => [number, number]; keys: string; written: string }>([
+    { part: 'the minutes selected', range: (colon) => [colon + 1, colon + 3], keys: '15', written: '11:15' },
+    { part: 'the hour selected', range: (colon) => [0, colon], keys: '10', written: '10:00' },
+    {
+      part: 'the caret after the minutes',
+      range: (colon) => [colon + 3, colon + 3],
+      keys: '{Backspace}5',
+      written: '11:05',
+    },
+  ])('keeps $part when the saved time changes under it', async ({ range, keys, written }) => {
     const { user, field, onCommit, changeSavedTime } = renderTimeField(format)
-    const input = field as HTMLInputElement
-    await user.click(input)
-    const colon = input.value.indexOf(':')
-    const start = from === ':' ? colon + 1 : from === 'after' ? colon + 3 : 0
-    input.setSelectionRange(start, start + (length === 'hour' ? colon : Number(length)))
+    await user.click(field)
+    field.setSelectionRange(...range(field.value.indexOf(':')))
     changeSavedTime('11:00')
     await user.keyboard(`${keys}{Enter}`)
     expect(onCommit).toHaveBeenCalledExactlyOnceWith(written)
