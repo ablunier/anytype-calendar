@@ -137,6 +137,7 @@
     "typesCount_other": "{{count}} tipos",
     "skipForNow": "Omitir por ahora",
     "continue": "Continuar",
+    "saveFailed": "No se pudieron guardar tus elecciones. Inténtalo de nuevo.",
     "spacePicker": {
       "heading": "Espacios",
       "note": "Los espacios sin marcar permanecen ocultos. Nada se escribe de vuelta en Anytype."

@@ -1,11 +1,12 @@
 import { NotGrantedSpacesHint } from '@renderer/components/app/NotGrantedSpacesHint'
 import { SpaceMonogram } from '@renderer/components/app/SpaceMonogram'
 import { Wordmark } from '@renderer/components/app/Wordmark'
-import { Button, EmptyState } from '@renderer/components/ui'
+import { Button, EmptyState, Icon } from '@renderer/components/ui'
 import { useSourceSelection } from '@renderer/hooks/useSourceSelection'
 import { queriesInSpace, typesInSpace } from '@renderer/lib/calendar'
 import { syncDetailText } from '@renderer/lib/sync-text'
 import type { CalendarSelection, CalendarSource, Space, SyncView } from '@renderer/types'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SpacePicker } from './SpacePicker'
 import { TypeCard } from './TypeCard'
@@ -19,8 +20,10 @@ export interface OnboardingScreenProps {
   /** Read once, when the account has first been read. */
   initial: CalendarSelection
   onRetrySync: () => void
-  onContinue: (selected: CalendarSelection) => void
-  onSkip: () => void
+  /** Rejects when the Selection could not be saved. */
+  onContinue: (selected: CalendarSelection) => Promise<void>
+  /** Rejects when the Selection could not be saved. */
+  onSkip: () => Promise<void>
 }
 
 /** Shown on first run only. */
@@ -35,13 +38,25 @@ export function OnboardingScreen({
   onSkip,
 }: OnboardingScreenProps): React.JSX.Element {
   const { t } = useTranslation()
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'failed'>('idle')
+  const saveOnce = (save: () => Promise<void>): void => {
+    // Saves run in order, so a Skip behind a pending Continue would overwrite the choices.
+    if (saveStatus === 'saving') return
+    // Takes the message down, so that failing again is seen, and announced, again.
+    setSaveStatus('saving')
+    save().then(
+      () => setSaveStatus('idle'),
+      () => setSaveStatus('failed'),
+    )
+  }
+  const skip = (): void => saveOnce(onSkip)
   return (
     <div className="flex h-full flex-col bg-surface-page">
       <header className="flex h-topbar shrink-0 items-center gap-12 border-b border-line-subtle bg-surface-card px-16">
         <Wordmark />
         <span className="type-caption text-tiny text-ink-tertiary">{t('onboarding.label')}</span>
         <div className="flex-1" />
-        <Button variant="ghost" size="sm" onClick={onSkip}>
+        <Button variant="ghost" size="sm" onClick={skip}>
           {t('onboarding.skip')}
         </Button>
       </header>
@@ -52,8 +67,8 @@ export function OnboardingScreen({
           hasNotGrantedSpaces={hasNotGrantedSpaces}
           types={types}
           initial={initial}
-          onContinue={onContinue}
-          onSkip={onSkip}
+          onContinue={(selected) => saveOnce(() => onContinue(selected))}
+          onSkip={skip}
         />
       ) : (
         <main className="flex min-h-0 flex-1 items-center justify-center overflow-auto px-32">
@@ -73,6 +88,16 @@ export function OnboardingScreen({
           )}
         </main>
       )}
+
+      {saveStatus === 'failed' ? (
+        <div
+          role="alert"
+          className="flex shrink-0 items-center gap-8 border-t border-line-subtle bg-surface-card px-24 py-8"
+        >
+          <Icon name="circle-alert" size={14} className="text-ink-danger" />
+          <span className="type-caption text-tiny text-ink-danger">{t('onboarding.saveFailed')}</span>
+        </div>
+      ) : null}
     </div>
   )
 }

@@ -199,4 +199,98 @@ describe('App', () => {
       expect(last().status).toMatchObject({ detail: { elapsed: { key: 'minutesAgo', count: 1 } } })
     })
   })
+
+  describe('at the end of onboarding', () => {
+    const NOT_SAVED = 'Your choices could not be saved. Try again.'
+
+    async function showOnboarding(): Promise<void> {
+      await sources.session.answer({ phase: 'connected', key: { hint: 'ab12', issuedAt: 1 }, access: null })
+      await sources.schema.answer({
+        phase: 'synced',
+        last: {
+          spaces: [{ id: 'sp_1', name: 'Personal', types: [], queries: [], collections: [] }],
+          hasNotGrantedSpaces: false,
+          syncedAt: 0,
+        },
+      })
+      await sources.schemaSelection.answer({ phase: 'unset' })
+      await sources.events.answer({ phase: 'idle' })
+      await sources.feeds.answer({ subscriptions: [], window: { start: 0, end: 1 }, events: [] })
+    }
+
+    /** A save that works pushes the Selection before it resolves, as main does. */
+    function failFirstSave() {
+      const save = vi.mocked(window.api.schemaSelection.save)
+      save.mockRejectedValueOnce(new Error('disk full')).mockImplementation(async (selection) => {
+        sources.schemaSelection.push({ phase: 'saved', selection })
+      })
+      return save
+    }
+
+    it('says so when Continue fails, keeps the choices, and goes on once a retry works', async () => {
+      const { user } = renderWithI18n(<App />)
+      await showOnboarding()
+      const save = failFirstSave()
+
+      await user.click(screen.getByRole('checkbox', { name: 'Personal' }))
+      await user.click(screen.getByRole('button', { name: 'Continue' }))
+
+      expect(screen.getByRole('alert')).toHaveTextContent(NOT_SAVED)
+      expect(screen.getByRole('checkbox', { name: 'Personal' })).toBeChecked()
+
+      await user.click(screen.getByRole('button', { name: 'Continue' }))
+
+      expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ spaceIds: ['sp_1'] }))
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Continue' })).not.toBeInTheDocument()
+    })
+
+    it('takes the message down while a retry runs, so a second failure shows it anew', async () => {
+      const { user } = renderWithI18n(<App />)
+      await showOnboarding()
+      let failRetry: (error: Error) => void = () => {}
+      failFirstSave().mockImplementationOnce(() => new Promise((_resolve, reject) => (failRetry = reject)))
+      const skip = screen.getByRole('button', { name: 'Skip' })
+
+      await user.click(skip)
+      await user.click(skip)
+
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+      await act(async () => failRetry(new Error('disk full')))
+
+      expect(screen.getByRole('alert')).toHaveTextContent(NOT_SAVED)
+    })
+
+    it('ignores Continue and Skip while a save is running', async () => {
+      const { user } = renderWithI18n(<App />)
+      await showOnboarding()
+      const save = vi.mocked(window.api.schemaSelection.save).mockImplementation(() => new Promise(() => {}))
+
+      await user.click(screen.getByRole('checkbox', { name: 'Personal' }))
+      await user.click(screen.getByRole('button', { name: 'Continue' }))
+      await user.click(screen.getByRole('button', { name: 'Continue' }))
+      await user.click(screen.getByRole('button', { name: 'Skip' }))
+      await user.click(screen.getByRole('button', { name: 'Skip for now' }))
+
+      expect(save).toHaveBeenCalledOnce()
+      expect(save).toHaveBeenCalledWith(expect.objectContaining({ spaceIds: ['sp_1'] }))
+    })
+
+    // Skip is in the header and, once the account is read, in the footer too.
+    it.each(['Skip', 'Skip for now'])('says so when %s fails, and goes on once a retry works', async (name) => {
+      const { user } = renderWithI18n(<App />)
+      await showOnboarding()
+      failFirstSave()
+
+      await user.click(screen.getByRole('button', { name }))
+
+      expect(screen.getByRole('alert')).toHaveTextContent(NOT_SAVED)
+
+      await user.click(screen.getByRole('button', { name }))
+
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
+    })
+  })
 })
