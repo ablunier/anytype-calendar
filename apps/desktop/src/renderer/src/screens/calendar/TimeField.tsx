@@ -1,6 +1,6 @@
 import { useTimeFormatValue } from '@renderer/hooks/TimeFormatContext'
 import { formatTime, parseTime } from '@renderer/lib/calendar'
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 export interface TimeFieldProps {
@@ -14,6 +14,17 @@ export interface TimeFieldProps {
   onCommit: (time: string) => void
 }
 
+/** Keeps the selection on the same part of the time, as the hour can gain or lose a digit. */
+function replaceText(input: HTMLInputElement, text: string): void {
+  const { value, selectionStart, selectionEnd, selectionDirection } = input
+  if (value === text) return
+  input.value = text
+  if (document.activeElement !== input) return
+  const shift = text.search(/\D/) - value.search(/\D/)
+  const moved = (position: number | null): number => (position ? Math.max(0, position + shift) : 0)
+  input.setSelectionRange(moved(selectionStart), moved(selectionEnd), selectionDirection ?? undefined)
+}
+
 /**
  * A time typed in, drawn in the user's time format. It is read when it loses focus or on
  * Enter; Escape, or anything that is not a time, puts back the saved one.
@@ -22,39 +33,39 @@ export function TimeField({ value, label, onCommit }: TimeFieldProps): React.JSX
   const { i18n } = useTranslation()
   const format = useTimeFormatValue()
   const shown = formatTime(value, format, i18n.language)
-  /** Null while it is not being typed in. */
-  const [draft, setDraft] = useState<string | null>(null)
-  const cancelled = useRef(false)
+  /** Set by typing, not by focus: an untouched field would write back a time the object no longer has. */
+  const edited = useRef(false)
+  const input = useRef<HTMLInputElement>(null)
 
-  const commit = (): void => {
-    const typed = draft
-    setDraft(null)
-    if (cancelled.current || typed === null) {
-      cancelled.current = false
-      return
-    }
-    const time = parseTime(typed)
+  // Written here rather than through `value`, which would drop the selection before it could be read.
+  useLayoutEffect(() => {
+    if (input.current && !edited.current) replaceText(input.current, shown)
+  }, [shown])
+
+  const commit = (field: HTMLInputElement): void => {
+    const time = edited.current ? parseTime(field.value) : null
+    edited.current = false
+    replaceText(field, shown)
     if (time !== null && time !== value) onCommit(time)
   }
 
   return (
     <input
+      ref={input}
       type="text"
       inputMode="text"
       aria-label={label}
       size={8}
-      value={draft ?? shown}
-      onFocus={(event) => {
-        setDraft(shown)
-        event.currentTarget.select()
+      onFocus={(event) => event.currentTarget.select()}
+      onChange={() => {
+        edited.current = true
       }}
-      onChange={(event) => setDraft(event.target.value)}
-      onBlur={commit}
+      onBlur={(event) => commit(event.currentTarget)}
       onKeyDown={(event) => {
         if (event.key === 'Enter') event.currentTarget.blur()
         else if (event.key === 'Escape') {
           event.stopPropagation()
-          cancelled.current = true
+          edited.current = false
           event.currentTarget.blur()
         }
       }}
