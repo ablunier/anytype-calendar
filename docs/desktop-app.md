@@ -315,7 +315,8 @@ Standard electron-vite three-process layout:
   - `screens/calendar/AllDayBand.tsx` — collapsed, the band draws four lanes and a `+N more`
     button under each day that hides something; five lanes are all drawn, since that row
     would take the room of the bar it hides. Any of those buttons expands the whole band, as
-    bars span days, and "Show less" in the gutter collapses it. Expanded, every lane is drawn
+    bars span days, and "Show less" in the gutter collapses it. The second press of a
+    double-click on the button is dropped, as it lands on what expanding drew there. Expanded, every lane is drawn
     and the band is no longer pinned: it scrolls away with the hour grid, having no scroller of
     its own. `TimeGrid` holds that state, scrolls to the top on expanding and back to the
     hour that was in view on collapsing, and drops it when the days change. A bar dropped on a

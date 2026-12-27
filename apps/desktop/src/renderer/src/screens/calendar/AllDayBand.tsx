@@ -1,7 +1,7 @@
 import { dayLabel, eventHue } from '@renderer/lib/calendar'
 import { layOutWeek } from '@renderer/lib/month-layout'
 import type { CalendarEvent, CalendarSource, DayColumn } from '@renderer/types'
-import { type CSSProperties, useRef } from 'react'
+import { type CSSProperties, type MouseEvent, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EventChip } from './EventChip'
 import { type CalendarDrag, grabbedDate } from './useCalendarDrag'
@@ -47,7 +47,18 @@ export function AllDayBand({
 
   const showLess = useRef<HTMLButtonElement>(null)
   const grid = useRef<HTMLDivElement>(null)
+  // Expanding draws a bar, or the empty day, where the button was: the rest of a double-click on it
+  // would open the one or create on the other.
+  const pressedMore = useRef(false)
+  const dropRestOfDoubleClick = (press: MouseEvent): void => {
+    if (press.detail <= 1) pressedMore.current = false
+    else if (pressedMore.current) {
+      press.preventDefault()
+      press.stopPropagation()
+    }
+  }
   const expand = (): void => {
+    pressedMore.current = true
     onExpandedChange(true)
     // The gutter is level with the top of the band, which is already in view.
     showLess.current?.focus({ preventScroll: true })
@@ -77,6 +88,9 @@ export function AllDayBand({
         ref={grid}
         className="grid-days relative grid min-w-0 flex-1 py-2"
         style={{ '--days': days.length } as CSSProperties}
+        onMouseDownCapture={dropRestOfDoubleClick}
+        onClickCapture={dropRestOfDoubleClick}
+        onDoubleClickCapture={dropRestOfDoubleClick}
         {...drag?.rowTarget(days.map((day) => day.date))}
       >
         {days.map((day, index) => {

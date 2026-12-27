@@ -3,7 +3,7 @@ import { renderWithI18n } from '@renderer/test/render'
 import type { CalendarEvent, CalendarSlot } from '@renderer/types'
 import { fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { TimeGrid } from './TimeGrid'
+import { TimeGrid, type TimeGridProps } from './TimeGrid'
 
 function renderTimeGrid(
   days: ReturnType<typeof buildWeek>,
@@ -99,7 +99,11 @@ function crowd(count: number, date = '2026-11-11'): CalendarEvent[] {
   return Array.from({ length: count }, (_, index) => allDay(`Object ${index + 1}`, date))
 }
 
-function bandGrid(events: CalendarEvent[], days = WEEK) {
+function bandGrid(
+  events: CalendarEvent[],
+  days = WEEK,
+  on: Partial<Pick<TimeGridProps, 'onOpenEvent' | 'onCreate'>> = {},
+) {
   return (
     <TimeGrid
       days={days}
@@ -113,6 +117,7 @@ function bandGrid(events: CalendarEvent[], days = WEEK) {
       onOpenEvent={() => {}}
       onCreate={() => {}}
       drag={null}
+      {...on}
     />
   )
 }
@@ -169,6 +174,31 @@ describe('TimeGrid all-day band', () => {
     expect(drawn()).toHaveLength(8)
     expect(more()).toHaveLength(2)
     expect(more()[0]).toHaveFocus()
+  })
+
+  it('ignores the second press of a double-click on "+N more", wherever it lands', () => {
+    const onOpenEvent = vi.fn()
+    const onCreate = vi.fn()
+    const { container } = renderWithI18n(bandGrid(crowd(6), WEEK, { onOpenEvent, onCreate }))
+    const fifth = () => screen.getByRole('button', { name: 'Object 5' })
+    const emptyBandDay = () => {
+      const lanes = container.querySelector('.lane-stack')
+      if (!lanes) throw new Error('No empty day in the band')
+      return lanes
+    }
+
+    fireEvent.click(screen.getByRole('button', { name: /more on/ }), { detail: 1 })
+    fireEvent.click(fifth(), { detail: 2 })
+    fireEvent.dblClick(emptyBandDay(), { detail: 2 })
+    expect(onOpenEvent).not.toHaveBeenCalled()
+    expect(onCreate).not.toHaveBeenCalled()
+
+    // The next press starts over.
+    fireEvent.click(fifth(), { detail: 1 })
+    expect(onOpenEvent).toHaveBeenCalledOnce()
+    fireEvent.click(emptyBandDay(), { detail: 1 })
+    fireEvent.dblClick(emptyBandDay(), { detail: 2 })
+    expect(onCreate).toHaveBeenCalledOnce()
   })
 
   it('shows the band from its top when expanded, and the hour from before when collapsed', async () => {
