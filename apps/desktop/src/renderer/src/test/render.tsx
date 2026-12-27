@@ -1,6 +1,3 @@
-import en from '@renderer/i18n/locales/en.json'
-import es from '@renderer/i18n/locales/es.json'
-import gl from '@renderer/i18n/locales/gl.json'
 import { i18nOptions } from '@renderer/i18n/options'
 import type { Locale } from '@renderer/lib/locale'
 import { type RenderOptions, type RenderResult, render } from '@testing-library/react'
@@ -13,7 +10,6 @@ function createI18n(locale: Locale) {
   const i18n = createInstance()
   // Initialised synchronously: the resources are inline, so no test waits on a backend.
   void i18n.use(initReactI18next).init({
-    resources: { en: { translation: en }, es: { translation: es }, gl: { translation: gl } },
     lng: locale,
     ...i18nOptions,
     initAsync: false,

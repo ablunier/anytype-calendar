@@ -1,9 +1,6 @@
 import { resolveLocale } from '@renderer/lib/locale'
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
-import en from './locales/en.json'
-import es from './locales/es.json'
-import gl from './locales/gl.json'
 import { i18nOptions } from './options'
 
 // Computed synchronously, ahead of the persisted preference `useLocale` later corrects (a
@@ -12,11 +9,6 @@ import { i18nOptions } from './options'
 const initialLocale = resolveLocale(null, navigator.languages)
 
 void i18n.use(initReactI18next).init({
-  resources: {
-    en: { translation: en },
-    es: { translation: es },
-    gl: { translation: gl },
-  },
   lng: initialLocale,
   ...i18nOptions,
 })
