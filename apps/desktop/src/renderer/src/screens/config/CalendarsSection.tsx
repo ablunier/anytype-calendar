@@ -1,7 +1,7 @@
 import { FEEDS_COLOURS, type FeedsColour, isFeedsColour, nextFeedsColour } from '@anytype-calendar/feeds/domain'
 import { Button, Card, catBg, Icon, IconButton, Input } from '@renderer/components/ui'
 import { feedFailureText, feedStatusText } from '@renderer/lib/feed-text'
-import { movedOrder } from '@renderer/lib/feeds'
+import { inOrder, movedOrder } from '@renderer/lib/feeds'
 import { hueOf } from '@renderer/lib/schema'
 import type { CalendarSubscription } from '@renderer/types'
 import type { FeedsAddResult, FeedsEditRequest, FeedsEditResult } from '@shared/ipc'
@@ -51,33 +51,31 @@ export function CalendarsSection({
   }
 
   const [dragging, setDragging] = useState<string | null>(null)
-  const [order, setOrder] = useState<string[] | null>(null)
-  const ids = order ?? feeds.map(({ id }) => id)
-  const byId = new Map(feeds.map((feed) => [feed.id, feed]))
-  const shown = ids.flatMap((id) => byId.get(id) ?? [])
+  const [dragOrder, setDragOrder] = useState<string[] | null>(null)
+  // Sent and not yet saved: the next move starts from it, not from the list main last pushed.
+  const [pending, setPending] = useState<string[] | null>(null)
+  const shown = inOrder(feeds, dragOrder ?? pending)
+  const ids = shown.map(({ id }) => id)
+
+  const reorder = (next: string[]): void => {
+    setPending(next)
+    // By identity: a later move has replaced `next`, and stays until its own save settles.
+    run(onReorder(next).finally(() => setPending((current) => (current === next ? null : current))))
+  }
 
   const dragOver = (event: DragEvent, id: string): void => {
     if (dragging === null) return
     event.preventDefault()
     const from = ids.indexOf(dragging)
     const to = ids.indexOf(id)
-    if (from !== -1 && to !== -1 && from !== to) setOrder(movedOrder(ids, from, to))
+    if (from !== -1 && to !== -1 && from !== to) setDragOrder(movedOrder(ids, from, to))
   }
   const endDrag = (dropped: boolean): void => {
-    if (dropped && order !== null) run(onReorder(order))
+    if (dropped && dragOrder !== null) reorder(dragOrder)
     setDragging(null)
-    setOrder(null)
+    setDragOrder(null)
   }
-  const move = (index: number, delta: number): void =>
-    run(
-      onReorder(
-        movedOrder(
-          feeds.map(({ id }) => id),
-          index,
-          index + delta,
-        ),
-      ),
-    )
+  const move = (index: number, delta: number): void => reorder(movedOrder(ids, index, index + delta))
 
   return (
     <section>

@@ -98,3 +98,10 @@ export function movedOrder(ids: readonly string[], from: number, to: number): st
   rest.splice(Math.min(Math.max(to, 0), rest.length), 0, moved)
   return rest
 }
+
+/** `feeds` as `order` has them; one it does not name, added since, goes last, as main adds it. */
+export function inOrder(feeds: CalendarSubscription[], order: string[] | null): CalendarSubscription[] {
+  if (order === null) return feeds
+  const byId = new Map(feeds.map((feed) => [feed.id, feed]))
+  return [...order.flatMap((id) => byId.get(id) ?? []), ...feeds.filter(({ id }) => !order.includes(id))]
+}

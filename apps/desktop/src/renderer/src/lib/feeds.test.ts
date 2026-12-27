@@ -1,7 +1,7 @@
 import type { CalendarEvent } from '@renderer/types'
 import type { FeedsSnapshot } from '@shared/ipc'
 import { describe, expect, test } from 'vitest'
-import { feedEventsFor, feedsFor, mergedEvents, movedOrder, subscriptionKey } from './feeds'
+import { feedEventsFor, feedsFor, inOrder, mergedEvents, movedOrder, subscriptionKey } from './feeds'
 
 const at = (date: string, time = '00:00'): number => new Date(`${date}T${time}`).getTime()
 
@@ -166,5 +166,20 @@ describe('movedOrder', () => {
     expect(movedOrder(['a', 'b', 'c'], 0, -1)).toEqual(['a', 'b', 'c'])
     expect(movedOrder(['a', 'b', 'c'], 0, 9)).toEqual(['b', 'c', 'a'])
     expect(movedOrder(['a', 'b'], 5, 0)).toEqual(['a', 'b'])
+  })
+})
+
+describe('inOrder', () => {
+  const feeds = feedsFor(snapshot, at('2026-09-10', '12:00'))
+  const idsIn = (order: string[] | null) => inOrder(feeds, order).map(({ id }) => id)
+
+  test('puts the subscriptions in the order given, or leaves them as they are without one', () => {
+    expect(idsIn(['b2', 'a1'])).toEqual(['b2', 'a1'])
+    expect(idsIn(null)).toEqual(['a1', 'b2'])
+  })
+
+  test('puts one the order does not name last, and skips an id that is gone', () => {
+    expect(idsIn(['b2'])).toEqual(['b2', 'a1'])
+    expect(idsIn(['gone', 'b2', 'a1'])).toEqual(['b2', 'a1'])
   })
 })

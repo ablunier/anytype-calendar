@@ -1,7 +1,10 @@
 import { FEEDS_COLOURS, nextFeedsColour } from '@anytype-calendar/feeds/domain'
 import en from '@renderer/i18n/locales/en.json'
+import { hueOf } from '@renderer/lib/schema'
 import { renderWithI18n } from '@renderer/test/render'
-import { screen, within } from '@testing-library/react'
+import type { CalendarSubscription } from '@renderer/types'
+// biome-ignore lint/plugin/user-event-not-fire-event: user-event cannot drive native drag and drop.
+import { act, fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { CalendarsSection } from './CalendarsSection'
 
@@ -62,5 +65,111 @@ describe('CalendarsSection colour swatches', () => {
     await user.click(swatches.getByRole('radio', { name: en.feeds.colours.teal }))
     await user.type(screen.getByRole('textbox', { name: 'iCal address' }), 'https://example.com/a.ics{Enter}')
     expect(onAdd).toHaveBeenCalledWith('https://example.com/a.ics', '', 'teal')
+  })
+})
+
+function subscription(id: string): CalendarSubscription {
+  const host = 'example.com'
+  return { key: `feed:${id}`, id, name: id, category: hueOf('blue'), colour: 'blue', host, status: { state: 'synced' } }
+}
+
+/** `onReorder` stays unsaved until the test settles it; `push` is main sending the list. */
+function renderList(...ids: string[]) {
+  const saves: { resolve: () => void; reject: (error: Error) => void }[] = []
+  const onReorder = vi.fn((_ids: string[]) => {
+    return new Promise<void>((resolve, reject) => {
+      saves.push({ resolve, reject })
+    })
+  })
+  const section = (list: string[]) => (
+    <CalendarsSection
+      feeds={list.map(subscription)}
+      onAdd={vi.fn()}
+      onEdit={vi.fn()}
+      onRemove={vi.fn()}
+      onReorder={onReorder}
+      onRefresh={vi.fn()}
+    />
+  )
+  const { user, rerender } = renderWithI18n(section(ids))
+  const rows = () => within(screen.getByRole('list', { name: en.feeds.listLabel })).getAllByRole('listitem')
+  return {
+    onReorder,
+    push: (...pushed: string[]) => rerender(section(pushed)),
+    save: (index: number) => act(async () => saves[index]?.resolve()),
+    fail: (index: number) => act(async () => saves[index]?.reject(new Error('disk full'))),
+    shown: () => rows().map((row) => within(row).getByText(/^[a-z]$/).textContent),
+    row: (id: string) => rows().find((row) => within(row).queryByText(id)) as HTMLElement,
+    moveDown: (id: string) =>
+      user.click(screen.getByRole('button', { name: en.feeds.moveDown.replace('{{name}}', id) })),
+  }
+}
+
+describe('CalendarsSection order', () => {
+  it('counts two moves made before the first is saved', async () => {
+    const { onReorder, moveDown, shown } = renderList('a', 'b', 'c')
+    await moveDown('a')
+    await moveDown('a')
+    expect(onReorder).toHaveBeenLastCalledWith(['b', 'c', 'a'])
+    expect(shown()).toEqual(['b', 'c', 'a'])
+  })
+
+  it('shows a subscription added or removed while the order is saved', async () => {
+    const { moveDown, push, shown } = renderList('a', 'b', 'c')
+    await moveDown('a')
+    push('a', 'c', 'd')
+    expect(shown()).toEqual(['a', 'c', 'd'])
+  })
+
+  it('keeps a dropped row where it was dropped until the order is saved', async () => {
+    const { onReorder, row, push, save, shown } = renderList('a', 'b', 'c')
+    const dataTransfer = {}
+    fireEvent.dragStart(row('a'), { dataTransfer })
+    fireEvent.dragOver(row('c'), { dataTransfer })
+    fireEvent.drop(row('c'), { dataTransfer })
+    fireEvent.dragEnd(row('a'), { dataTransfer })
+    expect(onReorder).toHaveBeenCalledExactlyOnceWith(['b', 'c', 'a'])
+    expect(shown()).toEqual(['b', 'c', 'a'])
+
+    push('b', 'c', 'a')
+    await save(0)
+    expect(shown()).toEqual(['b', 'c', 'a'])
+  })
+
+  it('stays on the last move while an earlier one is saved', async () => {
+    const { moveDown, push, save, shown } = renderList('a', 'b', 'c')
+    await moveDown('a')
+    await moveDown('a')
+    push('b', 'a', 'c')
+    await save(0)
+    expect(shown()).toEqual(['b', 'c', 'a'])
+  })
+
+  it('goes back to the saved order and says so when a save fails', async () => {
+    const { moveDown, fail, shown } = renderList('a', 'b', 'c')
+    await moveDown('a')
+    await fail(0)
+    expect(shown()).toEqual(['a', 'b', 'c'])
+    expect(screen.getByText(en.feeds.changeFailed)).toBeVisible()
+  })
+
+  it('goes back to the last saved order when the second of two moves fails', async () => {
+    const { moveDown, push, save, fail, shown } = renderList('a', 'b', 'c')
+    await moveDown('a')
+    await moveDown('a')
+    push('b', 'a', 'c')
+    await save(0)
+    await fail(1)
+    expect(shown()).toEqual(['b', 'a', 'c'])
+    expect(screen.getByText(en.feeds.changeFailed)).toBeVisible()
+  })
+
+  it('follows main again once the order is saved', async () => {
+    const { moveDown, push, save, shown } = renderList('a', 'b', 'c')
+    await moveDown('a')
+    push('b', 'a', 'c')
+    await save(0)
+    push('c', 'b', 'a')
+    expect(shown()).toEqual(['c', 'b', 'a'])
   })
 })
