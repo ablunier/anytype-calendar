@@ -20,5 +20,8 @@ describe('useLocale', () => {
 
     await language.answer('es')
     await waitFor(() => expect(document.documentElement).toHaveAttribute('lang', 'es'))
+
+    language.push('en')
+    await waitFor(() => expect(document.documentElement).toHaveAttribute('lang', 'en'))
   })
 })
