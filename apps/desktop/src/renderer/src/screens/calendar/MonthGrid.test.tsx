@@ -14,7 +14,7 @@ const MONTH = 10
 interface HarnessProps {
   events?: CalendarEvent[]
   onCreate?: (date: string) => void
-  onOpenEvent?: (event: CalendarEvent) => void
+  onOpenEvent?: (event: CalendarEvent, date: string) => void
 }
 
 function Harness({ events = [], onCreate = () => {}, onOpenEvent = () => {} }: HarnessProps): React.JSX.Element {
@@ -123,6 +123,23 @@ describe('MonthGrid', () => {
     await user.keyboard('{ArrowRight} ')
     expect(cell(11)).toHaveAttribute('aria-selected', 'true')
     expect(cell(10)).toHaveAttribute('aria-selected', 'false')
+  })
+
+  it.each([
+    ['Enter', '{Enter}'],
+    ['Space', ' '],
+  ])('opens the focused Event with %s, and does not select its day', async (_name, key) => {
+    const onOpenEvent = vi.fn()
+    const { user } = renderWithI18n(<Harness events={[STANDUP_ON_11]} onOpenEvent={onOpenEvent} />)
+    await user.click(screen.getByRole('button', { name: 'Before' }))
+    await user.tab()
+    await user.tab()
+    const chip = screen.getByRole('button', { name: /Standup/ })
+    expect(chip).toHaveFocus()
+
+    await user.keyboard(key)
+    expect(onOpenEvent).toHaveBeenCalledExactlyOnceWith(STANDUP_ON_11, isoDate(YEAR, MONTH, 11))
+    expect(chip.closest('td')).toHaveAttribute('aria-selected', 'false')
   })
 
   it('creates on the day of the first press, though the second lands on the next', () => {

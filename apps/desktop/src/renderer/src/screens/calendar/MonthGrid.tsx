@@ -118,6 +118,8 @@ export function MonthGrid({
         break
       case 'Enter':
       case ' ':
+        // Bubbled from an Event's button: preventDefault would cancel its activation.
+        if (event.target !== event.currentTarget) return
         onSelectDay(day)
         break
       default:
