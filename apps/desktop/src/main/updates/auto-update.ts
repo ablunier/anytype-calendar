@@ -7,7 +7,7 @@ const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000
 
 /**
  * Windows updates itself through update.electronjs.org. That service serves Squirrel only, so
- * the Linux .deb has no updater, and Squirrel.Mac refuses to apply an update to an unsigned
+ * the Linux packages have no updater, and Squirrel.Mac refuses to apply an update to an unsigned
  * app; both are told of a newer release instead, and the user installs it by hand. Once the
  * macOS build is signed it can move back to the updater. An unpackaged app has no installed
  * version to compare against, unless ANYTYPE_CALENDAR_UPDATE_CHECK=1 asks it to check anyway.

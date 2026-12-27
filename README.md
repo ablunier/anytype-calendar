@@ -52,8 +52,10 @@ place. Your data stays in Anytype and is never copied anywhere else.
 ## Install
 
 Download the installer for your platform from the
-[latest release](https://github.com/ablunier/anytype-calendar/releases): `.deb` for Linux,
-`Setup.exe` for Windows, and `.dmg` or `.zip` for macOS.
+[latest release](https://github.com/ablunier/anytype-calendar/releases): `.deb` for Debian and
+Ubuntu, `.rpm` for Fedora, `Setup.exe` for Windows, and `.dmg` or `.zip` for macOS.
+
+On Fedora, install the downloaded file with `sudo dnf install ./calendar-for-anytype-*.rpm`.
 
 > [!WARNING]
 > The builds are not code-signed.
@@ -61,6 +63,9 @@ Download the installer for your platform from the
 > - **Windows**: SmartScreen warns on first run. Choose _More info_ → _Run anyway_.
 > - **macOS**: the app is blocked the first time you open it. Allow it under _System
 >   Settings_ → _Privacy & Security_ → _Open Anyway_.
+> - **Fedora**: `dnf` warns that it skipped the OpenPGP check, and installs the app anyway.
+> - **openSUSE**: the `.rpm` may work but is not supported. `zypper` refuses unsigned packages
+>   unless you pass `--allow-unsigned-rpm`.
 
 Windows builds update themselves. On macOS and Linux, the app tells you when a newer release
 is out and links to its download page.
@@ -127,6 +132,8 @@ Run these from the repo root:
 | `npm run build`            | Build every package, then the desktop app                                             |
 | `npm run package` / `make` | Package the app, or build its installers, for the current OS into `apps/desktop/dist` |
 | `npm run clean`            | Remove build output                                                                   |
+
+On Linux, `make` needs `rpmbuild` for the `.rpm`: `sudo apt install rpm` on Debian and Ubuntu.
 
 CI runs `lint`, `typecheck`, `test` and `lint:arch` on every pull request, and `test:e2e`
 once it is out of draft. To run a single test file, use `npx vitest run path/to/file.test.ts`.

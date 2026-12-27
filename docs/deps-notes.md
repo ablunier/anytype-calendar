@@ -48,7 +48,7 @@ release-age window (see below). What is left, and why:
   for `tar@^7.5.4`. The fix is `tar@8.0.2`; `node-gyp@13.2.0` is the first to ask for it, but
   `@electron/rebuild@4.2.1` still asks for `node-gyp@^12.2.0`. Needs a Forge/rebuild release.
 - `glob@7.2.3`, `@electron/asar@3.4.1`, `rimraf@2.6.3` and `temp` (moderate) come from
-  `electron-installer-common` (`maker-deb`) and `electron-winstaller` (`maker-squirrel`), which
+  `electron-installer-common` (`maker-deb`, `maker-rpm`) and `electron-winstaller` (`maker-squirrel`), which
   ask for `glob@^7`, `@electron/asar@^3.2.1` and `temp@^0.9`. Stale ranges: the fixed lines are
   new majors, and `npm audit` offers only a downgrade of `maker-squirrel` to 7.3.0 for them.
 - `image-size` (high; GHSA-w3rx-r6r6-pgpr, an infinite loop on a crafted ICNS) comes through
