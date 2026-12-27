@@ -6,7 +6,7 @@ import { useSourceSelection } from '@renderer/hooks/useSourceSelection'
 import { queriesInSpace, typesInSpace } from '@renderer/lib/calendar'
 import { syncDetailText } from '@renderer/lib/sync-text'
 import type { CalendarSelection, CalendarSource, Space, SyncView } from '@renderer/types'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SpacePicker } from './SpacePicker'
 import { TypeCard } from './TypeCard'
@@ -38,19 +38,16 @@ export function OnboardingScreen({
   onSkip,
 }: OnboardingScreenProps): React.JSX.Element {
   const { t } = useTranslation()
-  const [saveFailed, setSaveFailed] = useState(false)
-  const saving = useRef(false)
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'failed'>('idle')
   const saveOnce = (save: () => Promise<void>): void => {
     // Saves run in order, so a Skip behind a pending Continue would overwrite the choices.
-    if (saving.current) return
-    saving.current = true
-    // Down while the save runs, so that failing again is seen, and announced, again.
-    setSaveFailed(false)
-    save()
-      .catch(() => setSaveFailed(true))
-      .finally(() => {
-        saving.current = false
-      })
+    if (saveStatus === 'saving') return
+    // Takes the message down, so that failing again is seen, and announced, again.
+    setSaveStatus('saving')
+    save().then(
+      () => setSaveStatus('idle'),
+      () => setSaveStatus('failed'),
+    )
   }
   const skip = (): void => saveOnce(onSkip)
   return (
@@ -92,7 +89,7 @@ export function OnboardingScreen({
         </main>
       )}
 
-      {saveFailed ? (
+      {saveStatus === 'failed' ? (
         <div
           role="alert"
           className="flex shrink-0 items-center gap-8 border-t border-line-subtle bg-surface-card px-24 py-8"

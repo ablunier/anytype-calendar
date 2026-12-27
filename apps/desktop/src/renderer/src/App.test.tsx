@@ -219,9 +219,9 @@ describe('App', () => {
     }
 
     /** A save that works pushes the Selection before it resolves, as main does. */
-    function failFirstSave(): ReturnType<typeof vi.fn> {
-      const save = (window.api.schemaSelection as unknown as { save: ReturnType<typeof vi.fn> }).save
-      save.mockRejectedValueOnce(new Error('disk full')).mockImplementation(async (selection: unknown) => {
+    function failFirstSave() {
+      const save = vi.mocked(window.api.schemaSelection.save)
+      save.mockRejectedValueOnce(new Error('disk full')).mockImplementation(async (selection) => {
         sources.schemaSelection.push({ phase: 'saved', selection })
       })
       return save
@@ -265,9 +265,7 @@ describe('App', () => {
     it('ignores Continue and Skip while a save is running', async () => {
       const { user } = renderWithI18n(<App />)
       await showOnboarding()
-      const save = failFirstSave()
-        .mockReset()
-        .mockImplementation(() => new Promise(() => {}))
+      const save = vi.mocked(window.api.schemaSelection.save).mockImplementation(() => new Promise(() => {}))
 
       await user.click(screen.getByRole('checkbox', { name: 'Personal' }))
       await user.click(screen.getByRole('button', { name: 'Continue' }))
