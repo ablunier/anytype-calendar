@@ -11,6 +11,9 @@ const widthClass: Record<DialogWidth, string> = {
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
+/* Not a select: where arrow keys change a closed one, a stray press would edit its value. */
+const TEXT_FIELD = 'input:read-write, textarea:read-write'
+
 export interface DialogProps {
   open: boolean
   title: string
@@ -22,9 +25,9 @@ export interface DialogProps {
 }
 
 /**
- * Beyond the design system's version this moves focus into the sheet on open, restores it
- * to the invoking control on close, and keeps Tab inside the dialog while it is open —
- * without which a modal is unusable from the keyboard.
+ * Beyond the design system's version this moves focus into the sheet on open (to its first
+ * text field, else its first control), restores it to the invoking control on close, and keeps
+ * Tab inside the dialog while it is open — without which a modal is unusable from the keyboard.
  */
 export function Dialog({
   open,
@@ -47,7 +50,8 @@ export function Dialog({
   useEffect(() => {
     if (!open) return
     returnFocusRef.current = document.activeElement as HTMLElement | null
-    focusable()[0]?.focus()
+    const field = sheetRef.current?.querySelector<HTMLElement>(TEXT_FIELD)
+    ;(field ?? focusable()[0])?.focus()
     return () => returnFocusRef.current?.focus()
   }, [open, focusable])
 

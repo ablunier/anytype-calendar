@@ -44,12 +44,36 @@ describe('Dialog', () => {
     expect(onClose).not.toHaveBeenCalled()
   })
 
+  it('opens with focus in its first text field', () => {
+    renderWithI18n(
+      <Dialog open title="Rename" onClose={() => {}}>
+        <input type="hidden" />
+        <input type="checkbox" aria-label="Pinned" />
+        <input type="range" aria-label="Opacity" />
+        <input aria-label="Name" />
+        <input aria-label="Nickname" />
+      </Dialog>,
+    )
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus()
+  })
+
+  it('opens with focus on Close when it has nothing to type in', () => {
+    renderWithI18n(
+      <Dialog open title="Settings" onClose={() => {}}>
+        <select aria-label="From date">
+          <option>Due date</option>
+        </select>
+        <input type="checkbox" aria-label="Includes time" />
+      </Dialog>,
+    )
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus()
+  })
+
   it('keeps Tab and Shift+Tab inside the sheet', async () => {
     const { user } = renderDialog()
     const close = screen.getByRole('button', { name: 'Close' })
     const name = screen.getByRole('textbox', { name: 'Name' })
 
-    name.focus()
     await user.tab()
     expect(close).toHaveFocus()
 
