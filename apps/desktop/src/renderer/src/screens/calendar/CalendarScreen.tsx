@@ -10,7 +10,7 @@ import {
   rangeLabel,
   spacesByKeys,
 } from '@renderer/lib/calendar'
-import { editFailureText, notAddedText, readOnlyText } from '@renderer/lib/edit-text'
+import { createProblemText, editProblemText, readOnlyText } from '@renderer/lib/edit-text'
 import {
   anchorOf,
   createRequestFor,
@@ -252,16 +252,19 @@ export function CalendarScreen({
   const say = (message: string): void => setToast((last) => ({ id: (last?.id ?? 0) + 1, message }))
   const dismissToast = useCallback(() => setToast(null), [])
 
-  /** Resolves whether the edit landed, having said why when it did not. */
-  const edit = async (request: Promise<EventsEditResult>): Promise<boolean> => {
+  /** Resolves whether the edit landed, having said what went wrong; `problemText` is null when nothing did. */
+  const edit = async (
+    request: Promise<EventsEditResult>,
+    problemText = (result: EventsEditResult) => editProblemText(t, result),
+  ): Promise<boolean> => {
     let result: EventsEditResult
     try {
       result = await request
     } catch {
       result = { ok: false, failure: 'unreachable' }
     }
-    if (!result.ok) say(editFailureText(t, result))
-    else if (result.collection) say(notAddedText(t, result.collection))
+    const problem = problemText(result)
+    if (problem !== null) say(problem)
     return result.ok
   }
 
@@ -483,9 +486,12 @@ export function CalendarScreen({
           types={creatable}
           spacesByKey={spacesByKey}
           collectionsBySpace={collectionsBySpace}
-          onClose={() => setCreating(null)}
+          // A create cancelled while pending still calls this: it may close only its own dialog, not a later one.
+          onClose={() => setCreating((open) => (open === creating ? null : open))}
           onCreate={(type, name, slot, collectionId) =>
-            edit(onCreate(createRequestFor(type, name, slot, collectionId)))
+            edit(onCreate(createRequestFor(type, name, slot, collectionId)), (result) =>
+              createProblemText(t, name, result),
+            )
           }
         />
       ) : null}

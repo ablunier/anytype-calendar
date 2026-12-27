@@ -340,7 +340,8 @@
       "noCollectionMatch": "Ningunha colección coincide",
       "collectionModified": "modificada o {{date}}",
       "collectionBacklinksMore": "{{names}} +{{more}}",
-      "notAdded": "Creouse, pero non se engadiu á colección. {{reason}}",
+      "notCreated": "Non se creou «{{name}}». {{reason}}",
+      "notAdded": "Creouse «{{name}}», pero non se engadiu á colección. {{reason}}",
       "time": "Hora",
       "submit": "Crear"
     },

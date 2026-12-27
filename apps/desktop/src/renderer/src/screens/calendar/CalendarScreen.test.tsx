@@ -1,9 +1,10 @@
 import en from '@renderer/i18n/locales/en.json'
 import { objectType } from '@renderer/test/fixtures'
 import { renderWithI18n } from '@renderer/test/render'
+import { emptyDay } from '@renderer/test/time-grid'
 import type { CalendarEvent } from '@renderer/types'
 import type { EventsEditResult } from '@shared/ipc'
-import { screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { CalendarScreen, type CalendarScreenProps } from './CalendarScreen'
 
@@ -93,8 +94,8 @@ const day = (n: number): HTMLElement => within(grid()).getByRole('gridcell', { n
 const eventPanel = (): HTMLElement | null => screen.queryByRole('complementary', { name: 'Event detail' })
 const createDialog = (): HTMLElement | null => screen.queryByRole('dialog', { name: 'New object' })
 
-async function createOn(user: ReturnType<typeof renderCalendar>['user'], n: number): Promise<void> {
-  await user.dblClick(day(n))
+async function createOn(user: ReturnType<typeof renderCalendar>['user'], emptySlot: HTMLElement): Promise<void> {
+  await user.dblClick(emptySlot)
   await user.type(within(createDialog() as HTMLElement).getByRole('textbox', { name: 'Name' }), 'Plan the trip')
   await user.click(screen.getByRole('button', { name: 'Create' }))
 }
@@ -102,9 +103,19 @@ async function createOn(user: ReturnType<typeof renderCalendar>['user'], n: numb
 describe('CalendarScreen edit results', () => {
   it('says why in a toast when a create fails, and keeps the dialog open', async () => {
     const { user } = renderCalendar({ onCreate: edited({ ok: false, failure: 'not-granted' }) })
-    await createOn(user, 20)
-    expect(await screen.findByRole('alert')).toHaveTextContent(edit.failure.notGranted)
+    await createOn(user, day(20))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      `“Plan the trip” wasn't created. ${edit.failure.notGranted}`,
+    )
     expect(createDialog()).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Plan the trip')
+  })
+
+  it('calls an object with no name Untitled when its create fails', async () => {
+    const { user } = renderCalendar({ onCreate: edited({ ok: false, failure: 'not-granted' }) })
+    await user.dblClick(day(20))
+    await user.click(screen.getByRole('button', { name: 'Create' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent("“Untitled” wasn't created.")
   })
 
   it('says why in a toast when a change of dates fails', async () => {
@@ -157,16 +168,16 @@ describe('CalendarScreen edit results', () => {
 
   it('says so when a created object could not be added to its collection', async () => {
     const { user } = renderCalendar({ onCreate: edited({ ok: true, collection: { failure: 'gone' } }) })
-    await createOn(user, 20)
+    await createOn(user, day(20))
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      `Created, but not added to the collection. ${edit.failure.gone}`,
+      `“Plan the trip” was created, but not added to the collection. ${edit.failure.gone}`,
     )
     expect(createDialog()).not.toBeInTheDocument()
   })
 
   it('shows no toast when an edit lands', async () => {
     const { user, props } = renderCalendar()
-    await createOn(user, 20)
+    await createOn(user, day(20))
     expect(props.onCreate).toHaveBeenCalledOnce()
     expect(createDialog()).not.toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -210,6 +221,46 @@ describe('CalendarScreen creating', () => {
     await user.dblClick(day(20))
     expect(screen.getByRole('alert')).toHaveTextContent(edit.typesHidden)
     expect(createDialog()).not.toBeInTheDocument()
+  })
+})
+
+describe('CalendarScreen with a create cancelled while pending', () => {
+  /** Leaves a second dialog open, filled in, with the first one's create still pending. */
+  async function cancelThenOpenAnother(emptySlot: () => HTMLElement, overrides: Partial<CalendarScreenProps> = {}) {
+    let finish: (result: EventsEditResult) => void = () => {}
+    const pending = new Promise<EventsEditResult>((resolve) => {
+      finish = resolve
+    })
+    const { user } = renderCalendar({ onCreate: vi.fn().mockReturnValue(pending), ...overrides })
+    await createOn(user, emptySlot())
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    await user.dblClick(emptySlot())
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Book the hotel')
+    return (result: EventsEditResult) => act(async () => finish(result))
+  }
+
+  const monthDay = (): HTMLElement => day(20)
+  const timeGridDay = (): HTMLElement => emptyDay(document.body, '2026-11-20')
+
+  it.each([
+    ['month', { kind: 'month', year: 2026, month: 10 }, monthDay],
+    ['week', { kind: 'week', start: { year: 2026, month: 10, day: 16 } }, timeGridDay],
+    ['day', { kind: 'day', start: { year: 2026, month: 10, day: 20 } }, timeGridDay],
+  ] as const)(
+    'in the %s view, leaves the next dialog open, as typed, when the first create finishes',
+    async (_, span, emptySlot) => {
+      const finish = await cancelThenOpenAnother(emptySlot, { span })
+      await finish({ ok: true })
+      expect(createDialog()).toHaveAccessibleDescription('November 20, 2026')
+      expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Book the hotel')
+    },
+  )
+
+  it('names the object that failed, not the one of the dialog now open', async () => {
+    const finish = await cancelThenOpenAnother(monthDay)
+    await finish({ ok: false, failure: 'unreachable' })
+    expect(screen.getByRole('alert')).toHaveTextContent(`“Plan the trip” wasn't created. ${edit.failure.unreachable}`)
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Book the hotel')
   })
 })
 

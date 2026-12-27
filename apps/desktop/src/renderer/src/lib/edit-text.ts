@@ -2,8 +2,7 @@ import type { EditAccess } from '@renderer/types'
 import type { EventsEditResult } from '@shared/ipc'
 import type { TFunction } from 'i18next'
 
-/** What went wrong with an edit, for the toast that reports it. */
-export function editFailureText(t: TFunction, result: Exclude<EventsEditResult, { ok: true }>): string {
+function editFailureText(t: TFunction, result: Exclude<EventsEditResult, { ok: true }>): string {
   switch (result.failure) {
     case 'unauthorized':
       return t('calendar.edit.failure.unauthorized')
@@ -26,12 +25,21 @@ export function editFailureText(t: TFunction, result: Exclude<EventsEditResult, 
   }
 }
 
-/** Why an object was created but not added to the collection picked for it. */
-export function notAddedText(
-  t: TFunction,
-  failure: NonNullable<Extract<EventsEditResult, { ok: true }>['collection']>,
-): string {
-  return t('calendar.create.notAdded', { reason: editFailureText(t, { ok: false, ...failure }) })
+/** What went wrong with an edit, for the toast that reports it; null when nothing did. */
+export function editProblemText(t: TFunction, result: EventsEditResult): string | null {
+  return result.ok ? null : editFailureText(t, result)
+}
+
+/**
+ * What went wrong with creating an object; null when nothing did. It names the object, since the
+ * toast can come up after its dialog was cancelled, over the dialog of another.
+ */
+export function createProblemText(t: TFunction, name: string, result: EventsEditResult): string | null {
+  const named = name || t('common.untitled')
+  if (!result.ok) return t('calendar.create.notCreated', { name: named, reason: editFailureText(t, result) })
+  if (!result.collection) return null
+  const reason = editFailureText(t, { ok: false, ...result.collection })
+  return t('calendar.create.notAdded', { name: named, reason })
 }
 
 /** Why the calendar cannot edit; null when it can. */

@@ -340,7 +340,8 @@
       "noCollectionMatch": "No collection matches",
       "collectionModified": "modified {{date}}",
       "collectionBacklinksMore": "{{names}} +{{more}}",
-      "notAdded": "Created, but not added to the collection. {{reason}}",
+      "notCreated": "“{{name}}” wasn't created. {{reason}}",
+      "notAdded": "“{{name}}” was created, but not added to the collection. {{reason}}",
       "time": "Time",
       "submit": "Create"
     },
