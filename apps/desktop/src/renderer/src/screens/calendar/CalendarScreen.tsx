@@ -483,7 +483,8 @@ export function CalendarScreen({
           types={creatable}
           spacesByKey={spacesByKey}
           collectionsBySpace={collectionsBySpace}
-          onClose={() => setCreating(null)}
+          // A create cancelled while pending still calls this: it may close only its own dialog, not a later one.
+          onClose={() => setCreating((open) => (open === creating ? null : open))}
           onCreate={(type, name, slot, collectionId) =>
             edit(onCreate(createRequestFor(type, name, slot, collectionId)))
           }

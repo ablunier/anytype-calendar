@@ -3,7 +3,7 @@ import { objectType } from '@renderer/test/fixtures'
 import { renderWithI18n } from '@renderer/test/render'
 import type { CalendarEvent } from '@renderer/types'
 import type { EventsEditResult } from '@shared/ipc'
-import { screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { CalendarScreen, type CalendarScreenProps } from './CalendarScreen'
 
@@ -105,6 +105,7 @@ describe('CalendarScreen edit results', () => {
     await createOn(user, 20)
     expect(await screen.findByRole('alert')).toHaveTextContent(edit.failure.notGranted)
     expect(createDialog()).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Plan the trip')
   })
 
   it('says why in a toast when a change of dates fails', async () => {
@@ -210,6 +211,25 @@ describe('CalendarScreen creating', () => {
     await user.dblClick(day(20))
     expect(screen.getByRole('alert')).toHaveTextContent(edit.typesHidden)
     expect(createDialog()).not.toBeInTheDocument()
+  })
+})
+
+describe('CalendarScreen with a create cancelled while pending', () => {
+  it('leaves the next dialog open, as typed, when the first create finishes', async () => {
+    let resolve: (result: EventsEditResult) => void = () => {}
+    const promise = new Promise<EventsEditResult>((done) => {
+      resolve = done
+    })
+    const { user } = renderCalendar({ onCreate: vi.fn().mockReturnValue(promise) })
+    await createOn(user, 20)
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    await user.dblClick(day(21))
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Book the hotel')
+
+    await act(async () => resolve({ ok: true }))
+
+    expect(createDialog()).toHaveAccessibleDescription('November 21, 2026')
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Book the hotel')
   })
 })
 
