@@ -121,7 +121,7 @@ it: the Squirrel maker uses it, with `-` swapped for `_`, as the package id, and
 `@` and `/` are not valid there, nor in deb package names. Nothing imports the
 desktop app, so it gains nothing from the scope.
 
-`forge.config.js` sets `executableName` and the deb `name` to `calendar-for-anytype`
+`forge.config.js` sets `executableName` and the deb and rpm `name` to `calendar-for-anytype`
 explicitly, so the binary and Linux packages are named after the product rather than the
 package. Squirrel's id is also written out in `squirrelAppUserModelId`
 (`src/main/squirrel-startup.ts`): the running app must claim the AppUserModelID Squirrel
