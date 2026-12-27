@@ -1,5 +1,5 @@
 import type { Locator } from '@playwright/test'
-import { copy, expect, signInWithSchemaPicked, TASK, test } from './app'
+import { copy, createTask, expect, signInWithSchemaPicked, TASK, test } from './app'
 
 /** Two lanes over the four the band draws collapsed; seeded tasks can only add to them. */
 const CREATED = 6
@@ -18,12 +18,7 @@ test('a crowded all-day band expands into the scroll and collapses back to the h
 
   const chips = window.getByRole('button', { name: /^Band event / })
   for (let index = 1; index <= CREATED; index++) {
-    // The day number is clear of any object drawn in the cell.
-    await window.locator(`td[data-day="${now.getDate()}"] time`).dblclick()
-    await window.getByRole('textbox', { name: copy.calendar.create.name }).fill(`Band event ${index}`)
-    await window.getByRole('combobox', { name: copy.calendar.create.type }).selectOption({ label: TASK.name })
-    await window.getByRole('button', { name: copy.calendar.create.submit, exact: true }).click()
-    await expect(window.getByRole('dialog')).toBeHidden()
+    await createTask(window, now.getDate(), `Band event ${index}`)
   }
   const closePanel = window.getByRole('button', { name: copy.calendar.detailPanel.close, exact: true })
   if (await closePanel.isVisible()) await closePanel.click()

@@ -1,4 +1,4 @@
-import { copy, expect, signInWithSchemaPicked, TASK, test } from './app'
+import { copy, createTask, expect, signInWithSchemaPicked, TASK, test } from './app'
 
 test('an event created on the grid can be rescheduled and marked done', async ({ launch }) => {
   // Read before launch: the grid opens on the app's own today, which a run past midnight would leave behind.
@@ -19,12 +19,7 @@ test('an event created on the grid can be rescheduled and marked done', async ({
   const cell = (day: number) => window.locator(`td[data-day="${day}"]`)
   const chipOn = (day: number) => cell(day).getByRole('button', { name: new RegExp(title) })
 
-  // The day number is clear of any object drawn in the cell.
-  const dayNumber = cell(created).locator('time')
-  await dayNumber.dblclick()
-  await window.getByRole('textbox', { name: copy.calendar.create.name }).fill(title)
-  await window.getByRole('combobox', { name: copy.calendar.create.type }).selectOption({ label: TASK.name })
-  await window.getByRole('button', { name: copy.calendar.create.submit, exact: true }).click()
+  await createTask(window, created, title)
   await expect(chipOn(created)).toBeVisible()
 
   await chipOn(created).click()

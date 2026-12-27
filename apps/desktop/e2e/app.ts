@@ -127,6 +127,16 @@ export async function signInWithSchemaPicked(window: Page, picked: PickedType = 
   await expect(window.getByRole('grid', { name: copy.calendar.grid.month })).toBeVisible()
 }
 
+/** Creates a Task on a day of the month grid on screen. */
+export async function createTask(window: Page, day: number, title: string): Promise<void> {
+  // The day number is clear of any object drawn in the cell.
+  await window.locator(`td[data-day="${day}"] time`).dblclick()
+  await window.getByRole('textbox', { name: copy.calendar.create.name }).fill(title)
+  await window.getByRole('combobox', { name: copy.calendar.create.type }).selectOption({ label: TASK.name })
+  await window.getByRole('button', { name: copy.calendar.create.submit, exact: true }).click()
+  await expect(window.getByRole('dialog')).toBeHidden()
+}
+
 export async function openSettings(window: Page): Promise<void> {
   await window.getByRole('button', { name: copy.calendar.topbar.settings, exact: true }).click()
 }
