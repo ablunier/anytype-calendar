@@ -1,7 +1,7 @@
 import { FEEDS_COLOURS, type FeedsColour, isFeedsColour, nextFeedsColour } from '@anytype-calendar/feeds/domain'
 import { Button, Card, catBg, Icon, IconButton, Input } from '@renderer/components/ui'
 import { feedFailureText, feedStatusText } from '@renderer/lib/feed-text'
-import { movedOrder } from '@renderer/lib/feeds'
+import { inOrder, movedOrder } from '@renderer/lib/feeds'
 import { hueOf } from '@renderer/lib/schema'
 import type { CalendarSubscription } from '@renderer/types'
 import type { FeedsAddResult, FeedsEditRequest, FeedsEditResult } from '@shared/ipc'
@@ -57,14 +57,10 @@ export function CalendarsSection({
   const shown = inOrder(feeds, dragOrder ?? pending)
   const ids = shown.map(({ id }) => id)
 
-  const latestReorder = useRef(0)
   const reorder = (next: string[]): void => {
-    const sent = ++latestReorder.current
     setPending(next)
-    const saving = onReorder(next).finally(() => {
-      if (latestReorder.current === sent) setPending(null)
-    })
-    run(saving)
+    // By identity: a later move has replaced `next`, and stays until its own save settles.
+    run(onReorder(next).finally(() => setPending((current) => (current === next ? null : current))))
   }
 
   const dragOver = (event: DragEvent, id: string): void => {
@@ -138,13 +134,6 @@ export function CalendarsSection({
       </Card>
     </section>
   )
-}
-
-/** `feeds` as `order` has them; one it does not name, added since, goes last, as main adds it. */
-function inOrder(feeds: CalendarSubscription[], order: string[] | null): CalendarSubscription[] {
-  if (order === null) return feeds
-  const byId = new Map(feeds.map((feed) => [feed.id, feed]))
-  return [...order.flatMap((id) => byId.get(id) ?? []), ...feeds.filter(({ id }) => !order.includes(id))]
 }
 
 interface FeedRowProps {

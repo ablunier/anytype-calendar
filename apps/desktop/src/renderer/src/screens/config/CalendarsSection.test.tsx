@@ -73,8 +73,6 @@ function subscription(id: string): CalendarSubscription {
   return { key: `feed:${id}`, id, name: id, category: hueOf('blue'), colour: 'blue', host, status: { state: 'synced' } }
 }
 
-const moveDownName = (id: string) => en.feeds.moveDown.replace('{{name}}', id)
-
 /** `onReorder` stays unsaved until the test settles it; `push` is main sending the list. */
 function renderList(...ids: string[]) {
   const saves: { resolve: () => void; reject: (error: Error) => void }[] = []
@@ -93,18 +91,17 @@ function renderList(...ids: string[]) {
       onRefresh={vi.fn()}
     />
   )
-  const view = renderWithI18n(section(ids))
-  const list = ['a', 'b', 'c', 'd']
+  const { user, rerender } = renderWithI18n(section(ids))
   const rows = () => within(screen.getByRole('list', { name: en.feeds.listLabel })).getAllByRole('listitem')
   return {
-    ...view,
     onReorder,
-    push: (...list: string[]) => view.rerender(section(list)),
+    push: (...pushed: string[]) => rerender(section(pushed)),
     save: (index: number) => act(async () => saves[index]?.resolve()),
     fail: (index: number) => act(async () => saves[index]?.reject(new Error('disk full'))),
-    shown: () => rows().map((row) => list.find((id) => within(row).queryByRole('button', { name: moveDownName(id) }))),
+    shown: () => rows().map((row) => within(row).getByText(/^[a-z]$/).textContent),
     row: (id: string) => rows().find((row) => within(row).queryByText(id)) as HTMLElement,
-    moveDown: (id: string) => view.user.click(screen.getByRole('button', { name: moveDownName(id) })),
+    moveDown: (id: string) =>
+      user.click(screen.getByRole('button', { name: en.feeds.moveDown.replace('{{name}}', id) })),
   }
 }
 
@@ -116,12 +113,14 @@ describe('CalendarsSection order', () => {
     expect(onReorder).toHaveBeenLastCalledWith(['b', 'c', 'a'])
     expect(shown()).toEqual(['b', 'c', 'a'])
   })
+
   it('shows a subscription added or removed while the order is saved', async () => {
     const { moveDown, push, shown } = renderList('a', 'b', 'c')
     await moveDown('a')
     push('a', 'c', 'd')
     expect(shown()).toEqual(['a', 'c', 'd'])
   })
+
   it('keeps a dropped row where it was dropped until the order is saved', async () => {
     const { onReorder, row, push, save, shown } = renderList('a', 'b', 'c')
     const dataTransfer = {}
