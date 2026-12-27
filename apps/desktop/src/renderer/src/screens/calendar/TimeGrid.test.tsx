@@ -1,5 +1,6 @@
 import { buildWeek } from '@renderer/lib/calendar'
 import { renderWithI18n } from '@renderer/test/render'
+import { emptyDay } from '@renderer/test/time-grid'
 import type { CalendarSlot } from '@renderer/types'
 import { fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
@@ -25,14 +26,6 @@ function renderTimeGrid(
       drag={null}
     />,
   )
-}
-
-/** The empty day under the objects; jsdom lays nothing out, so it is given 24 rows of 40px. */
-function emptyDay(container: HTMLElement, date: string): HTMLElement {
-  const slots = container.querySelector<HTMLElement>(`[data-slots="${date}"]`)
-  if (!slots) throw new Error(`No empty day for ${date}`)
-  slots.getBoundingClientRect = () => ({ top: 0, height: 960 }) as DOMRect
-  return slots
 }
 
 describe('TimeGrid', () => {

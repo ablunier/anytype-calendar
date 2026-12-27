@@ -1,6 +1,7 @@
 import en from '@renderer/i18n/locales/en.json'
 import { objectType } from '@renderer/test/fixtures'
 import { renderWithI18n } from '@renderer/test/render'
+import { emptyDay } from '@renderer/test/time-grid'
 import type { CalendarEvent } from '@renderer/types'
 import type { EventsEditResult } from '@shared/ipc'
 import { act, screen, within } from '@testing-library/react'
@@ -93,8 +94,8 @@ const day = (n: number): HTMLElement => within(grid()).getByRole('gridcell', { n
 const eventPanel = (): HTMLElement | null => screen.queryByRole('complementary', { name: 'Event detail' })
 const createDialog = (): HTMLElement | null => screen.queryByRole('dialog', { name: 'New object' })
 
-async function createOn(user: ReturnType<typeof renderCalendar>['user'], n: number): Promise<void> {
-  await user.dblClick(day(n))
+async function createOn(user: ReturnType<typeof renderCalendar>['user'], emptySlot: HTMLElement): Promise<void> {
+  await user.dblClick(emptySlot)
   await user.type(within(createDialog() as HTMLElement).getByRole('textbox', { name: 'Name' }), 'Plan the trip')
   await user.click(screen.getByRole('button', { name: 'Create' }))
 }
@@ -102,7 +103,7 @@ async function createOn(user: ReturnType<typeof renderCalendar>['user'], n: numb
 describe('CalendarScreen edit results', () => {
   it('says why in a toast when a create fails, and keeps the dialog open', async () => {
     const { user } = renderCalendar({ onCreate: edited({ ok: false, failure: 'not-granted' }) })
-    await createOn(user, 20)
+    await createOn(user, day(20))
     expect(await screen.findByRole('alert')).toHaveTextContent(
       `“Plan the trip” wasn't created. ${edit.failure.notGranted}`,
     )
@@ -167,7 +168,7 @@ describe('CalendarScreen edit results', () => {
 
   it('says so when a created object could not be added to its collection', async () => {
     const { user } = renderCalendar({ onCreate: edited({ ok: true, collection: { failure: 'gone' } }) })
-    await createOn(user, 20)
+    await createOn(user, day(20))
     expect(await screen.findByRole('alert')).toHaveTextContent(
       `“Plan the trip” was created, but not added to the collection. ${edit.failure.gone}`,
     )
@@ -176,7 +177,7 @@ describe('CalendarScreen edit results', () => {
 
   it('shows no toast when an edit lands', async () => {
     const { user, props } = renderCalendar()
-    await createOn(user, 20)
+    await createOn(user, day(20))
     expect(props.onCreate).toHaveBeenCalledOnce()
     expect(createDialog()).not.toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -231,9 +232,7 @@ describe('CalendarScreen with a create cancelled while pending', () => {
       finish = resolve
     })
     const { user } = renderCalendar({ onCreate: vi.fn().mockReturnValue(pending), ...overrides })
-    await user.dblClick(emptySlot())
-    await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Plan the trip')
-    await user.click(screen.getByRole('button', { name: 'Create' }))
+    await createOn(user, emptySlot())
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
     await user.dblClick(emptySlot())
     await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Book the hotel')
@@ -241,13 +240,7 @@ describe('CalendarScreen with a create cancelled while pending', () => {
   }
 
   const monthDay = (): HTMLElement => day(20)
-  const timeGridDay = (): HTMLElement => {
-    const slots = document.querySelector<HTMLElement>('[data-slots="2026-11-20"]')
-    if (!slots) throw new Error('No empty day for November 20')
-    // jsdom lays nothing out, so it is given 24 rows of 40px.
-    slots.getBoundingClientRect = () => ({ top: 0, height: 960 }) as DOMRect
-    return slots
-  }
+  const timeGridDay = (): HTMLElement => emptyDay(document.body, '2026-11-20')
 
   it.each([
     ['month', { kind: 'month', year: 2026, month: 10 }, monthDay],
