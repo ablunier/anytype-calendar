@@ -1,13 +1,13 @@
-import { eventHue } from '@renderer/lib/calendar'
+import { dayLabel, eventHue } from '@renderer/lib/calendar'
 import { layOutWeek } from '@renderer/lib/month-layout'
 import type { CalendarEvent, CalendarSource, DayColumn } from '@renderer/types'
-import type { CSSProperties } from 'react'
+import { type CSSProperties, type MouseEvent, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EventChip } from './EventChip'
 import { type CalendarDrag, grabbedDate } from './useCalendarDrag'
+import { useDoubleClickSlot } from './useDoubleClickSlot'
 
-/** A band has room to grow, unlike a month cell, so nothing is hidden behind a `+N more`. */
-const BAND_LANES = 8
+const COLLAPSED_LANES = 4
 
 export interface AllDayBandProps {
   days: DayColumn[]
@@ -18,6 +18,9 @@ export interface AllDayBandProps {
   /** Null where objects cannot be moved. */
   drag: CalendarDrag | null
   onCreate: (date: string) => void
+  expanded: boolean
+  /** Must be applied by the time it returns: focus then moves to the control that replaces the one used. */
+  onExpandedChange: (expanded: boolean) => void
 }
 
 /**
@@ -32,39 +35,89 @@ export function AllDayBand({
   onOpenEvent,
   drag,
   onCreate,
+  expanded,
+  onExpandedChange,
 }: AllDayBandProps): React.JSX.Element {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   // One bar per object, so an object covering several of these days is laid out once.
   const events = [...new Map(eventsByDay.flat().map((event) => [event.id, event])).values()]
-  const layout = layOutWeek(events, days, BAND_LANES)
+  const fullLayout = layOutWeek(events, days, Number.POSITIVE_INFINITY)
+  // One lane over is drawn too: the row of "+N more" would take the room of the bar it hides.
+  const crowded = fullLayout.lanes > COLLAPSED_LANES + 1
+  const layout = crowded && !expanded ? layOutWeek(events, days, COLLAPSED_LANES) : fullLayout
+
+  const showLess = useRef<HTMLButtonElement>(null)
+  const grid = useRef<HTMLDivElement>(null)
+  // Expanding draws a bar, or the empty day, where the button was: the rest of a double-click on it
+  // would open the one or create on the other.
+  const doubleClick = useDoubleClickSlot<null>(() => {})
+  const expand = (click: MouseEvent): void => {
+    doubleClick.press(click, null)
+    onExpandedChange(true)
+    // The gutter is level with the top of the band, which is already in view.
+    showLess.current?.focus({ preventScroll: true })
+  }
+  const collapse = (): void => {
+    onExpandedChange(false)
+    grid.current?.querySelector<HTMLElement>('[aria-expanded="false"]')?.focus({ preventScroll: true })
+  }
 
   return (
     <div className="flex shrink-0 border-b border-grid-line-strong bg-surface-card">
-      <span className="flex w-hour-gutter shrink-0 items-start justify-end pt-6 pr-6 type-caption text-micro text-ink-muted">
-        {t('calendar.allDay')}
-      </span>
+      <div className="flex w-hour-gutter shrink-0 flex-col items-end gap-4 pt-6 pr-6 text-right type-caption text-micro">
+        <span className="text-ink-muted">{t('calendar.allDay')}</span>
+        {expanded ? (
+          <button
+            ref={showLess}
+            type="button"
+            aria-expanded
+            onClick={collapse}
+            className="text-right text-ink-tertiary hover:text-ink-primary"
+          >
+            {t('calendar.allDayBand.showLess')}
+          </button>
+        ) : null}
+      </div>
       <div
+        ref={grid}
         className="grid-days relative grid min-w-0 flex-1 py-2"
         style={{ '--days': days.length } as CSSProperties}
         {...drag?.rowTarget(days.map((day) => day.date))}
       >
-        {/* Hidden because they hold nothing to read: they are the pointer's targets behind the
-            bars, to double-click or drop on. */}
-        {days.map((day, index) => (
-          <div
-            key={day.date}
-            onDoubleClick={() => onCreate(day.date)}
-            aria-hidden
-            className={[
-              'min-h-20',
-              index === 0 ? '' : 'border-l border-grid-line',
-              drag?.overDate === day.date ? 'bg-surface-accent-soft' : '',
-            ].join(' ')}
-          >
-            {/* Reserves the row's height: the bars themselves are out of the flow. */}
-            <div className="lane-stack" style={{ '--lanes': layout.lanes } as CSSProperties} />
-          </div>
-        ))}
+        {days.map((day, index) => {
+          const hidden = layout.hidden[index] ?? 0
+          return (
+            <div
+              key={day.date}
+              className={[
+                'flex min-w-0 flex-col',
+                index === 0 ? '' : 'border-l border-grid-line',
+                drag?.overDate === day.date ? 'bg-surface-accent-soft' : '',
+              ].join(' ')}
+            >
+              {/* Hidden because it holds nothing to read: it is the pointer's target behind the
+                  bars, to double-click or drop on. */}
+              <div aria-hidden onDoubleClick={() => onCreate(day.date)} className="min-h-20 flex-1">
+                {/* Reserves the row's height: the bars themselves are out of the flow. */}
+                <div className="lane-stack" style={{ '--lanes': layout.lanes } as CSSProperties} />
+              </div>
+              {hidden > 0 ? (
+                <button
+                  type="button"
+                  aria-expanded={false}
+                  onClick={expand}
+                  aria-label={t('calendar.allDayBand.moreOn', {
+                    count: hidden,
+                    day: dayLabel(day.date, i18n.language),
+                  })}
+                  className="truncate px-6 text-left type-caption text-micro text-ink-tertiary hover:text-ink-primary"
+                >
+                  {t('calendar.dayCell.hiddenMore', { count: hidden })}
+                </button>
+              ) : null}
+            </div>
+          )
+        })}
         {layout.segments.map((segment) => {
           const type = typesByKey.get(segment.event.type)
           return (

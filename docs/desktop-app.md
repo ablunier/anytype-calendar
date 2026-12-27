@@ -305,14 +305,24 @@ Standard electron-vite three-process layout:
     week (`layOutWeek`), so a range is one continuous bar from its first day to its last,
     cut only at a week's edges — a month is read with a week of slack either side, so the days
     a row borrows from the adjacent months carry their objects too, dimmed but drawn, and a
-    cut side is squared off and runs flush. The week view's all-day band reuses it with a
-    higher lane cap: the same problem, one row of it. Segments
+    cut side is squared off and runs flush. The week and day views' all-day band reuses it with its
+    own lane cap: the same problem, one row of it. Segments
     are packed into lanes so a bar keeps one vertical slot all week; past `MAX_LANES` an
     object is dropped and counted in the `+N more` of each day it covers. The bar is drawn
     by the cell its segment starts in, keeping the grid's rows and cells intact, but is
     positioned against the week row, whose columns it has to span (`event-span` in
     `styles/index.css`, which reads `--columns` and `--lane-top` from the row it sits in, so
     the same utility serves a seven-column month row and a one-column day band).
+  - `screens/calendar/AllDayBand.tsx` — collapsed, the band draws four lanes and a `+N more`
+    button under each day that hides something; five lanes are all drawn, since that row
+    would take the room of the bar it hides. A bar dropped on a crowded day may land among the
+    hidden ones: the count goes up, and the band neither expands nor departs from its usual
+    lane order to show it. Any of those buttons expands the whole band, as bars span days; the
+    second press of a double-click on one is dropped, as it lands on what expanding drew there.
+    Expanded, every lane is drawn and the band is no longer pinned: it scrolls away with the
+    hour grid, having no scroller of its own. "Show less" in the gutter collapses it.
+    `TimeGrid` holds that state: it scrolls to the top on expanding and back to the hour that
+    was in view on collapsing, and collapses the band when the days change.
   - `lib/agenda.ts` — `buildAgenda` turns an agenda span's events into the days it lists, as many
     as the span's `days`: only
     those holding something, plus today wherever the agenda covers it; all-day rows first,
