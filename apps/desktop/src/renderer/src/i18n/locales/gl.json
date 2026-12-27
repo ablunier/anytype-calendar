@@ -270,6 +270,10 @@
     "dayCell": {
       "hiddenMore": "+{{count}} máis"
     },
+    "allDayBand": {
+      "moreOn": "+{{count}} máis o {{day}}",
+      "showLess": "Amosar menos"
+    },
     "dayDetail": {
       "eventCount_one": "{{count}} evento",
       "eventCount_other": "{{count}} eventos"

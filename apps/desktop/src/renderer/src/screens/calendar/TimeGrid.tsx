@@ -10,7 +10,17 @@ import {
   timeOfMinute,
 } from '@renderer/lib/time-grid'
 import type { CalendarEvent, CalendarSlot, CalendarSource, DayColumn } from '@renderer/types'
-import { type CSSProperties, type DragEvent, type MouseEvent, useEffect, useEffectEvent, useMemo, useRef } from 'react'
+import {
+  type CSSProperties,
+  type DragEvent,
+  type MouseEvent,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
+import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { AllDayBand } from './AllDayBand'
 import { TimedEvent } from './TimedEvent'
@@ -89,6 +99,22 @@ export function TimeGrid({
   })
   useEffect(() => scrollToNow(days), [days])
 
+  const [bandExpanded, setBandExpanded] = useState(false)
+  const scrollBeforeExpanding = useRef(0)
+  // Reset during render, so no frame draws the other dates' band expanded.
+  const daysKey = `${days[0]?.date}/${days.length}`
+  const [shownDaysKey, setShownDaysKey] = useState(daysKey)
+  if (daysKey !== shownDaysKey) {
+    setShownDaysKey(daysKey)
+    setBandExpanded(false)
+  }
+  const changeBandExpanded = (expanded: boolean): void => {
+    // The pinned block covers exactly the space above the day canvas, so this is the hour in view.
+    if (expanded) scrollBeforeExpanding.current = scroller.current?.scrollTop ?? 0
+    flushSync(() => setBandExpanded(expanded))
+    scroller.current?.scrollTo({ top: expanded ? 0 : scrollBeforeExpanding.current })
+  }
+
   const dragged = drag?.dragged ?? null
   const landing = timedLanding(dragged, drag?.over ?? null)
 
@@ -112,12 +138,19 @@ export function TimeGrid({
           Header and band are pinned to the top of it rather than placed above it: outside,
           they would keep the width the scrollbar takes from the grid. Pinning them together
           also keeps `scrollTop` the hour offset it would be without them, since the pinned
-          block covers exactly the space above the day canvas. */}
+          block covers exactly the space above the day canvas. An expanded band can be taller
+          than the view, so it scrolls with the hours and only the headers stay pinned. */}
       <div ref={scroller} className="min-h-0 flex-1 overflow-auto">
-        <div className="sticky top-0 z-10 bg-surface-card">
+        {/* `contents` leaves the headers to pin against the whole scroll, without remounting the band. */}
+        <div className={bandExpanded ? 'contents' : 'sticky top-0 z-10 bg-surface-card'}>
           {/* A day view needs no column header: the navigator's own heading already names it. */}
           {days.length > 1 ? (
-            <div className="flex border-b border-grid-line">
+            <div
+              className={[
+                'flex border-b border-grid-line',
+                bandExpanded ? 'sticky top-0 z-10 bg-surface-card' : '',
+              ].join(' ')}
+            >
               <span className="w-hour-gutter shrink-0" />
               <div className="grid-days grid min-w-0 flex-1" style={{ '--days': days.length } as CSSProperties}>
                 {days.map((day, index) => {
@@ -160,6 +193,8 @@ export function TimeGrid({
             onOpenEvent={onOpenEvent}
             drag={drag}
             onCreate={(date) => onCreate({ date, minute: null })}
+            expanded={bandExpanded}
+            onExpandedChange={changeBandExpanded}
           />
         </div>
 

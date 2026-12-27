@@ -1,8 +1,8 @@
 import { buildWeek } from '@renderer/lib/calendar'
 import { renderWithI18n } from '@renderer/test/render'
-import type { CalendarSlot } from '@renderer/types'
+import type { CalendarEvent, CalendarSlot } from '@renderer/types'
 import { fireEvent, screen, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { TimeGrid } from './TimeGrid'
 
 function renderTimeGrid(
@@ -74,5 +74,125 @@ describe('TimeGrid', () => {
     const { container } = renderTimeGrid(buildWeek('2026-11-11', 0), onCreate)
     fireEvent.dblClick(emptyDay(container, '2026-11-12'), { detail: 2, clientY: 440 })
     expect(onCreate).toHaveBeenCalledExactlyOnceWith({ date: '2026-11-12', minute: 660 })
+  })
+})
+
+const WEEK = buildWeek('2026-11-11', 0)
+
+function allDay(title: string, date: string, until?: string): CalendarEvent {
+  return {
+    id: title,
+    title,
+    type: 'work/task',
+    space: 'work',
+    rank: 0,
+    date,
+    ...(until ? { until } : {}),
+    allDay: true,
+    details: [],
+  }
+}
+
+/** `count` one-day objects on `date`, each taking its own lane. */
+function crowd(count: number, date = '2026-11-11'): CalendarEvent[] {
+  return Array.from({ length: count }, (_, index) => allDay(`Object ${index + 1}`, date))
+}
+
+function bandGrid(events: CalendarEvent[], days = WEEK) {
+  return (
+    <TimeGrid
+      days={days}
+      events={events}
+      typesByKey={new Map()}
+      today="2026-11-11"
+      nowMinute={600}
+      weekStart={0}
+      selectedDate={null}
+      onSelectDay={() => {}}
+      onOpenEvent={() => {}}
+      onCreate={() => {}}
+      drag={null}
+    />
+  )
+}
+
+const renamed = (event: CalendarEvent): CalendarEvent => ({ ...event, id: `${event.date} ${event.id}` })
+const drawn = () => screen.queryAllByRole('button', { name: /^Object / })
+const more = () => screen.queryAllByRole('button', { name: /more on/ })
+
+describe('TimeGrid all-day band', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it.each([
+    ['week', WEEK],
+    ['day', [{ date: '2026-11-11', outside: false }]],
+  ])('draws all of five lanes in the %s view', (_, days) => {
+    renderWithI18n(bandGrid(crowd(5), days))
+    expect(drawn()).toHaveLength(5)
+    expect(more()).toHaveLength(0)
+  })
+
+  it.each([
+    ['week', WEEK],
+    ['day', [{ date: '2026-11-11', outside: false }]],
+  ])('draws four of six lanes in the %s view and counts the rest', (_, days) => {
+    renderWithI18n(bandGrid(crowd(6), days))
+    expect(drawn()).toHaveLength(4)
+    expect(more()).toHaveLength(1)
+    expect(screen.getByRole('button', { name: '+2 more on Wednesday, November 11, 2026' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
+  })
+
+  it('counts an object spanning several days on each day it covers', () => {
+    const trips = Array.from({ length: 6 }, (_, index) => allDay(`Object ${index + 1}`, '2026-11-11', '2026-11-12'))
+    renderWithI18n(bandGrid(trips))
+    expect(more().map((button) => button.textContent)).toEqual(['+2 more', '+2 more'])
+  })
+  const showLess = () => screen.queryByRole('button', { name: 'Show less' })
+
+  it('expands the whole band from any day, and collapses it again, by keyboard', async () => {
+    const { user } = renderWithI18n(bandGrid([...crowd(6), ...crowd(7, '2026-11-12').map(renamed)]))
+    expect(showLess()).not.toBeInTheDocument()
+
+    screen.getByRole('button', { name: /more on Thursday/ }).focus()
+    await user.keyboard('{Enter}')
+    expect(drawn()).toHaveLength(13)
+    expect(more()).toHaveLength(0)
+    expect(showLess()).toHaveAttribute('aria-expanded', 'true')
+    expect(showLess()).toHaveFocus()
+
+    await user.keyboard(' ')
+    expect(drawn()).toHaveLength(8)
+    expect(more()).toHaveLength(2)
+    expect(more()[0]).toHaveFocus()
+  })
+
+  it('shows the band from its top when expanded, and the hour from before when collapsed', async () => {
+    const scrollTo = vi.spyOn(Element.prototype, 'scrollTo')
+    vi.spyOn(Element.prototype, 'scrollTop', 'get').mockReturnValue(320)
+    const { user } = renderWithI18n(bandGrid(crowd(6)))
+    scrollTo.mockClear()
+
+    await user.click(screen.getByRole('button', { name: /more on/ }))
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 0 })
+    await user.click(screen.getByRole('button', { name: 'Show less' }))
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 320 })
+  })
+
+  it.each([
+    ['the dates change', buildWeek('2026-11-18', 0)],
+    ['the view is switched', [{ date: '2026-11-11', outside: false }]],
+  ])('collapses when %s', async (_, days) => {
+    const events = [...crowd(6), ...crowd(6, '2026-11-18').map(renamed)]
+    const { user, rerender } = renderWithI18n(bandGrid(events))
+    await user.click(screen.getByRole('button', { name: /more on Wednesday, November 11/ }))
+
+    rerender(bandGrid(events, days))
+    expect(showLess()).not.toBeInTheDocument()
+    expect(drawn()).toHaveLength(4)
   })
 })
