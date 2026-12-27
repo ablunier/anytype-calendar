@@ -1,6 +1,6 @@
 import { fakePushedSource } from '@renderer/test/pushed-source'
 import type { LanguageSnapshot } from '@shared/ipc'
-import { renderHook, waitFor } from '@testing-library/react'
+import { renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useLocale } from './useLocale'
 
@@ -19,9 +19,9 @@ describe('useLocale', () => {
     expect(document.documentElement).toHaveAttribute('lang', 'gl')
 
     await language.answer('es')
-    await waitFor(() => expect(document.documentElement).toHaveAttribute('lang', 'es'))
+    expect(document.documentElement).toHaveAttribute('lang', 'es')
 
     language.push('en')
-    await waitFor(() => expect(document.documentElement).toHaveAttribute('lang', 'en'))
+    expect(document.documentElement).toHaveAttribute('lang', 'en')
   })
 })
