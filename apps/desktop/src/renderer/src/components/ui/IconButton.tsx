@@ -17,6 +17,7 @@ export interface IconButtonProps {
   label: string
   size?: IconButtonSize
   variant?: 'ghost' | 'outline'
+  /** Passing it at all makes the button a toggle. */
   active?: boolean
   disabled?: boolean
   className?: string
@@ -28,7 +29,7 @@ export function IconButton({
   label,
   size = 'md',
   variant = 'ghost',
-  active = false,
+  active,
   disabled = false,
   className,
   onClick,
