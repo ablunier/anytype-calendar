@@ -2,8 +2,7 @@ import type { EditAccess } from '@renderer/types'
 import type { EventsEditResult } from '@shared/ipc'
 import type { TFunction } from 'i18next'
 
-/** What went wrong with an edit, for the toast that reports it. */
-export function editFailureText(t: TFunction, result: Exclude<EventsEditResult, { ok: true }>): string {
+function editFailureText(t: TFunction, result: Exclude<EventsEditResult, { ok: true }>): string {
   switch (result.failure) {
     case 'unauthorized':
       return t('calendar.edit.failure.unauthorized')
@@ -24,6 +23,11 @@ export function editFailureText(t: TFunction, result: Exclude<EventsEditResult, 
         ? t('calendar.edit.failure.rejectedSilently')
         : t('calendar.edit.failure.rejected', { message: result.message })
   }
+}
+
+/** What went wrong with an edit, for the toast that reports it; null when nothing did. */
+export function editProblemText(t: TFunction, result: EventsEditResult): string | null {
+  return result.ok ? null : editFailureText(t, result)
 }
 
 /**

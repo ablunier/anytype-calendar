@@ -10,7 +10,7 @@ import {
   rangeLabel,
   spacesByKeys,
 } from '@renderer/lib/calendar'
-import { createProblemText, editFailureText, readOnlyText } from '@renderer/lib/edit-text'
+import { createProblemText, editProblemText, readOnlyText } from '@renderer/lib/edit-text'
 import {
   anchorOf,
   createRequestFor,
@@ -255,7 +255,7 @@ export function CalendarScreen({
   /** Resolves whether the edit landed, having said what went wrong; `problemText` is null when nothing did. */
   const edit = async (
     request: Promise<EventsEditResult>,
-    problemText = (result: EventsEditResult): string | null => (result.ok ? null : editFailureText(t, result)),
+    problemText = (result: EventsEditResult) => editProblemText(t, result),
   ): Promise<boolean> => {
     let result: EventsEditResult
     try {
