@@ -3,7 +3,7 @@
 
 import type { EventsSpan } from '@anytype-calendar/events/domain'
 import type { CalendarEvent } from '@renderer/types'
-import { addDays, daysBetween, endsAtMidnight, lastDayOf } from './calendar'
+import { addDays, daysBetween, endsAtMidnight, eventsOnDay, lastDayOf } from './calendar'
 import { spanDays } from './events'
 import { minutesOf } from './time-grid'
 
@@ -50,8 +50,7 @@ export function buildAgenda(events: CalendarEvent[], span: AgendaSpan, today: st
   const { first, last } = spanDays(span)
   const days: AgendaDay[] = []
   for (let date = first; date <= last; date = addDays(date, 1)) {
-    const rows = events
-      .filter((event) => event.date <= date && date <= lastDayOf(event))
+    const rows = eventsOnDay(events, date)
       .map((event) => rowFor(event, date, today, nowMinute))
       .sort((a, b) => compareOnDate(date)(a.event, b.event))
     const isToday = date === today
