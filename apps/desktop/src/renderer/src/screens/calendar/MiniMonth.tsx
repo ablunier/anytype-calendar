@@ -73,10 +73,12 @@ export function MiniMonth({
   const tabStop =
     enabled.find((cell) => cell.date === lastFocusedDay)?.date ??
     [first, today].find((date) => ofMonth.some((cell) => cell.date === date)) ??
-    ofMonth[0]?.date
+    (ofMonth[0] ?? enabled[0])?.date
   const step = (delta: number): void => {
     const next = shiftSpan({ kind: 'month', ...shown }, delta)
-    if (next.kind === 'month') setShown({ year: next.year, month: next.month })
+    if (next.kind !== 'month') return
+    setShown({ year: next.year, month: next.month })
+    setLastFocusedDay(null)
   }
 
   const handleKeyDown = (event: React.KeyboardEvent, from: string): void => {

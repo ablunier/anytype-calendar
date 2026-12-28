@@ -153,4 +153,32 @@ describe('MiniMonth', () => {
     await user.tab()
     expect(day('December 1, 2026')).toHaveFocus()
   })
+
+  it('forgets the last focused day when its buttons step away from its month', async () => {
+    const { user } = renderMiniMonth()
+    // November 30 stays on screen as one of December's outside days.
+    day('November 30, 2026').focus()
+    await user.click(screen.getByRole('button', { name: 'Next month' }))
+    await user.tab()
+    expect(day('December 1, 2026')).toHaveFocus()
+  })
+
+  it('keeps a tab stop in a month that is wholly before the minimum but shows days after it', async () => {
+    const { user } = renderWithI18n(
+      <MiniMonth
+        label="Pick a day"
+        opensOn="2026-12-10"
+        marked={{ first: '2026-12-10', last: '2026-12-10' }}
+        today="2026-11-11"
+        weekStart={0}
+        showWeekNumbers={false}
+        min="2026-12-01"
+        onSelectDate={vi.fn()}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Previous month' }))
+    await user.tab()
+    await user.tab()
+    expect(day('December 1, 2026')).toHaveFocus()
+  })
 })
