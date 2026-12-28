@@ -65,4 +65,13 @@ describe('DayDetail row order', () => {
     expect(rows[0]).toContain('Holiday')
     expect(rows[1]).toContain('Offsite')
   })
+
+  it('breaks a tie by name, whichever order the events arrive in', () => {
+    const zeta: CalendarEvent = { ...singleDay, id: 'obj-zeta', title: 'Zeta review', time: '09:00', end: '10:00' }
+    const alpha: CalendarEvent = { ...singleDay, id: 'obj-alpha', title: 'Alpha review', time: '09:00', end: '10:00' }
+    renderWithI18n(<DayDetail date="2026-10-20" events={[zeta, alpha]} typesByKey={new Map()} onOpenEvent={() => {}} />)
+    const rows = screen.getAllByRole('button').map((row) => row.textContent ?? '')
+    expect(rows[0]).toContain('Alpha review')
+    expect(rows[1]).toContain('Zeta review')
+  })
 })
