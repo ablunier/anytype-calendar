@@ -94,6 +94,7 @@ function renderCalendar(overrides: Partial<FlatProps> = {}) {
     onCreate: edited({ ok: true }),
     onSetDone: edited({ ok: true }),
     onSetSourcesShown: vi.fn(),
+    onShowAllSources: vi.fn(),
     onToggleSidebar: vi.fn(),
     onToggleSpaceCollapsed: vi.fn(),
     onSelectDate: vi.fn(),
@@ -445,7 +446,7 @@ describe('CalendarScreen empty states', () => {
     expect(screen.getByText('Everything is hidden')).toBeInTheDocument()
     expect(screen.queryByRole('grid', { name: 'Month' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Show all' }))
-    expect(props.onSetSourcesShown).toHaveBeenCalledWith([task.key, note.key], true)
+    expect(props.onShowAllSources).toHaveBeenCalledOnce()
   })
 
   it('with the span not read, says so and offers to read it again', async () => {

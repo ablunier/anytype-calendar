@@ -69,6 +69,8 @@ export interface CalendarVisibilityControls {
   sidebarCollapsed: boolean
   collapsedSpaces: ReadonlySet<string>
   onSetSourcesShown: (keys: string[], shown: boolean) => void
+  /** Unlike `onSetSourcesShown`, also reaches sources that have not been read yet. */
+  onShowAllSources: () => void
   onToggleSidebar: () => void
   onToggleSpaceCollapsed: (spaceKey: string) => void
 }
@@ -136,6 +138,7 @@ export function CalendarScreen({
     sidebarCollapsed,
     collapsedSpaces,
     onSetSourcesShown,
+    onShowAllSources,
     onToggleSidebar,
     onToggleSpaceCollapsed,
   },
@@ -211,11 +214,6 @@ export function CalendarScreen({
     agenda,
     canCreate: noCreateReason === null,
   })
-  const showAll = (): void =>
-    onSetSourcesShown(
-      toggleable.map(({ key }) => key),
-      true,
-    )
 
   return (
     <div className="flex h-full flex-col bg-surface-page">
@@ -278,7 +276,7 @@ export function CalendarScreen({
             drag={canEdit ? drag : null}
             onCreate={askToCreate}
             onOpenSettings={onOpenSettings}
-            onShowAll={showAll}
+            onShowAll={onShowAllSources}
             onReread={onReread}
             onToday={onToday}
           />

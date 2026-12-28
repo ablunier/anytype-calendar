@@ -13,6 +13,7 @@ import {
   isOnboarded,
   querySourceKey,
   schemaSelectionFor,
+  selectedSourceKeys,
   selectionFor,
   spacesFor,
   syncViewFor,
@@ -113,6 +114,18 @@ describe('tracksAnyType', () => {
   test('is false when the only chosen type sits in a space no longer chosen', () => {
     expect(tracksAnyType({ phase: 'saved', selection: { spaceIds: ['sp_2'], types: [task], queries: [] } })).toBe(false)
     expect(tracksAnyType({ phase: 'saved', selection: { spaceIds: [], types: [], queries: [] } })).toBe(false)
+  })
+})
+
+describe('selectedSourceKeys', () => {
+  const choice = { from: 'due_date', to: null, includesTime: false, colourBy: null, ...TASK_DETAILS }
+  const task = { spaceId: 'sp_1', typeKey: 'task', ...choice }
+  const open = { spaceId: 'sp_1', queryId: 'q_open', viewId: null, ...choice }
+
+  test('names the chosen types and queries of chosen spaces', () => {
+    const elsewhere = { ...task, spaceId: 'sp_2' }
+    const selection = { spaceIds: ['sp_1'], types: [task, elsewhere], queries: [open] }
+    expect(selectedSourceKeys({ phase: 'saved', selection })).toEqual(['sp_1:task', 'sp_1:query:q_open'])
   })
 })
 

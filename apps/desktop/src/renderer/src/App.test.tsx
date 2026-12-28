@@ -23,7 +23,7 @@ function stubApi(): Sources {
     {},
     {
       get(_target, key: string) {
-        sources[key] ??= Object.assign(fakePushedSource<unknown>(), { save: vi.fn() })
+        sources[key] ??= Object.assign(fakePushedSource<unknown>(), { save: vi.fn(async () => {}) })
         return sources[key]
       },
     },
@@ -159,8 +159,29 @@ describe('App', () => {
           loadedAt: NOW.getTime(),
         },
       })
-      await sources.feeds.answer({ subscriptions: [], window: { start: 0, end: 1 }, events: [] })
+      await sources.feeds.answer({
+        subscriptions: [
+          {
+            id: 'holidays',
+            name: 'Holidays',
+            colour: 'red',
+            host: 'example.com',
+            status: { reading: false, readAt: null, error: null },
+          },
+        ],
+        window: { start: 0, end: 1 },
+        events: [],
+      })
     }
+
+    async function showCalendarHiding(hidden: string[]): Promise<void> {
+      renderWithI18n(<App />)
+      await showCalendar()
+      await sources.calendarVisibility.answer({ hidden, collapsed: false, collapsedSpaces: [] })
+    }
+
+    const expectSavedHidden = (hidden: string[]): void =>
+      expect(window.api.calendarVisibility.save).toHaveBeenCalledWith(expect.objectContaining({ hidden }))
 
     const last = (): CalendarScreenProps => shown.props.at(-1) as CalendarScreenProps
 
@@ -185,6 +206,35 @@ describe('App', () => {
       expect(after.contents.spaces).toBe(before.contents.spaces)
       expect(after.contents.types).toBe(before.contents.types)
       expect(after.reading.span).toBe(before.reading.span)
+    })
+
+    it.each([
+      ['there is no schema sync yet', { phase: 'idle' }],
+      ['the sync failed with no earlier result', { phase: 'failed', failure: 'unreachable' }],
+    ])('keeps a Hidden Source saved when a Subscription is hidden while %s', async (_when, schema) => {
+      await showCalendarHiding(['sp_1:task'])
+      sources.schema.push(schema)
+
+      act(() => last().visibility.onSetSourcesShown(['feed:holidays'], false))
+
+      expectSavedHidden(['sp_1:task', 'feed:holidays'])
+    })
+
+    it('forgets every Hidden key on Show all, even of Sources not read yet', async () => {
+      await showCalendarHiding(['sp_1:task', 'feed:holidays'])
+      sources.schema.push({ phase: 'idle' })
+
+      act(() => last().visibility.onShowAllSources())
+
+      expectSavedHidden([])
+    })
+
+    it('forgets, on the next save, what the Selection dropped and a removed Subscription', async () => {
+      await showCalendarHiding(['sp_1:task', 'sp_1:note', 'feed:removed'])
+
+      act(() => last().visibility.onSetSourcesShown(['feed:holidays'], false))
+
+      expectSavedHidden(['sp_1:task', 'feed:holidays'])
     })
 
     it('still moves the current time on a tick', async () => {
