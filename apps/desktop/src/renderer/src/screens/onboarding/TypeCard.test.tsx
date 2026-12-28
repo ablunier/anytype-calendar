@@ -47,6 +47,14 @@ const mapping: DateMapping = {
   view: null,
 }
 
+function renderCard() {
+  const onChange = vi.fn()
+  const view = renderWithI18n(
+    <TypeCard type={query} checked mapping={mapping} onToggle={() => {}} onChange={onChange} />,
+  )
+  return { ...view, onChange }
+}
+
 describe('TypeCard', () => {
   it.each([
     { field: 'View', option: 'Mine', change: { view: 'mine' } },
@@ -54,19 +62,13 @@ describe('TypeCard', () => {
     { field: 'To date (optional)', option: 'Due date', change: { to: 'dueDate' } },
     { field: 'To date (optional)', option: 'None', change: { to: null } },
   ])('reports $option picked in $field', async ({ field, option, change }) => {
-    const onChange = vi.fn()
-    const { user } = renderWithI18n(
-      <TypeCard type={query} checked mapping={mapping} onToggle={() => {}} onChange={onChange} />,
-    )
+    const { user, onChange } = renderCard()
     await user.selectOptions(screen.getByRole('combobox', { name: field }), option)
     expect(onChange).toHaveBeenCalledExactlyOnceWith(change)
   })
 
   it('reports the time of day being included', async () => {
-    const onChange = vi.fn()
-    const { user } = renderWithI18n(
-      <TypeCard type={query} checked mapping={mapping} onToggle={() => {}} onChange={onChange} />,
-    )
+    const { user, onChange } = renderCard()
     await user.click(screen.getByRole('checkbox', { name: /time/i }))
     expect(onChange).toHaveBeenCalledExactlyOnceWith({ includesTime: true })
   })

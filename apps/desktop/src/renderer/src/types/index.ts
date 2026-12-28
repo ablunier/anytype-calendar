@@ -142,7 +142,6 @@ export interface DateMapping {
   view: string | null
 }
 
-/** The settings of a Source that one edit changes. */
 export type SourceChange = Partial<DateMapping>
 
 /** The Selection: what the user has ticked, keyed by `Space.key` and `CalendarSource.key`. */
