@@ -378,7 +378,7 @@ Standard electron-vite three-process layout:
     (`scrollTo`, `scrollIntoView`). Screens take everything as props, so they are rendered
     with no fake `window.api`. jsdom lays nothing out, so layout and visual checks (gutters,
     outlines, drag previews, where a popup is placed) are out of their reach.
-    Hooks with logic of their own have a `use*.test.ts` beside them, a name the
+    Hooks with logic of their own have a `use[A-Z]*.test.ts` beside them, a name the
     `components` project takes from `renderer` for its DOM. They run through `renderHook`,
     stub with `vi.stubGlobal` only the `window.api` members they use (and `matchMedia`, which
     jsdom lacks, per test), and feed pushed state from `fakePushedSource`

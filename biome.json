@@ -74,7 +74,7 @@
         "apps/desktop/src/renderer/src/**/*.ts",
         "!**/*.test.ts",
         "!**/*-text.ts",
-        "!**/use*.ts",
+        "!**/use{A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z}*.ts",
         "!apps/desktop/src/renderer/src/i18n/**",
         "!apps/desktop/src/renderer/src/test/**"
       ],

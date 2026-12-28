@@ -11,8 +11,9 @@ test('reports a pure module that reaches for translations, in lib/ or beside a v
     [`${lib}/a.ts`]: "import type { TFunction } from 'i18next'\nexport type A = TFunction\n",
     [`${lib}/b.ts`]: "import { useTranslation } from 'react-i18next'\nexport const b = useTranslation\n",
     [`${month}/c.ts`]: "import en from '@renderer/i18n/locales/en.json'\nexport const c = en\n",
+    [`${month}/user-menu.ts`]: "import type { TFunction } from 'i18next'\nexport type A = TFunction\n",
   })
-  expect(reported.sort()).toEqual([`${lib}/a.ts`, `${lib}/b.ts`, `${month}/c.ts`])
+  expect(reported.sort()).toEqual([`${lib}/a.ts`, `${lib}/b.ts`, `${month}/c.ts`, `${month}/user-menu.ts`])
 })
 
 test('passes the *-text.ts modules, tests, hooks, components and the i18n and test setup', () => {
