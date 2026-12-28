@@ -4,7 +4,7 @@ import { screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { DateField } from './DateField'
 
-function renderDateField({ inDialog = false }: { inDialog?: boolean } = {}) {
+function renderDateField({ inDialog = false, min }: { inDialog?: boolean; min?: string } = {}) {
   const onChange = vi.fn()
   const onClose = vi.fn()
   const field = (
@@ -15,6 +15,7 @@ function renderDateField({ inDialog = false }: { inDialog?: boolean } = {}) {
       weekStart={1}
       showWeekNumbers={false}
       onChange={onChange}
+      {...(min === undefined ? {} : { min })}
     />
   )
   const view = renderWithI18n(
@@ -117,19 +118,8 @@ describe('DateField', () => {
   })
 
   it('cannot reach or pick a day before the minimum with the keys', async () => {
-    const onChange = vi.fn()
-    const { user } = renderWithI18n(
-      <DateField
-        value="2026-11-10"
-        min="2026-11-09"
-        label="Due date"
-        today="2026-11-06"
-        weekStart={1}
-        showWeekNumbers={false}
-        onChange={onChange}
-      />,
-    )
-    await user.click(screen.getByRole('button', { name: 'Due date: November 10, 2026' }))
+    const { user, button, onChange } = renderDateField({ min: '2026-11-09' })
+    await user.click(button)
     screen.getByRole('button', { name: 'November 10, 2026' }).focus()
     await user.keyboard('{ArrowUp}')
     expect(screen.getByRole('button', { name: 'November 9, 2026' })).toHaveFocus()

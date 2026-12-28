@@ -1,11 +1,11 @@
 import { renderWithI18n } from '@renderer/test/render'
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { MiniMonth } from './MiniMonth'
+import { MiniMonth, type MiniMonthProps } from './MiniMonth'
 
-function renderMiniMonth() {
+function renderMiniMonth(props: Partial<MiniMonthProps> = {}) {
   const onSelectDate = vi.fn()
-  const view = renderWithI18n(
+  const miniMonth = (overrides: Partial<MiniMonthProps>): React.JSX.Element => (
     <MiniMonth
       label="Pick a day"
       opensOn="2026-11-10"
@@ -13,11 +13,17 @@ function renderMiniMonth() {
       today="2026-11-11"
       weekStart={0}
       showWeekNumbers={false}
-      min="2026-11-05"
       onSelectDate={onSelectDate}
-    />,
+      {...overrides}
+    />
   )
-  return { ...view, onSelectDate, grid: screen.getByRole('grid', { name: 'November 2026' }) }
+  const view = renderWithI18n(miniMonth(props))
+  return {
+    ...view,
+    onSelectDate,
+    grid: screen.getByRole('grid'),
+    show: (next: Partial<MiniMonthProps>) => view.rerender(miniMonth(next)),
+  }
 }
 
 const day = (name: string): HTMLElement => screen.getByRole('button', { name })
@@ -41,7 +47,7 @@ describe('MiniMonth', () => {
   })
 
   it('picks a day by its button, and not one before the minimum', async () => {
-    const { user, grid, onSelectDate } = renderMiniMonth()
+    const { user, grid, onSelectDate } = renderMiniMonth({ min: '2026-11-05' })
     await user.click(within(grid).getByRole('button', { name: 'November 20, 2026' }))
     expect(onSelectDate).toHaveBeenCalledWith('2026-11-20')
 
@@ -50,21 +56,11 @@ describe('MiniMonth', () => {
   })
 
   it('goes back to the month of the day it opens on when that changes, keeping focus', async () => {
-    const { user, rerender, onSelectDate } = renderMiniMonth()
+    const { user, show, onSelectDate } = renderMiniMonth()
     await user.click(screen.getByRole('button', { name: 'Next month' }))
     await user.click(screen.getByRole('button', { name: 'December 2, 2026' }))
     expect(onSelectDate).toHaveBeenCalledWith('2026-12-02')
-    rerender(
-      <MiniMonth
-        label="Pick a day"
-        opensOn="2026-12-02"
-        marked={{ first: '2026-12-02', last: '2026-12-02' }}
-        today="2026-11-11"
-        weekStart={0}
-        showWeekNumbers={false}
-        onSelectDate={onSelectDate}
-      />,
-    )
+    show({ opensOn: '2026-12-02', marked: { first: '2026-12-02', last: '2026-12-02' } })
     expect(screen.getByRole('grid', { name: 'December 2026' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'December 2, 2026' })).toHaveFocus()
   })
@@ -86,7 +82,7 @@ describe('MiniMonth', () => {
   })
 
   it('moves by day and by week with the arrows, and to the ends of the month with Home and End', async () => {
-    const { user } = renderMiniMonth()
+    const { user } = renderMiniMonth({ min: '2026-11-05' })
     day('November 9, 2026').focus()
 
     await user.keyboard('{ArrowRight}')
@@ -123,27 +119,15 @@ describe('MiniMonth', () => {
   })
 
   it('keeps the tab stop on a day just picked, and moves it to the chosen days when they change from outside', async () => {
-    const { user, rerender, onSelectDate } = renderMiniMonth()
-    const rerenderOn = (opensOn: string, first: string, last: string): void =>
-      rerender(
-        <MiniMonth
-          label="Pick a day"
-          opensOn={opensOn}
-          marked={{ first, last }}
-          today="2026-11-11"
-          weekStart={0}
-          showWeekNumbers={false}
-          onSelectDate={onSelectDate}
-        />,
-      )
+    const { user, show } = renderMiniMonth()
 
     // A month span opens on its 1st, not on the day picked in it.
     await user.click(day('November 20, 2026'))
-    rerenderOn('2026-11-01', '2026-11-01', '2026-11-30')
+    show({ opensOn: '2026-11-01', marked: { first: '2026-11-01', last: '2026-11-30' } })
     expect(day('November 20, 2026')).toHaveFocus()
     expect(day('November 20, 2026')).toHaveAttribute('tabindex', '0')
 
-    rerenderOn('2026-11-02', '2026-11-02', '2026-11-08')
+    show({ opensOn: '2026-11-02', marked: { first: '2026-11-02', last: '2026-11-08' } })
     expect(day('November 2, 2026')).toHaveAttribute('tabindex', '0')
   })
 
@@ -164,18 +148,11 @@ describe('MiniMonth', () => {
   })
 
   it('keeps a tab stop in a month that is wholly before the minimum but shows days after it', async () => {
-    const { user } = renderWithI18n(
-      <MiniMonth
-        label="Pick a day"
-        opensOn="2026-12-10"
-        marked={{ first: '2026-12-10', last: '2026-12-10' }}
-        today="2026-11-11"
-        weekStart={0}
-        showWeekNumbers={false}
-        min="2026-12-01"
-        onSelectDate={vi.fn()}
-      />,
-    )
+    const { user } = renderMiniMonth({
+      opensOn: '2026-12-10',
+      marked: { first: '2026-12-10', last: '2026-12-10' },
+      min: '2026-12-01',
+    })
     await user.click(screen.getByRole('button', { name: 'Previous month' }))
     await user.tab()
     await user.tab()
