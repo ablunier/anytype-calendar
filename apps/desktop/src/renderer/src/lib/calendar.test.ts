@@ -31,6 +31,7 @@ import {
   weekdayAt,
   weekdayNames,
   weekdaysFrom,
+  weekNumberOf,
   withDates,
 } from './calendar'
 
@@ -543,6 +544,15 @@ describe('spacesByKeys', () => {
 
   test('ignores a picked key with no matching space', () => {
     expect(spacesByKeys([personal], ['sp_9'])).toEqual([])
+  })
+})
+
+describe('weekNumberOf', () => {
+  test('numbers a row by its Thursday, whatever day it starts on', () => {
+    const rowFrom = (start: string) => Array.from({ length: 7 }, (_, column) => ({ date: addDays(start, column) }))
+    expect(weekNumberOf(rowFrom('2026-09-21'), 0)).toBe(39)
+    expect(weekNumberOf(rowFrom('2026-09-20'), 6)).toBe(39)
+    expect(weekNumberOf(rowFrom('2026-09-19'), 5)).toBe(39)
   })
 })
 

@@ -150,6 +150,11 @@ export function isoWeekNumber(date: string): number {
   return Math.ceil(((thursday.getTime() - yearStart) / dayMs + 1) / 7)
 }
 
+/** A row that starts before Monday spans two ISO weeks; its Thursday decides which one it shows. */
+export function weekNumberOf(week: { date: string }[], weekStart: number): number {
+  return isoWeekNumber(week[(10 - weekStart) % 7].date)
+}
+
 /** `date` is `YYYY-MM-DD`. A range matches every date from its start to `lastDayOf` it. */
 export function eventsOnDay(events: CalendarEvent[], date: string): CalendarEvent[] {
   return events.filter((event) => event.date <= date && date <= lastDayOf(event))

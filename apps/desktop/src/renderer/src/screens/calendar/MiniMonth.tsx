@@ -3,10 +3,10 @@ import {
   addDays,
   buildMonthGrid,
   chunkWeeks,
-  isoWeekNumber,
   longDate,
   monthLabel,
   weekdaysFrom,
+  weekNumberOf,
 } from '@renderer/lib/calendar'
 import { shiftSpan, spanDays } from '@renderer/lib/events'
 import type { CalendarMonth } from '@renderer/types'
@@ -143,7 +143,7 @@ export function MiniMonth({
                   aria-hidden
                   className="absolute top-0 right-full flex h-24 w-24 items-center justify-center type-numeral text-micro text-ink-tertiary"
                 >
-                  {isoWeekNumber(week[(10 - weekStart) % 7]?.date ?? '')}
+                  {weekNumberOf(week, weekStart)}
                 </td>
               ) : null}
               {week.map(({ date, day, outside }) => {
