@@ -1,6 +1,6 @@
+import type { AgendaDay } from '@renderer/screens/calendar/agenda/agenda'
 import type { CalendarEvent, SyncView } from '@renderer/types'
 import { describe, expect, test } from 'vitest'
-import type { AgendaDay } from './agenda/agenda'
 import { type MainAreaInputs, mainAreaFor } from './main-area'
 
 const event: CalendarEvent = {

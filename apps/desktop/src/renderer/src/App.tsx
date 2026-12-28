@@ -30,9 +30,9 @@ import {
   typesFor,
 } from './lib/schema'
 import { apiAccessFor, apiKeyFor, authViewFor, editAccessFor } from './lib/session'
-import { prunedHidden, withVisibility } from './lib/visibility'
 import { AuthScreen } from './screens/auth/AuthScreen'
 import { CalendarScreen } from './screens/calendar/CalendarScreen'
+import { prunedHidden, withVisibility } from './screens/calendar/sidebar/visibility'
 import { TimeFormatContext } from './screens/calendar/TimeFormatContext'
 import { useCalendarData } from './screens/calendar/useCalendarData'
 import { useCalendarVisibility } from './screens/calendar/useCalendarVisibility'

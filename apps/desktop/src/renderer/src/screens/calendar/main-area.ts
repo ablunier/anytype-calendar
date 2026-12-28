@@ -1,8 +1,8 @@
 /* What the calendar's main area shows: a message, or the view of the span on screen. Pure and
  * translation-free; `CalendarMain` draws it. */
 
+import type { AgendaDay } from '@renderer/screens/calendar/agenda/agenda'
 import type { CalendarEvent, CalendarView, SyncDetail, SyncView } from '@renderer/types'
-import type { AgendaDay } from './agenda/agenda'
 
 export type MainArea =
   /** No chosen type sits in a chosen space, and no calendar is subscribed to. */

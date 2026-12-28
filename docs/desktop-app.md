@@ -182,7 +182,7 @@ Standard electron-vite three-process layout:
     The calendar's sidebar (`screens/calendar/sidebar/CalendarSidebar`) holds a mini month and the sources the
     calendar holds: the chosen spaces, each with its chosen types and then queries (`SourceTree`),
     then the subscribed calendars in their saved order (`FeedList`), every one with a toggle. Hiding is renderer-only: a hidden source is still read, and
-    `visibleEvents` (`lib/visibility.ts`) drops its events before anything draws, so a toggle needs no
+    `visibleEvents` (`screens/calendar/sidebar/visibility.ts`) drops its events before anything draws, so a toggle needs no
     request. An object two sources bring arrives as two events (`CalendarEvent.rank`, the source's
     position in the selection, types first) and only the lowest-ranked visible one is drawn, so a type
     hidden leaves an object a visible query brings drawn as the query places it. Hidden types are not

@@ -10,8 +10,12 @@ import {
   spacesByKeys,
 } from '@renderer/lib/calendar'
 import { anchorOf, spanDays } from '@renderer/lib/events'
-import { allHidden, visibleEvents } from '@renderer/lib/visibility'
 import { buildAgenda } from '@renderer/screens/calendar/agenda/agenda'
+import { CreateEventDialog } from '@renderer/screens/calendar/create/CreateEventDialog'
+import { useCalendarDrag } from '@renderer/screens/calendar/drag/useCalendarDrag'
+import { DetailPanel } from '@renderer/screens/calendar/panel/DetailPanel'
+import { CalendarSidebar } from '@renderer/screens/calendar/sidebar/CalendarSidebar'
+import { allHidden, visibleEvents } from '@renderer/screens/calendar/sidebar/visibility'
 import type {
   CalendarEvent,
   CalendarSlot,
@@ -26,12 +30,8 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CalendarMain } from './CalendarMain'
 import { CalendarTopBar, type CalendarUpdate } from './CalendarTopBar'
-import { CreateEventDialog } from './create/CreateEventDialog'
 import { DateNavigator } from './DateNavigator'
-import { useCalendarDrag } from './drag/useCalendarDrag'
 import { mainAreaFor } from './main-area'
-import { DetailPanel } from './panel/DetailPanel'
-import { CalendarSidebar } from './sidebar/CalendarSidebar'
 import { type CalendarEditRequests, useCalendarEdits } from './useCalendarEdits'
 import { useCalendarSelection } from './useCalendarSelection'
 

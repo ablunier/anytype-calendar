@@ -10,7 +10,7 @@ import {
   tracksAnyType,
   typesFor,
 } from '@renderer/lib/schema'
-import { sourcesOnCalendar } from '@renderer/lib/visibility'
+import { sourcesOnCalendar } from '@renderer/screens/calendar/sidebar/visibility'
 import type {
   CalendarEvent,
   CalendarSelection,
