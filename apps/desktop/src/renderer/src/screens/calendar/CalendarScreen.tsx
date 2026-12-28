@@ -1,5 +1,5 @@
 import type { EventsSpan } from '@anytype-calendar/events/domain'
-import { Button, EmptyState, Toast } from '@renderer/components/ui'
+import { Toast } from '@renderer/components/ui'
 import { buildAgenda } from '@renderer/lib/agenda'
 import {
   buildMonthGrid,
@@ -17,11 +17,10 @@ import {
   moveRequestFor,
   resizeRequestFor,
   setDoneRequestFor,
-  spanCovers,
   spanDays,
 } from '@renderer/lib/events'
+import { mainAreaFor } from '@renderer/lib/main-area'
 import { isDetailHidden, latestDetail } from '@renderer/lib/open-detail'
-import { syncDetailText } from '@renderer/lib/sync-text'
 import { allHidden, visibleEvents } from '@renderer/lib/visibility'
 import type {
   CalendarEvent,
@@ -38,14 +37,12 @@ import type {
 import type { EventsCreateRequest, EventsEditResult, EventsRescheduleRequest, EventsSetDoneRequest } from '@shared/ipc'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AgendaList } from './AgendaList'
+import { CalendarMain } from './CalendarMain'
 import { CalendarSidebar } from './CalendarSidebar'
 import { CalendarTopBar } from './CalendarTopBar'
 import { CreateEventDialog } from './CreateEventDialog'
 import { DateNavigator } from './DateNavigator'
 import { DetailPanel } from './DetailPanel'
-import { MonthGrid } from './MonthGrid'
-import { TimeGrid } from './TimeGrid'
 import { useCalendarDrag } from './useCalendarDrag'
 
 export interface CalendarScreenProps {
@@ -173,7 +170,6 @@ export function CalendarScreen({
     [creatableTypes, hiddenSources],
   )
   const toggleable = useMemo(() => [...sources, ...feeds], [sources, feeds])
-  const everythingHidden = allHidden(toggleable, hiddenSources)
 
   const cells = useMemo(
     () => (span.kind === 'month' ? buildMonthGrid(span.year, span.month, weekStart) : []),
@@ -198,7 +194,6 @@ export function CalendarScreen({
   const shown = spanDays(span)
   const agendaWeeks = span.kind === 'agenda' ? span.days / 7 : 0
   const label = labelFor(span, days, shown, i18n.language)
-  const showsToday = spanCovers(span, today)
 
   const [openDetail, setDetail] = useState<DetailTarget | null>(null)
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
@@ -275,10 +270,20 @@ export function CalendarScreen({
     } else setCreating(slot)
   }
 
-  const selectDay = (day: number): void => {
-    const cell = cells.find((candidate) => !candidate.outside && candidate.day === day)
-    if (cell) selectDate(cell.date)
-  }
+  const area = mainAreaFor({
+    view: span.kind,
+    tracksAnything,
+    everythingHidden: allHidden(toggleable, hiddenSources),
+    status,
+    events,
+    agenda,
+    canCreate: canEdit && creatable.length > 0,
+  })
+  const showAll = (): void =>
+    onSetSourcesShown(
+      toggleable.map(({ key }) => key),
+      true,
+    )
 
   return (
     <div className="flex h-full flex-col bg-surface-page">
@@ -322,136 +327,31 @@ export function CalendarScreen({
           onAddCalendar={onAddCalendar}
         />
         <main className="flex min-w-0 flex-1 flex-col">
-          {!tracksAnything ? (
-            <Centered>
-              <EmptyState
-                icon="sliders-horizontal"
-                title={t('calendar.chooseWhatGoesOn')}
-                description={t('calendar.chooseWhatGoesOnDescription')}
-                action={
-                  <Button variant="secondary" size="sm" onClick={onOpenSettings}>
-                    {t('calendar.openSettings')}
-                  </Button>
-                }
-              />
-            </Centered>
-          ) : everythingHidden ? (
-            <Centered>
-              <EmptyState
-                icon="eye-off"
-                title={t('calendar.everythingHidden')}
-                description={t('calendar.everythingHiddenDescription')}
-                action={
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    iconLeft="eye"
-                    onClick={() =>
-                      onSetSourcesShown(
-                        toggleable.map(({ key }) => key),
-                        true,
-                      )
-                    }
-                  >
-                    {t('calendar.showAll')}
-                  </Button>
-                }
-              />
-            </Centered>
-          ) : events === null && status.state === 'error' ? (
-            <Centered>
-              <EmptyState
-                icon="circle-alert"
-                title={t('calendar.couldntRead', { span: label })}
-                description={syncDetailText(t, status.detail)}
-                action={
-                  <Button variant="secondary" size="sm" iconLeft="refresh-cw" onClick={onReread}>
-                    {t('common.tryAgain')}
-                  </Button>
-                }
-              />
-            </Centered>
-          ) : /* A time grid is drawn even when empty: its hours are the point, and the
-                 all-day band would otherwise be the only thing on screen. So is a month
-                 where objects can be created, which takes a day to double-click. */
-          events !== null && events.length === 0 && span.kind === 'month' && !(canEdit && creatable.length > 0) ? (
-            <Centered>
-              <EmptyState
-                icon="calendar-days"
-                title={t('calendar.nothingDated', { span: label })}
-                description={t('calendar.nothingDatedDescription')}
-                action={
-                  showsToday ? undefined : (
-                    <Button variant="secondary" size="sm" onClick={onToday}>
-                      {t('calendar.backToToday')}
-                    </Button>
-                  )
-                }
-              />
-            </Centered>
-          ) : span.kind === 'agenda' ? (
-            agenda === null ? null : agenda.every((day) => day.rows.length === 0) ? (
-              <Centered>
-                <EmptyState
-                  icon="list"
-                  title={
-                    anchor === today
-                      ? t('calendar.agenda.nothingSoon', { count: agendaWeeks })
-                      : t('calendar.agenda.nothingIn', { span: label })
-                  }
-                  description={t('calendar.agenda.nothingDescription', { count: agendaWeeks })}
-                  action={
-                    showsToday ? undefined : (
-                      <Button variant="secondary" size="sm" onClick={onToday}>
-                        {t('calendar.backToToday')}
-                      </Button>
-                    )
-                  }
-                />
-              </Centered>
-            ) : (
-              <AgendaList
-                days={agenda}
-                start={anchor}
-                today={today}
-                typesByKey={typesByKey}
-                spacesByKey={spacesByKey}
-                selectedDate={selectedDate}
-                onOpenEvent={openEvent}
-                onSelectDay={selectDate}
-              />
-            )
-          ) : span.kind === 'month' ? (
-            <MonthGrid
-              cells={cells}
-              events={events ?? []}
-              typesByKey={typesByKey}
-              today={today}
-              showWeekNumbers={showWeekNumbers}
-              weekStart={weekStart}
-              selectedDate={selectedDate}
-              focusedDay={focusedDay}
-              onFocusDay={setFocusedDay}
-              onSelectDay={selectDay}
-              onOpenEvent={openEvent}
-              drag={canEdit ? drag : null}
-              onCreate={(date) => askToCreate({ date, minute: null })}
-            />
-          ) : (
-            <TimeGrid
-              days={days}
-              events={events ?? []}
-              typesByKey={typesByKey}
-              today={today}
-              nowMinute={nowMinute}
-              weekStart={weekStart}
-              selectedDate={selectedDate}
-              onSelectDay={selectDate}
-              onOpenEvent={openEvent}
-              drag={canEdit ? drag : null}
-              onCreate={askToCreate}
-            />
-          )}
+          <CalendarMain
+            area={area}
+            span={span}
+            label={label}
+            agendaWeeks={agendaWeeks}
+            cells={cells}
+            days={days}
+            typesByKey={typesByKey}
+            spacesByKey={spacesByKey}
+            today={today}
+            nowMinute={nowMinute}
+            showWeekNumbers={showWeekNumbers}
+            weekStart={weekStart}
+            selectedDate={selectedDate}
+            focusedDay={focusedDay}
+            onFocusDay={setFocusedDay}
+            onSelectDate={selectDate}
+            onOpenEvent={openEvent}
+            drag={canEdit ? drag : null}
+            onCreate={askToCreate}
+            onOpenSettings={onOpenSettings}
+            onShowAll={showAll}
+            onReread={onReread}
+            onToday={onToday}
+          />
         </main>
 
         {detail ? (
@@ -503,8 +403,4 @@ function labelFor(
   if (span.kind === 'day') return dayLabel(days[0]?.date ?? '', locale)
   if (span.kind === 'agenda') return rangeLabel(shown.first, shown.last, locale)
   return rangeLabel(days[0]?.date ?? '', days[days.length - 1]?.date ?? '', locale)
-}
-
-function Centered({ children }: { children: React.ReactNode }): React.JSX.Element {
-  return <div className="flex flex-1 items-center justify-center">{children}</div>
 }
