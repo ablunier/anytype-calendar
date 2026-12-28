@@ -215,6 +215,7 @@ function App(): React.JSX.Element | null {
         ...subscriptions.map(({ key }) => key),
       ]),
     }))
+  const showAllSources = (): void => updateVisibility((current) => ({ ...current, hidden: [] }))
   const toggleSpaceCollapsed = (spaceKey: string): void =>
     updateVisibility((current) => ({
       ...current,
@@ -248,6 +249,7 @@ function App(): React.JSX.Element | null {
           sidebarCollapsed: visibility.collapsed,
           collapsedSpaces,
           onSetSourcesShown: setSourcesShown,
+          onShowAllSources: showAllSources,
           onToggleSidebar: () => updateVisibility((current) => ({ ...current, collapsed: !current.collapsed })),
           onToggleSpaceCollapsed: toggleSpaceCollapsed,
         }}

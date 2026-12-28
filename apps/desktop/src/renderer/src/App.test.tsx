@@ -215,6 +215,21 @@ describe('App', () => {
       )
     })
 
+    it('forgets every Hidden key on Show all, even of Sources not read yet', async () => {
+      renderWithI18n(<App />)
+      await showCalendar()
+      await sources.calendarVisibility.answer({
+        hidden: ['sp_1:task', 'feed:holidays'],
+        collapsed: false,
+        collapsedSpaces: [],
+      })
+      sources.schema.push({ phase: 'idle' })
+
+      act(() => last().visibility.onShowAllSources())
+
+      expect(window.api.calendarVisibility.save).toHaveBeenCalledWith(expect.objectContaining({ hidden: [] }))
+    })
+
     it('forgets, on the next save, what the Selection dropped and a removed Subscription', async () => {
       renderWithI18n(<App />)
       await showCalendar()

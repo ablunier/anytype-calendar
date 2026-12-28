@@ -192,6 +192,7 @@ Standard electron-vite three-process layout:
     (`collapsedSpaces`; folding only hides the rows, never the sources). The next save drops the keys of a removed
     subscription, and of a source the saved selection no longer holds in a chosen space. It reads the selection
     (`selectedSourceKeys`), not the synced sources, so nothing is forgotten before a schema sync.
+    "Show all" clears every hidden key, those of sources not read yet included.
     `useCalendarVisibility` and `useTheme` share `usePendingPushedState`: a change shows at once and is
     worked out from the latest value saved, so two toggles in a row both count whatever renders between them;
     a value main pushes replaces it, unless a save is still in flight (then it is the echo of an earlier one and the
