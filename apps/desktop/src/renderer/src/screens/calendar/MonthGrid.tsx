@@ -1,4 +1,4 @@
-import { isoWeekNumber, isWeekendColumn, weekdaysFrom } from '@renderer/lib/calendar'
+import { chunkWeeks, isoWeekNumber, isWeekendColumn, weekdaysFrom } from '@renderer/lib/calendar'
 import { layOutWeek } from '@renderer/lib/month-layout'
 import type { CalendarEvent, CalendarSource, MonthCell } from '@renderer/types'
 import { useEffect, useMemo, useRef } from 'react'
@@ -29,12 +29,6 @@ export interface MonthGridProps {
   drag: CalendarDrag | null
   /** Asks for a new object on the day, `YYYY-MM-DD`. */
   onCreate: (date: string) => void
-}
-
-function chunkWeeks(cells: MonthCell[]): MonthCell[][] {
-  const weeks: MonthCell[][] = []
-  for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7))
-  return weeks
 }
 
 /**

@@ -1,5 +1,13 @@
 import { IconButton } from '@renderer/components/ui'
-import { addDays, buildMonthGrid, isoWeekNumber, longDate, monthLabel, weekdaysFrom } from '@renderer/lib/calendar'
+import {
+  addDays,
+  buildMonthGrid,
+  chunkWeeks,
+  isoWeekNumber,
+  longDate,
+  monthLabel,
+  weekdaysFrom,
+} from '@renderer/lib/calendar'
 import { shiftSpan, spanDays } from '@renderer/lib/events'
 import type { CalendarMonth } from '@renderer/types'
 import { useEffect, useRef, useState } from 'react'
@@ -210,10 +218,4 @@ function dayMovedTo(key: string, from: string): string | null {
 function monthOfDate(date: string): CalendarMonth {
   const [year, month = 1] = date.split('-').map(Number)
   return { year, month: month - 1 }
-}
-
-function chunkWeeks<T>(cells: T[]): T[][] {
-  const weeks: T[][] = []
-  for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7))
-  return weeks
 }

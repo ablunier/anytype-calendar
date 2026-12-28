@@ -4,6 +4,7 @@ import {
   addDays,
   buildMonthGrid,
   buildWeek,
+  chunkWeeks,
   dateLabel,
   dateOptions,
   dayLabel,
@@ -27,6 +28,7 @@ import {
   shortDate,
   spacesByKeys,
   typesInSpace,
+  weekdayAt,
   weekdayNames,
   weekdaysFrom,
   withDates,
@@ -104,6 +106,24 @@ describe('buildMonthGrid', () => {
   test('every row is 7 long', () => {
     const grid = buildMonthGrid(2024, 1)
     expect(grid.length % 7).toBe(0)
+  })
+})
+
+describe('chunkWeeks', () => {
+  test('splits the days into rows of seven, in order', () => {
+    const days = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    expect(chunkWeeks(days)).toEqual([
+      [1, 2, 3, 4, 5, 6, 7],
+      [8, 9, 10, 11, 12, 13, 14],
+    ])
+  })
+})
+
+describe('weekdayAt', () => {
+  test('counts on from the week start, Monday being 0', () => {
+    expect(weekdayAt(0, 2)).toBe(2)
+    expect(weekdayAt(6, 0)).toBe(6)
+    expect(weekdayAt(6, 1)).toBe(0)
   })
 })
 

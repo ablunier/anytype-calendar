@@ -159,9 +159,15 @@ function snap(minute: number): number {
   return Math.round(minute / SNAP_MINUTES) * SNAP_MINUTES
 }
 
+/** `HH:MM` to minutes from midnight, or null when there is none, as in an emptied input. */
+export function parseMinutes(time: string): number | null {
+  const [hours, minutes] = time.split(':').map(Number)
+  return hours === undefined || minutes === undefined || Number.isNaN(hours) || Number.isNaN(minutes)
+    ? null
+    : hours * 60 + minutes
+}
+
 /** `HH:MM` to minutes from midnight; an absent time is midnight. */
 export function minutesOf(time: string | undefined): number {
-  if (time === undefined) return 0
-  const [hours = 0, minutes = 0] = time.split(':').map(Number)
-  return hours * 60 + minutes
+  return parseMinutes(time ?? '') ?? 0
 }

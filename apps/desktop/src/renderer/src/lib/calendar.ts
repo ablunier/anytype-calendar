@@ -73,7 +73,7 @@ export function weekdayNames(locale: string, style: 'short' | 'long'): string[] 
 }
 
 /** The weekday (Monday is 0) shown in `column` of a week that starts on `weekStart`. */
-function weekdayAt(weekStart: number, column: number): number {
+export function weekdayAt(weekStart: number, column: number): number {
   return (weekStart + column) % 7
 }
 
@@ -102,6 +102,13 @@ export function buildMonthGrid(year: number, month: number, weekStart = 0): Mont
       outside: date.getMonth() !== month,
     }
   })
+}
+
+/** A month grid's days as its rows. */
+export function chunkWeeks<T>(days: T[]): T[][] {
+  const weeks: T[][] = []
+  for (let i = 0; i < days.length; i += 7) weeks.push(days.slice(i, i + 7))
+  return weeks
 }
 
 /** `date` is `YYYY-MM-DD`. Counted in calendar days, so a change of clocks never shifts it. */
