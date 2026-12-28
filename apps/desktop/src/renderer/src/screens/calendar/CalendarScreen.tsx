@@ -20,6 +20,7 @@ import {
   spanCovers,
   spanDays,
 } from '@renderer/lib/events'
+import { isDetailHidden, latestDetail } from '@renderer/lib/open-detail'
 import { syncDetailText } from '@renderer/lib/sync-text'
 import { allHidden, visibleEvents } from '@renderer/lib/visibility'
 import type {
@@ -35,7 +36,7 @@ import type {
   SyncView,
 } from '@renderer/types'
 import type { EventsCreateRequest, EventsEditResult, EventsRescheduleRequest, EventsSetDoneRequest } from '@shared/ipc'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AgendaList } from './AgendaList'
 import { CalendarSidebar } from './CalendarSidebar'
@@ -205,35 +206,26 @@ export function CalendarScreen({
   const [focusedDay, setFocusedDay] = useState(firstFocusedDay)
   const [creating, setCreating] = useState<CalendarSlot | null>(null)
 
-  /* Reset during render rather than in an effect, so no frame draws the old span's selection on
-   * the new one. The toast is kept: it reports an edit, wherever the calendar has moved since. */
+  /* Both adjusted during render rather than in an effect, so no frame draws the old span's
+   * selection on the new one. The open event is kept as last seen, so its panel still shows an
+   * edit that took it out of the span: that is drawn while the write is in flight, and the span
+   * read after it no longer holds the object. The toast is kept across spans: it reports an
+   * edit, wherever the calendar has moved since. */
   const spanKey = `${span.kind}-${anchor}`
   const [shownSpanKey, setShownSpanKey] = useState(spanKey)
+  const latest = latestDetail(openDetail, events)
   if (spanKey !== shownSpanKey) {
     setShownSpanKey(spanKey)
     setDetail(null)
     setSelectedDate(null)
     setFocusedDay(firstFocusedDay())
     setCreating(null)
+  } else if (latest !== openDetail) {
+    setDetail(latest)
   }
 
-  /* An object whose source is hidden has gone from the grid, so its panel goes too. One the
-   * span no longer holds at all is a different case — moved out of it — and stays as opened. */
-  const detail =
-    openDetail?.kind === 'event' &&
-    (loadedEvents ?? []).some((event) => sameObject(event, openDetail.event)) &&
-    !(events ?? []).some((event) => sameObject(event, openDetail.event))
-      ? null
-      : openDetail
-
-  /* Kept up with the object as the span holds it, so its panel still shows an edit that took it
-   * out of the span: that is drawn while the write is in flight, and the span read after it no
-   * longer holds the object. */
-  useEffect(() => {
-    if (openDetail?.kind !== 'event') return
-    const latest = events?.find((event) => sameObject(event, openDetail.event))
-    if (latest && latest !== openDetail.event) setDetail({ kind: 'event', event: latest })
-  }, [events, openDetail])
+  // Only not drawn, rather than closed: showing the source again brings the panel back.
+  const detail = isDetailHidden(latest, loadedEvents, events) ? null : latest
 
   const openEvent = (event: CalendarEvent, date?: string): void => {
     if (date !== undefined) setSelectedDate(date)
@@ -499,10 +491,6 @@ export function CalendarScreen({
       {toast ? <Toast key={toast.id} message={toast.message} onDismiss={dismissToast} /> : null}
     </div>
   )
-}
-
-function sameObject(a: CalendarEvent, b: CalendarEvent): boolean {
-  return a.id === b.id && a.space === b.space
 }
 
 function labelFor(

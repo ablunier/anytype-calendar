@@ -80,7 +80,9 @@ Standard electron-vite three-process layout:
   (`parseTime`), and a `DateField`, which opens the sidebar's `MiniMonth` as a picker rather
   than `<input type="date">`, which draws in Chromium's locale and has no `gl`. Each writes as
   it is set, through the same reschedule as a drag. The panel keeps the object as last seen, so
-  one an edit took out of the span still shows its new dates, with a "Go to date" link.
+  one an edit took out of the span still shows its new dates, with a "Go to date" link:
+  `CalendarScreen` brings the open object up to date during render (`latestDetail`,
+  `lib/open-detail.ts`), and `DetailPanel` draws it as given.
   Feeds need nothing of Anytype: they are loaded from their cached copies at launch and read
   again right after the window opens, every 30 minutes and on focus (at most once per 30 s,
   `feeds/feeds-ipc.ts`), whether or not the session is connected, and leaving `connected`

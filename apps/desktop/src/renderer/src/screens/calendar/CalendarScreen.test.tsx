@@ -300,6 +300,18 @@ describe('CalendarScreen detail panel', () => {
     update({ hiddenSources: new Set([task.key]) })
     expect(eventPanel()).not.toBeInTheDocument()
   })
+
+  it('comes back, with the latest copy, when the source is shown again', async () => {
+    const { user, update } = renderCalendar()
+    await user.click(screen.getByRole('button', { name: 'Write the report' }))
+    const renamed = { ...report, title: 'Write the final report' }
+    update({ events: [renamed, minutes], hiddenSources: new Set([task.key]) })
+    expect(eventPanel()).not.toBeInTheDocument()
+    update({ events: [renamed, minutes] })
+    expect(
+      within(eventPanel() as HTMLElement).getByRole('heading', { name: 'Write the final report' }),
+    ).toBeInTheDocument()
+  })
 })
 
 describe('CalendarScreen with a timed range that ends at midnight', () => {
@@ -382,6 +394,13 @@ describe('CalendarScreen changing span', () => {
     update({ span: december, events: [] })
     expect(screen.queryByRole('complementary', { name: 'Day detail' })).not.toBeInTheDocument()
     expect(within(grid()).queryAllByRole('gridcell', { selected: true })).toEqual([])
+  })
+
+  it('closes the panel of an object that the new span holds too, in a newer copy', async () => {
+    const { user, update } = renderCalendar()
+    await user.click(screen.getByRole('button', { name: 'Write the report' }))
+    update({ span: december, events: [{ ...report, title: 'Write the final report', until: '2026-12-02' }] })
+    expect(eventPanel()).not.toBeInTheDocument()
   })
 })
 
