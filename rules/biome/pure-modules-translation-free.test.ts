@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { lintWithPlugin } from '../support/biome'
 
-const plugin = 'lib-translation-free'
+const plugin = 'pure-modules-translation-free'
 const lib = 'apps/desktop/src/renderer/src/lib'
 
 test('reports a pure lib/ module that reaches for translations', () => {

@@ -10,7 +10,7 @@ or {
   $source <: r"['\"](?:i18next|react-i18next|@renderer/i18n)(?:/.*)?['\"]",
   register_diagnostic(
     span=$source,
-    message="A pure lib/ module stays translation-free: return a shape (a SyncDetail, an Elapsed) and let a component or a lib/*-text.ts module turn it into copy. Convention: AGENTS.md (rules/biome/lib-translation-free.grit)",
+    message="A pure lib/ module stays translation-free: return a shape (a SyncDetail, an Elapsed) and let a component or a lib/*-text.ts module turn it into copy. Convention: AGENTS.md (rules/biome/pure-modules-translation-free.grit)",
     severity="error"
   )
 }

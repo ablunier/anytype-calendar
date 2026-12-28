@@ -71,7 +71,7 @@
     },
     {
       "includes": ["apps/desktop/src/renderer/src/lib/**", "!**/*.test.ts", "!**/*-text.ts"],
-      "plugins": ["./rules/biome/lib-translation-free.grit"]
+      "plugins": ["./rules/biome/pure-modules-translation-free.grit"]
     },
     {
       "includes": [
