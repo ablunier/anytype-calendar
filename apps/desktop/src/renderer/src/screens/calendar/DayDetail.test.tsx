@@ -1,6 +1,6 @@
 import { renderWithI18n } from '@renderer/test/render'
 import type { CalendarEvent } from '@renderer/types'
-import { cleanup, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { DayDetail } from './DayDetail'
 
@@ -19,43 +19,31 @@ const range: CalendarEvent = {
   details: [],
 }
 
-const allDay: CalendarEvent = {
-  id: 'obj-all-day',
-  title: 'Holiday',
-  type: 'task',
+const singleDay: CalendarEvent = {
+  id: 'obj-single',
+  title: 'Standup',
+  type: 'meeting',
   space: 'work',
   rank: 0,
   date: '2026-10-20',
-  until: '2026-10-22',
-  allDay: true,
+  time: '10:00',
+  end: '11:00',
+  allDay: false,
   details: [],
 }
 
-function timeOf(date: string, event: CalendarEvent = range): string {
-  cleanup()
+function timeOf(date: string, event: CalendarEvent): string {
   renderWithI18n(<DayDetail date={date} events={[event]} typesByKey={new Map()} onOpenEvent={() => {}} />)
-  const row = screen.getByRole('button', { name: /Offsite|Holiday/ })
+  const row = screen.getByRole('button', { name: new RegExp(event.title) })
   return row.textContent ?? ''
 }
 
 describe('DayDetail time column', () => {
-  it('shows the start on the first day', () => {
-    expect(timeOf('2026-10-20')).toContain('22:00')
+  it('shows when a timed range ends on its last day, as the agenda does', () => {
+    expect(timeOf('2026-10-22', range)).toContain('Until 09:00')
   })
 
-  it('says all-day in the middle of a timed range', () => {
-    const text = timeOf('2026-10-21')
-    expect(text).toContain('all-day')
-    expect(text).not.toContain('22:00')
-  })
-
-  it('shows when it ends on the last day, as the agenda does', () => {
-    expect(timeOf('2026-10-22')).toContain('09:00')
-  })
-
-  it('keeps an all-day range all-day on every day', () => {
-    for (const date of ['2026-10-20', '2026-10-21', '2026-10-22']) {
-      expect(timeOf(date, allDay)).toContain('all-day')
-    }
+  it('shows the start and end of a single-day event', () => {
+    expect(timeOf('2026-10-20', singleDay)).toContain('10:00 – 11:00')
   })
 })

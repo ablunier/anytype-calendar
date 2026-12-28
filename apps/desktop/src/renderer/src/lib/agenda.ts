@@ -61,11 +61,7 @@ export function buildAgenda(events: CalendarEvent[], span: AgendaSpan, today: st
   return days
 }
 
-/**
- * What the time column says for `event` on `date`. The agenda and the day panel both read it, so a
- * timed range reads the same in either: its start on the first day, "until" its end on the last,
- * all day in between.
- */
+/** Shared by the agenda and the day panel, so a timed range reads the same in both. */
 export function timeOn(event: CalendarEvent, date: string): AgendaTime {
   if (event.allDay || event.time === undefined) return { kind: 'all-day' }
   const until = lastDayOf(event)

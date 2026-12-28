@@ -1,6 +1,4 @@
 import { catBg, Icon } from '@renderer/components/ui'
-import { useTimeFormatValue } from '@renderer/hooks/TimeFormatContext'
-import { formatTime } from '@renderer/lib/calendar'
 import type { CategoryHue } from '@renderer/types'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -8,8 +6,7 @@ import { useTranslation } from 'react-i18next'
 export interface EventRowProps {
   title: string
   category: CategoryHue
-  time?: string
-  /** Drawn in the time column instead of `time`, already formatted. */
+  /** Already formatted. The row reads as all-day without it. */
   timeText?: string
   /** Widens the time column to fit a start and an end. */
   wideTime?: boolean
@@ -29,7 +26,6 @@ export interface EventRowProps {
 export function EventRow({
   title,
   category,
-  time,
   timeText,
   wideTime = false,
   note,
@@ -40,9 +36,7 @@ export function EventRow({
   selected = false,
   onClick,
 }: EventRowProps): React.JSX.Element {
-  const { t, i18n } = useTranslation()
-  const timeFormat = useTimeFormatValue()
-  const timed = timeText !== undefined || time !== undefined
+  const { t } = useTranslation()
   return (
     <button
       type="button"
@@ -58,10 +52,10 @@ export function EventRow({
         className={[
           'shrink-0 font-mono text-tiny tabular-nums',
           wideTime ? 'w-116' : 'w-64',
-          timed ? 'text-ink-secondary' : 'text-ink-tertiary',
+          timeText === undefined ? 'text-ink-tertiary' : 'text-ink-secondary',
         ].join(' ')}
       >
-        {timeText ?? (time ? formatTime(time, timeFormat, i18n.language) : t('calendar.eventRow.allDay'))}
+        {timeText ?? t('calendar.eventRow.allDay')}
       </span>
       <span aria-hidden className={['size-6 shrink-0 rounded-pill', catBg[category]].join(' ')} />
       <span className="flex min-w-0 flex-1 flex-col gap-2">
