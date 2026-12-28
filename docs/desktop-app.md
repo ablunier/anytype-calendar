@@ -189,8 +189,9 @@ Standard electron-vite three-process layout:
     offered by `CreateEventDialog`, and an open panel for a hidden object closes. The hidden keys
     (`typeSourceKey` / `querySourceKey` / `subscriptionKey`, never spaces) and whether the sidebar is collapsed are saved in
     the `calendarVisibility` section (`main/preferences/calendar-visibility.ts`), as are the spaces folded in the tree
-    (`collapsedSpaces`; folding only hides the rows, never the sources); keys no longer in the selection are
-    dropped on the next save. `useCalendarVisibility` and `useTheme` share `usePendingPushedState`: a change shows at once and is
+    (`collapsedSpaces`; folding only hides the rows, never the sources); keys no longer in the saved
+    selection, or of a removed subscription, are dropped on the next save. The check reads the selection
+    (`selectedSourceKeys`), not the synced sources, so nothing is forgotten before a schema sync. `useCalendarVisibility` and `useTheme` share `usePendingPushedState`: a change shows at once and is
     worked out from the latest value saved, so two toggles in a row both count whatever renders between them;
     a value main pushes replaces it, unless a save is still in flight (then it is the echo of an earlier one and the
     newer change stays). A save that fails is dropped and the pushed value shows again. The mini month follows the span on

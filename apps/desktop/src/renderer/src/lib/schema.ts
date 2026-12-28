@@ -213,13 +213,21 @@ export function isOnboarded(selection: SchemaSelectionSnapshot): boolean {
 }
 
 /**
- * Whether any chosen type or query is inside a chosen space, which is what main puts on the
- * calendar.
+ * The keys of the chosen types and queries inside a chosen space, which is what main puts on the
+ * calendar. Read from the Selection alone, so they are known before any schema sync.
  */
-export function tracksAnyType(selection: SchemaSelectionSnapshot): boolean {
-  if (selection.phase === 'unset') return false
+export function selectedSourceKeys(selection: SchemaSelectionSnapshot): string[] {
+  if (selection.phase === 'unset') return []
   const { spaceIds, types, queries } = selection.selection
-  return [...types, ...queries].some((choice) => spaceIds.includes(choice.spaceId))
+  const held = ({ spaceId }: { spaceId: string }): boolean => spaceIds.includes(spaceId)
+  return [
+    ...types.filter(held).map(({ spaceId, typeKey }) => typeSourceKey(spaceId, typeKey)),
+    ...queries.filter(held).map(({ spaceId, queryId }) => querySourceKey(spaceId, queryId)),
+  ]
+}
+
+export function tracksAnyType(selection: SchemaSelectionSnapshot): boolean {
+  return selectedSourceKeys(selection).length > 0
 }
 
 /**

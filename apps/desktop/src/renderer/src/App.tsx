@@ -26,6 +26,7 @@ import {
   hasNotGrantedSpaces,
   isOnboarded,
   schemaSelectionFor,
+  selectedSourceKeys,
   selectionFor,
   spacesFor,
   syncViewFor,
@@ -204,15 +205,15 @@ function App(): React.JSX.Element | null {
     showSpan(spanFor(view, switchDateFor(span, localDate(now)), weekStart, agendaDays))
   }
   const subscriptions = feedsFor(feeds, now)
-  /* Only keys of sources the calendar still holds are saved, so what the selection dropped,
-   * or a subscription removed, since stops being remembered. */
+  /* Only keys of what the saved Selection and the subscriptions still hold are saved. Not the
+   * synced sources: before a sync has been read there are none, and nothing would be kept. */
   const setSourcesShown = (keys: string[], shown: boolean): void =>
     updateVisibility(({ hidden, ...rest }) => ({
       ...rest,
-      hidden: prunedHidden(
-        withVisibility(new Set(hidden), keys, shown),
-        [...sources, ...subscriptions].map(({ key }) => key),
-      ),
+      hidden: prunedHidden(withVisibility(new Set(hidden), keys, shown), [
+        ...selectedSourceKeys(selection),
+        ...subscriptions.map(({ key }) => key),
+      ]),
     }))
   const toggleSpaceCollapsed = (spaceKey: string): void =>
     updateVisibility((current) => ({
