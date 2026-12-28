@@ -42,6 +42,7 @@ Run from the repo root. CI runs lint, typecheck, tests, `lint:arch`, the end-to-
 | Test layers, what goes where, and how to run each    | `docs/testing.md`                     |
 | Main process, IPC, renderer, screens, `lib/` modules | `docs/desktop-app.md`                 |
 | Anytype API v2 behaviour the adapters rely on        | `docs/anytype-api.md`                 |
+| Anytwo support: decisions, what it waits for, later  | `docs/anytwo.md`                      |
 | Release workflow and update checks                   | `docs/releasing.md`                   |
 | Version pins, `postinstall`, packaging               | `docs/deps-notes.md`                  |
 | Layering rules and their reasons                     | `.dependency-cruiser.cjs`             |

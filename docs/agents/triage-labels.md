@@ -13,3 +13,5 @@ The skills speak in terms of five canonical triage roles. This file maps those r
 When a skill mentions a role (e.g. "apply the AFK-ready triage label"), use the corresponding label string from this table.
 
 Edit the "Label in our tracker" column to match whatever vocabulary you actually use.
+
+One label is not a triage role: `blocked-upstream` marks an issue that waits for something Any has to release or decide. It goes beside the role's label, and the issue says what it waits for.
