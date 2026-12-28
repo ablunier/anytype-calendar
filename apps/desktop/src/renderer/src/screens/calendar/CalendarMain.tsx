@@ -82,82 +82,67 @@ export function CalendarMain({
     </Button>
   )
 
-  const selectDayOfMonth = (day: number): void => {
-    const cell = cells.find((candidate) => !candidate.outside && candidate.day === day)
-    if (cell) onSelectDay(cell.date)
-  }
-
   switch (area.kind) {
     case 'nothing-chosen':
       return (
-        <Centered>
-          <EmptyState
-            icon="sliders-horizontal"
-            title={t('calendar.chooseWhatGoesOn')}
-            description={t('calendar.chooseWhatGoesOnDescription')}
-            action={
-              <Button variant="secondary" size="sm" onClick={onOpenSettings}>
-                {t('calendar.openSettings')}
-              </Button>
-            }
-          />
-        </Centered>
+        <CenteredMessage
+          icon="sliders-horizontal"
+          title={t('calendar.chooseWhatGoesOn')}
+          description={t('calendar.chooseWhatGoesOnDescription')}
+          action={
+            <Button variant="secondary" size="sm" onClick={onOpenSettings}>
+              {t('calendar.openSettings')}
+            </Button>
+          }
+        />
       )
     case 'everything-hidden':
       return (
-        <Centered>
-          <EmptyState
-            icon="eye-off"
-            title={t('calendar.everythingHidden')}
-            description={t('calendar.everythingHiddenDescription')}
-            action={
-              <Button variant="secondary" size="sm" iconLeft="eye" onClick={onShowAll}>
-                {t('calendar.showAll')}
-              </Button>
-            }
-          />
-        </Centered>
+        <CenteredMessage
+          icon="eye-off"
+          title={t('calendar.everythingHidden')}
+          description={t('calendar.everythingHiddenDescription')}
+          action={
+            <Button variant="secondary" size="sm" iconLeft="eye" onClick={onShowAll}>
+              {t('calendar.showAll')}
+            </Button>
+          }
+        />
       )
     case 'read-failed':
       return (
-        <Centered>
-          <EmptyState
-            icon="circle-alert"
-            title={t('calendar.couldntRead', { span: label })}
-            description={syncDetailText(t, area.detail)}
-            action={
-              <Button variant="secondary" size="sm" iconLeft="refresh-cw" onClick={onReread}>
-                {t('common.tryAgain')}
-              </Button>
-            }
-          />
-        </Centered>
+        <CenteredMessage
+          icon="circle-alert"
+          title={t('calendar.couldntRead', { span: label })}
+          description={syncDetailText(t, area.detail)}
+          action={
+            <Button variant="secondary" size="sm" iconLeft="refresh-cw" onClick={onReread}>
+              {t('common.tryAgain')}
+            </Button>
+          }
+        />
       )
     case 'empty-month':
       return (
-        <Centered>
-          <EmptyState
-            icon="calendar-days"
-            title={t('calendar.nothingDated', { span: label })}
-            description={t('calendar.nothingDatedDescription')}
-            action={backToToday}
-          />
-        </Centered>
+        <CenteredMessage
+          icon="calendar-days"
+          title={t('calendar.nothingDated', { span: label })}
+          description={t('calendar.nothingDatedDescription')}
+          action={backToToday}
+        />
       )
     case 'empty-agenda':
       return (
-        <Centered>
-          <EmptyState
-            icon="list"
-            title={
-              anchor === today
-                ? t('calendar.agenda.nothingSoon', { count: agendaWeeks })
-                : t('calendar.agenda.nothingIn', { span: label })
-            }
-            description={t('calendar.agenda.nothingDescription', { count: agendaWeeks })}
-            action={backToToday}
-          />
-        </Centered>
+        <CenteredMessage
+          icon="list"
+          title={
+            anchor === today
+              ? t('calendar.agenda.nothingSoon', { count: agendaWeeks })
+              : t('calendar.agenda.nothingIn', { span: label })
+          }
+          description={t('calendar.agenda.nothingDescription', { count: agendaWeeks })}
+          action={backToToday}
+        />
       )
     case 'agenda-pending':
       return null
@@ -186,7 +171,7 @@ export function CalendarMain({
           selectedDate={selectedDate}
           focusedDay={focusedDay}
           onFocusDay={onFocusDay}
-          onSelectDay={selectDayOfMonth}
+          onSelectDay={onSelectDay}
           onOpenEvent={onOpenEvent}
           drag={drag}
           onCreate={(date) => onCreate({ date, minute: null })}
@@ -211,6 +196,10 @@ export function CalendarMain({
   }
 }
 
-function Centered({ children }: { children: React.ReactNode }): React.JSX.Element {
-  return <div className="flex flex-1 items-center justify-center">{children}</div>
+function CenteredMessage(props: React.ComponentProps<typeof EmptyState>): React.JSX.Element {
+  return (
+    <div className="flex flex-1 items-center justify-center">
+      <EmptyState {...props} />
+    </div>
+  )
 }

@@ -33,7 +33,7 @@ function Harness({ events = [], onCreate = () => {}, onOpenEvent = () => {} }: H
         selectedDate={selected}
         focusedDay={focusedDay}
         onFocusDay={setFocusedDay}
-        onSelectDay={(day) => setSelected(isoDate(YEAR, MONTH, day))}
+        onSelectDay={setSelected}
         onOpenEvent={onOpenEvent}
         onCreate={onCreate}
         drag={null}
