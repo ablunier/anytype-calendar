@@ -10,15 +10,7 @@ import {
   rangeLabel,
   spacesByKeys,
 } from '@renderer/lib/calendar'
-import { createProblemText, editProblemText, readOnlyText } from '@renderer/lib/edit-text'
-import {
-  anchorOf,
-  createRequestFor,
-  moveRequestFor,
-  resizeRequestFor,
-  setDoneRequestFor,
-  spanDays,
-} from '@renderer/lib/events'
+import { anchorOf, spanDays } from '@renderer/lib/events'
 import { mainAreaFor } from '@renderer/lib/main-area'
 import { isDetailHidden, latestDetail } from '@renderer/lib/open-detail'
 import { allHidden, visibleEvents } from '@renderer/lib/visibility'
@@ -30,12 +22,10 @@ import type {
   CalendarView,
   Collection,
   DetailTarget,
-  EditAccess,
   Space,
   SyncView,
 } from '@renderer/types'
-import type { EventsCreateRequest, EventsEditResult, EventsRescheduleRequest, EventsSetDoneRequest } from '@shared/ipc'
-import { useCallback, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CalendarMain } from './CalendarMain'
 import { CalendarSidebar } from './CalendarSidebar'
@@ -44,6 +34,7 @@ import { CreateEventDialog } from './CreateEventDialog'
 import { DateNavigator } from './DateNavigator'
 import { DetailPanel } from './DetailPanel'
 import { useCalendarDrag } from './useCalendarDrag'
+import { type CalendarEditRequests, useCalendarEdits } from './useCalendarEdits'
 
 export interface CalendarReading {
   /** What is on screen, which main holds: a month, a week, a day or an agenda. */
@@ -97,15 +88,11 @@ export interface CalendarAppearance {
   onToggleTheme: () => void
 }
 
-export interface CalendarEditing {
-  editAccess: EditAccess
+export interface CalendarEditing extends CalendarEditRequests {
   /** The types a new object can be created as. */
   creatableTypes: CalendarSource[]
   /** By space key, the collections a new object can be added to. */
   collectionsBySpace: Map<string, Collection[]>
-  onReschedule: (request: EventsRescheduleRequest) => Promise<EventsEditResult>
-  onCreate: (request: EventsCreateRequest) => Promise<EventsEditResult>
-  onSetDone: (request: EventsSetDoneRequest) => Promise<EventsEditResult>
 }
 
 /** Each asks for another span. */
@@ -165,7 +152,7 @@ export function CalendarScreen({
   },
   clock: { today, nowMinute },
   appearance: { theme, showWeekNumbers, weekStart, onToggleTheme },
-  editing: { editAccess, creatableTypes, collectionsBySpace, onReschedule, onCreate, onSetDone },
+  editing: { creatableTypes, collectionsBySpace, ...editRequests },
   navigation: { onSelectDate, onView, onPrev, onNext, onToday },
   update,
   onOpenSettings,
@@ -218,8 +205,7 @@ export function CalendarScreen({
   /* Both adjusted during render rather than in an effect, so no frame draws the old span's
    * selection on the new one. The open event is kept as last seen, so its panel still shows an
    * edit that took it out of the span: that is drawn while the write is in flight, and the span
-   * read after it no longer holds the object. The toast is kept across spans: it reports an
-   * edit, wherever the calendar has moved since. */
+   * read after it no longer holds the object. */
   const spanKey = `${span.kind}-${anchor}`
   const [shownSpanKey, setShownSpanKey] = useState(spanKey)
   const latest = latestDetail(openDetail, events)
@@ -246,41 +232,15 @@ export function CalendarScreen({
     setDetail({ kind: 'day', date })
   }
 
-  const [toast, setToast] = useState<{ id: number; message: string } | null>(null)
-  const readOnly = readOnlyText(t, editAccess)
-  const canEdit = readOnly === null
+  const edits = useCalendarEdits(editRequests)
+  const canEdit = edits.readOnlyReason === null
 
-  const say = (message: string): void => setToast((last) => ({ id: (last?.id ?? 0) + 1, message }))
-  const dismissToast = useCallback(() => setToast(null), [])
-
-  /** Resolves whether the edit landed, having said what went wrong; `problemText` is null when nothing did. */
-  const edit = async (
-    request: Promise<EventsEditResult>,
-    problemText = (result: EventsEditResult) => editProblemText(t, result),
-  ): Promise<boolean> => {
-    let result: EventsEditResult
-    try {
-      result = await request
-    } catch {
-      result = { ok: false, failure: 'unreachable' }
-    }
-    const problem = problemText(result)
-    if (problem !== null) say(problem)
-    return result.ok
-  }
-
-  const moveEvent = (event: CalendarEvent, slot: CalendarSlot): void => {
-    void edit(onReschedule(moveRequestFor(event, slot)))
-  }
-  const resizeEvent = (event: CalendarEvent, slot: CalendarSlot): void => {
-    void edit(onReschedule(resizeRequestFor(event, slot)))
-  }
   /* Held here rather than by a grid: a drag that lands on a grid need not start in it. */
-  const drag = useCalendarDrag({ onMove: moveEvent, onResize: resizeEvent })
+  const drag = useCalendarDrag({ onMove: edits.move, onResize: edits.resize })
   const askToCreate = (slot: CalendarSlot): void => {
-    if (readOnly !== null) say(readOnly)
+    if (edits.readOnlyReason !== null) edits.say(edits.readOnlyReason)
     else if (creatable.length === 0) {
-      say(t(creatableTypes.length === 0 ? 'calendar.edit.noTypes' : 'calendar.edit.typesHidden'))
+      edits.say(t(creatableTypes.length === 0 ? 'calendar.edit.noTypes' : 'calendar.edit.typesHidden'))
     } else setCreating(slot)
   }
 
@@ -372,13 +332,13 @@ export function CalendarScreen({
             events={events ?? []}
             typesByKey={typesByKey}
             spacesByKey={spacesByKey}
-            readOnlyReason={readOnly}
+            readOnlyReason={edits.readOnlyReason}
             picker={{ today, weekStart, showWeekNumbers }}
             shownDays={shown}
             onClose={() => setDetail(null)}
             onOpenEvent={openEvent}
-            onSetDone={(event, done) => void edit(onSetDone(setDoneRequestFor(event, done)))}
-            onReschedule={(request) => void edit(onReschedule(request))}
+            onSetDone={edits.setDone}
+            onReschedule={edits.reschedule}
             onGoToDate={onSelectDate}
           />
         ) : null}
@@ -392,15 +352,11 @@ export function CalendarScreen({
           collectionsBySpace={collectionsBySpace}
           // A create cancelled while pending still calls this: it may close only its own dialog, not a later one.
           onClose={() => setCreating((open) => (open === creating ? null : open))}
-          onCreate={(type, name, slot, collectionId) =>
-            edit(onCreate(createRequestFor(type, name, slot, collectionId)), (result) =>
-              createProblemText(t, name, result),
-            )
-          }
+          onCreate={edits.create}
         />
       ) : null}
 
-      {toast ? <Toast key={toast.id} message={toast.message} onDismiss={dismissToast} /> : null}
+      {edits.toast ? <Toast key={edits.toast.id} message={edits.toast.message} onDismiss={edits.dismissToast} /> : null}
     </div>
   )
 }
