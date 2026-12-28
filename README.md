@@ -24,7 +24,7 @@ a `Meeting` with a start and an end, and a `Note` with a creation date all show 
 place. Your data stays in Anytype and is never copied anywhere else.
 
 > [!NOTE]
-> The app is in **beta** (`1.0.0-beta.3`). It uses Anytype's pre-release local API v2, so
+> The app is in **beta** (`1.0.0-beta.4`). It uses Anytype's pre-release local API v2, so
 > it needs an Anytype desktop release recent enough to serve that API.
 
 ## Features
@@ -32,8 +32,9 @@ place. Your data stays in Anytype and is never copied anywhere else.
 - **Your Anytype on a calendar.** Choose which spaces, object types and queries (Anytype
   "sets") to show, and which date property of each type places it on the grid. A type with
   both a start and an end property is drawn as one bar across the days it covers.
-- **Month, week and day views.** Objects with a time sit on the hour grid. Dates without a
-  time show as all-day. Times use your computer's time zone.
+- **Month, week, day and agenda views.** Objects with a time sit on the hour grid. Dates without a
+  time show as all-day. The agenda lists the coming weeks, as many as you choose. Times use your
+  computer's time zone.
 - **Editing**, with a read/write key: drag an object to move it, double-click a day or an
   hour to create one, and tick it done or change its dates from the detail panel.
 - **Colours from Anytype.** An object takes its type's colour, or the colour of the option
