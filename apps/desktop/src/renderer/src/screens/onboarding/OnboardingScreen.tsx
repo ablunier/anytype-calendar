@@ -117,25 +117,16 @@ function Picker({ spaces, hasNotGrantedSpaces, types, initial, onContinue, onSki
   const selection = useSourceSelection(types, initial)
   const chosenSpaces = spaces.filter((space) => selection.spaceKeys.includes(space.key))
   const chosenQueries = selection.activeTypes.filter((type) => type.query !== undefined).length
-  const card = (type: CalendarSource): React.JSX.Element => {
-    const mapping = selection.mappingFor(type)
-    return (
-      <TypeCard
-        key={type.key}
-        type={type}
-        checked={selection.typeKeys.includes(type.key)}
-        from={mapping.from}
-        to={mapping.to}
-        includesTime={mapping.includesTime}
-        view={mapping.view}
-        onToggle={() => selection.toggleType(type.key)}
-        onFromChange={(value) => selection.setFrom(type.key, value)}
-        onToChange={(value) => selection.setTo(type.key, value)}
-        onIncludesTimeChange={(value) => selection.setIncludesTime(type.key, value)}
-        onViewChange={(value) => selection.setView(type.key, value)}
-      />
-    )
-  }
+  const card = (type: CalendarSource): React.JSX.Element => (
+    <TypeCard
+      key={type.key}
+      type={type}
+      checked={selection.typeKeys.includes(type.key)}
+      mapping={selection.mappingFor(type)}
+      onToggle={() => selection.toggleType(type.key)}
+      onChange={(change) => selection.changeSource(type.key, change)}
+    />
+  )
 
   return (
     <>

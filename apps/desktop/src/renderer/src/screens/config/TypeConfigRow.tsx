@@ -1,20 +1,19 @@
 import { TypeTile } from '@renderer/components/app/TypeTile'
 import { Button, Checkbox } from '@renderer/components/ui'
 import { dateLabel } from '@renderer/lib/calendar'
-import type { CalendarSource, DateMapping } from '@renderer/types'
+import type { CalendarSource, DateMapping, SourceChange } from '@renderer/types'
 import type { TFunction } from 'i18next'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TypeSettingsDialog, type TypeSettingsDialogProps } from './TypeSettingsDialog'
+import { TypeSettingsDialog } from './TypeSettingsDialog'
 
-export type TypeSettingsHandlers = Omit<TypeSettingsDialogProps, 'type' | 'open' | 'mapping' | 'onClose'>
-
-export interface TypeConfigRowProps extends TypeSettingsHandlers {
+export interface TypeConfigRowProps {
   type: CalendarSource
   checked: boolean
   mapping: DateMapping
   last: boolean
   onToggle: () => void
+  onChange: (change: SourceChange) => void
 }
 
 /**
@@ -27,7 +26,7 @@ export function TypeConfigRow({
   mapping,
   last,
   onToggle,
-  ...handlers
+  onChange,
 }: TypeConfigRowProps): React.JSX.Element {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
@@ -68,7 +67,13 @@ export function TypeConfigRow({
       >
         {t('config.customizeType')}
       </Button>
-      <TypeSettingsDialog type={type} open={open} mapping={mapping} onClose={() => setOpen(false)} {...handlers} />
+      <TypeSettingsDialog
+        type={type}
+        open={open}
+        mapping={mapping}
+        onClose={() => setOpen(false)}
+        onChange={onChange}
+      />
     </div>
   )
 }

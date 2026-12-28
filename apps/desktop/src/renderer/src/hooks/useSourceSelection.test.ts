@@ -62,14 +62,21 @@ describe('useSourceSelection', () => {
 
   it('clears To when From is set to the date To names', () => {
     const { result } = renderSelection([TASK], { ...NOTHING_PICKED, dates: { 'sp_1:task': RANGE } })
-    act(() => result.current.setFrom('sp_1:task', 'end_date'))
+    act(() => result.current.changeSource('sp_1:task', { from: 'end_date' }))
     expect(result.current.mappingFor(TASK)).toMatchObject({ from: 'end_date', to: null })
   })
 
   it('keeps To when From is set to another date', () => {
     const { result } = renderSelection([TASK], { ...NOTHING_PICKED, dates: { 'sp_1:task': RANGE } })
-    act(() => result.current.setFrom('sp_1:task', 'due_date'))
+    act(() => result.current.changeSource('sp_1:task', { from: 'due_date' }))
     expect(result.current.mappingFor(TASK)).toMatchObject({ from: 'due_date', to: 'end_date' })
+  })
+
+  it('changes only what it is given, on top of the earlier changes', () => {
+    const { result } = renderSelection([TASK])
+    act(() => result.current.changeSource('sp_1:task', { includesTime: true }))
+    act(() => result.current.changeSource('sp_1:task', { to: 'end_date' }))
+    expect(result.current.mappingFor(TASK)).toEqual({ ...RANGE, from: 'due_date', includesTime: true })
   })
 
   it('counts as active only the selected types inside a selected space', () => {

@@ -1,22 +1,15 @@
 import { TypeTile } from '@renderer/components/app/TypeTile'
 import { Checkbox, Select } from '@renderer/components/ui'
 import { dateOptions, viewOptions } from '@renderer/lib/calendar'
-import type { CalendarSource } from '@renderer/types'
+import type { CalendarSource, DateMapping, SourceChange } from '@renderer/types'
 import { useTranslation } from 'react-i18next'
 
 export interface TypeCardProps {
   type: CalendarSource
   checked: boolean
-  from: string
-  to: string | null
-  includesTime: boolean
-  /** A query's view; null for its first. Unused for a type. */
-  view: string | null
+  mapping: DateMapping
   onToggle: () => void
-  onFromChange: (value: string) => void
-  onToChange: (value: string | null) => void
-  onIncludesTimeChange: (value: boolean) => void
-  onViewChange: (value: string) => void
+  onChange: (change: SourceChange) => void
 }
 
 /**
@@ -27,15 +20,9 @@ export interface TypeCardProps {
 export function TypeCard({
   type,
   checked,
-  from,
-  to,
-  includesTime,
-  view,
+  mapping: { from, to, includesTime, view },
   onToggle,
-  onFromChange,
-  onToChange,
-  onIncludesTimeChange,
-  onViewChange,
+  onChange,
 }: TypeCardProps): React.JSX.Element {
   const { t } = useTranslation()
   /** An empty value can never be a property key. */
@@ -72,7 +59,7 @@ export function TypeCard({
               label={t('common.view')}
               options={viewOptions(type)}
               value={view ?? type.query.views[0]?.key ?? ''}
-              onChange={onViewChange}
+              onChange={(view) => onChange({ view })}
             />
           ) : null}
           <div className="grid grid-cols-2 gap-8">
@@ -81,19 +68,19 @@ export function TypeCard({
               label={t('common.fromDate')}
               options={dateOptions(type)}
               value={from}
-              onChange={onFromChange}
+              onChange={(from) => onChange({ from })}
             />
             <Select
               size="sm"
               label={t('common.toDateOptional')}
               options={[none, ...dateOptions(type).filter((option) => option.value !== from)]}
               value={to ?? none.value}
-              onChange={(value) => onToChange(value === none.value ? null : value)}
+              onChange={(value) => onChange({ to: value === none.value ? null : value })}
             />
           </div>
           <Checkbox
             checked={includesTime}
-            onChange={onIncludesTimeChange}
+            onChange={(includesTime) => onChange({ includesTime })}
             label={t('onboarding.typeCard.includesTime')}
             description={t('onboarding.typeCard.includesTimeDescription')}
           />
