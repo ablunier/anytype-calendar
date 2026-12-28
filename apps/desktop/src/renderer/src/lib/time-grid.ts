@@ -161,10 +161,9 @@ function snap(minute: number): number {
 
 /** `HH:MM` to minutes from midnight, or null when there is none, as in an emptied input. */
 export function parseMinutes(time: string): number | null {
-  const [hours, minutes] = time.split(':').map(Number)
-  return hours === undefined || minutes === undefined || Number.isNaN(hours) || Number.isNaN(minutes)
-    ? null
-    : hours * 60 + minutes
+  const [hours = Number.NaN, minutes = Number.NaN] = time.split(':').map(Number)
+  const total = hours * 60 + minutes
+  return Number.isNaN(total) ? null : total
 }
 
 /** `HH:MM` to minutes from midnight; an absent time is midnight. */
