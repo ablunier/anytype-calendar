@@ -92,4 +92,48 @@ describe('DateField', () => {
     expect(button).toHaveAttribute('aria-expanded', 'false')
     expect(onChange).not.toHaveBeenCalled()
   })
+
+  it('moves through its month with the arrow keys, picks with Enter and closes on Escape from a day', async () => {
+    const { user, button, onChange } = renderDateField()
+    await user.click(button)
+    await user.tab()
+    await user.tab()
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'November 10, 2026' })).toHaveFocus()
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'Elsewhere' })).toHaveFocus()
+
+    await user.tab({ shift: true })
+    await user.keyboard('{End}{ArrowRight}{Escape}')
+    expect(screen.queryByRole('dialog', { name: 'Due date' })).not.toBeInTheDocument()
+    expect(button).toHaveFocus()
+    expect(onChange).not.toHaveBeenCalled()
+
+    await user.click(button)
+    screen.getByRole('button', { name: 'November 10, 2026' }).focus()
+    await user.keyboard('{ArrowDown}{Enter}')
+    expect(onChange).toHaveBeenCalledExactlyOnceWith('2026-11-17')
+    expect(button).toHaveFocus()
+  })
+
+  it('cannot reach or pick a day before the minimum with the keys', async () => {
+    const onChange = vi.fn()
+    const { user } = renderWithI18n(
+      <DateField
+        value="2026-11-10"
+        min="2026-11-09"
+        label="Due date"
+        today="2026-11-06"
+        weekStart={1}
+        showWeekNumbers={false}
+        onChange={onChange}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Due date: November 10, 2026' }))
+    screen.getByRole('button', { name: 'November 10, 2026' }).focus()
+    await user.keyboard('{ArrowUp}')
+    expect(screen.getByRole('button', { name: 'November 9, 2026' })).toHaveFocus()
+    await user.keyboard('{ArrowLeft}{Enter}')
+    expect(onChange).toHaveBeenCalledExactlyOnceWith('2026-11-09')
+  })
 })

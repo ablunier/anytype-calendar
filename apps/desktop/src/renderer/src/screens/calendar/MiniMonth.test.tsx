@@ -20,6 +20,8 @@ function renderMiniMonth() {
   return { ...view, onSelectDate, grid: screen.getByRole('grid', { name: 'November 2026' }) }
 }
 
+const day = (name: string): HTMLElement => screen.getByRole('button', { name })
+
 describe('MiniMonth', () => {
   it('is a table whose columns are named by weekday, though it shows two letters of each', () => {
     const { grid } = renderMiniMonth()
@@ -71,5 +73,84 @@ describe('MiniMonth', () => {
     const { user } = renderMiniMonth()
     await user.click(screen.getByRole('button', { name: 'Next month' }))
     expect(screen.getByRole('grid', { name: 'December 2026' })).toBeInTheDocument()
+  })
+
+  it('is one tab stop, on the first chosen day', async () => {
+    const { user } = renderMiniMonth()
+    await user.tab()
+    await user.tab()
+    await user.tab()
+    expect(day('November 9, 2026')).toHaveFocus()
+    await user.tab()
+    expect(document.body).toHaveFocus()
+  })
+
+  it('moves by day and by week with the arrows, and to the ends of the month with Home and End', async () => {
+    const { user } = renderMiniMonth()
+    day('November 9, 2026').focus()
+
+    await user.keyboard('{ArrowRight}')
+    expect(day('November 10, 2026')).toHaveFocus()
+    await user.keyboard('{ArrowDown}')
+    expect(day('November 17, 2026')).toHaveFocus()
+    await user.keyboard('{ArrowLeft}')
+    expect(day('November 16, 2026')).toHaveFocus()
+    await user.keyboard('{ArrowUp}')
+    expect(day('November 9, 2026')).toHaveFocus()
+    await user.keyboard('{End}')
+    expect(day('November 30, 2026')).toHaveFocus()
+    // The first of the month is before the minimum.
+    await user.keyboard('{Home}')
+    expect(day('November 5, 2026')).toHaveFocus()
+    expect(day('November 5, 2026')).toHaveAttribute('tabindex', '0')
+    expect(day('November 9, 2026')).toHaveAttribute('tabindex', '-1')
+  })
+
+  it('shows the next or previous month when the arrows pass the edge, with focus on that day', async () => {
+    const { user } = renderMiniMonth()
+    day('November 9, 2026').focus()
+    await user.keyboard('{End}{ArrowRight}')
+    expect(screen.getByRole('grid', { name: 'December 2026' })).toBeInTheDocument()
+    expect(day('December 1, 2026')).toHaveFocus()
+
+    await user.keyboard('{ArrowUp}')
+    expect(screen.getByRole('grid', { name: 'November 2026' })).toBeInTheDocument()
+    expect(day('November 24, 2026')).toHaveFocus()
+
+    await user.keyboard('{ArrowDown}')
+    expect(screen.getByRole('grid', { name: 'December 2026' })).toBeInTheDocument()
+    expect(day('December 1, 2026')).toHaveFocus()
+  })
+
+  it('keeps the tab stop on a day just picked, and moves it to the chosen days when they change from outside', async () => {
+    const { user, rerender, onSelectDate } = renderMiniMonth()
+    const rerenderOn = (opensOn: string, first: string, last: string): void =>
+      rerender(
+        <MiniMonth
+          label="Pick a day"
+          opensOn={opensOn}
+          marked={{ first, last }}
+          today="2026-11-11"
+          weekStart={0}
+          showWeekNumbers={false}
+          onSelectDate={onSelectDate}
+        />,
+      )
+
+    // A month span opens on its 1st, not on the day picked in it.
+    await user.click(day('November 20, 2026'))
+    rerenderOn('2026-11-01', '2026-11-01', '2026-11-30')
+    expect(day('November 20, 2026')).toHaveFocus()
+    expect(day('November 20, 2026')).toHaveAttribute('tabindex', '0')
+
+    rerenderOn('2026-11-02', '2026-11-02', '2026-11-08')
+    expect(day('November 2, 2026')).toHaveAttribute('tabindex', '0')
+  })
+
+  it('keeps a tab stop in the month its buttons step to', async () => {
+    const { user } = renderMiniMonth()
+    await user.click(screen.getByRole('button', { name: 'Next month' }))
+    await user.tab()
+    expect(day('December 1, 2026')).toHaveFocus()
   })
 })

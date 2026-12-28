@@ -1,8 +1,16 @@
 import { IconButton } from '@renderer/components/ui'
-import { buildMonthGrid, isoWeekNumber, longDate, monthLabel, weekdaysFrom } from '@renderer/lib/calendar'
+import {
+  addDays,
+  buildMonthGrid,
+  isoDate,
+  isoWeekNumber,
+  longDate,
+  monthLabel,
+  weekdaysFrom,
+} from '@renderer/lib/calendar'
 import { shiftSpan } from '@renderer/lib/events'
 import type { CalendarMonth } from '@renderer/types'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 export interface MiniMonthProps {
@@ -26,6 +34,9 @@ export interface MiniMonthProps {
  * arrows step through months on their own, and it goes back to the month of `opensOn` when
  * that changes. It is not keyed for that, so a day just picked keeps focus. It marks no day
  * that holds objects, which would mean reading months that are not on screen.
+ *
+ * Its days are one tab stop, and the arrow keys move between them, on into the next or
+ * previous month.
  */
 export function MiniMonth({
   label,
@@ -39,16 +50,44 @@ export function MiniMonth({
 }: MiniMonthProps): React.JSX.Element {
   const { t, i18n } = useTranslation()
   const [shown, setShown] = useState<CalendarMonth>(() => monthOfDate(opensOn))
+  /** The day focus was last on. */
+  const [cursor, setCursor] = useState<string | null>(null)
   const [shownFor, setShownFor] = useState(opensOn)
   if (opensOn !== shownFor) {
     setShownFor(opensOn)
     setShown(monthOfDate(opensOn))
+    // A day just picked is among the chosen ones, so it keeps the tab stop.
+    if (cursor !== null && (cursor < first || cursor > last)) setCursor(null)
   }
 
-  const weeks = chunkWeeks(buildMonthGrid(shown.year, shown.month, weekStart))
+  const table = useRef<HTMLTableElement>(null)
+  const refocus = useRef(false)
+
+  useEffect(() => {
+    if (!refocus.current) return
+    refocus.current = false
+    table.current?.querySelector<HTMLElement>(`[data-date="${cursor}"]`)?.focus()
+  }, [cursor])
+
+  const cells = buildMonthGrid(shown.year, shown.month, weekStart)
+  const weeks = chunkWeeks(cells)
+  const pickable = cells.filter((cell) => !cell.outside && (min === undefined || cell.date >= min))
+  const tabStop =
+    [cursor, first, today].find((date) => pickable.some((cell) => cell.date === date)) ?? pickable[0]?.date
   const step = (delta: number): void => {
     const next = shiftSpan({ kind: 'month', ...shown }, delta)
     if (next.kind === 'month') setShown({ year: next.year, month: next.month })
+  }
+
+  const handleKeyDown = (event: React.KeyboardEvent, from: string): void => {
+    const target = dayMovedTo(event.key, from)
+    if (target === null) return
+    event.preventDefault()
+    const to = min !== undefined && target < min ? min : target
+    if (to === from) return
+    refocus.current = true
+    setCursor(to)
+    setShown(monthOfDate(to))
   }
 
   return (
@@ -62,6 +101,7 @@ export function MiniMonth({
       </div>
 
       <table
+        ref={table}
         // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: ARIA in HTML allows role="grid" on a table, as the APG's date pickers use it.
         role="grid"
         aria-label={monthLabel(shown.year, shown.month, i18n.language)}
@@ -109,6 +149,10 @@ export function MiniMonth({
                       type="button"
                       aria-label={longDate(date, i18n.language)}
                       aria-current={isToday ? 'date' : undefined}
+                      tabIndex={date === tabStop ? 0 : -1}
+                      data-date={date}
+                      onFocus={() => setCursor(date)}
+                      onKeyDown={(event) => handleKeyDown(event, date)}
                       disabled={disabled}
                       onClick={() => onSelectDate(date)}
                       className={[
@@ -136,6 +180,27 @@ export function MiniMonth({
       </table>
     </section>
   )
+}
+
+/** Null for a key that moves nowhere. Home and End are the month's ends, as in the month grid. */
+function dayMovedTo(key: string, from: string): string | null {
+  const { year, month } = monthOfDate(from)
+  switch (key) {
+    case 'ArrowRight':
+      return addDays(from, 1)
+    case 'ArrowLeft':
+      return addDays(from, -1)
+    case 'ArrowDown':
+      return addDays(from, 7)
+    case 'ArrowUp':
+      return addDays(from, -7)
+    case 'Home':
+      return isoDate(year, month, 1)
+    case 'End':
+      return isoDate(year, month, new Date(year, month + 1, 0).getDate())
+    default:
+      return null
+  }
 }
 
 function monthOfDate(date: string): CalendarMonth {
