@@ -53,7 +53,7 @@ export function buildAgenda(events: CalendarEvent[], span: AgendaSpan, today: st
     const rows = events
       .filter((event) => event.date <= date && date <= lastDayOf(event))
       .map((event) => rowFor(event, date, today, nowMinute))
-      .sort(compareRows)
+      .sort((a, b) => compareOnDate(date)(a.event, b.event))
     const isToday = date === today
     if (rows.length === 0 && !isToday) continue
     days.push({ date, isToday, rows, nowBefore: isToday ? nowBeforeIn(rows, nowMinute) : null })
@@ -93,22 +93,22 @@ function endedBy(event: CalendarEvent, today: string, nowMinute: number): boolea
 
 /**
  * All-day rows first, then the rest by the minute they start the day at — a range carried over
- * from an earlier day has started at midnight — then by name.
+ * from an earlier day has started at midnight — then by name. The agenda and the day panel both
+ * list a day in this order, so it lives here once.
  */
-function compareRows(a: AgendaRow, b: AgendaRow): number {
-  return (
-    startMinute(a) - startMinute(b) ||
-    a.event.title.localeCompare(b.event.title) ||
-    a.event.id.localeCompare(b.event.id)
-  )
+export function compareOnDate(date: string): (a: CalendarEvent, b: CalendarEvent) => number {
+  return (a, b) =>
+    startMinute(timeOn(a, date)) - startMinute(timeOn(b, date)) ||
+    a.title.localeCompare(b.title) ||
+    a.id.localeCompare(b.id)
 }
 
-function startMinute({ time }: AgendaRow): number {
+function startMinute(time: AgendaTime): number {
   return time.kind === 'all-day' ? -1 : time.kind === 'until' ? 0 : minutesOf(time.start)
 }
 
 function nowBeforeIn(rows: AgendaRow[], nowMinute: number): number | null {
   if (!rows.some(({ time }) => time.kind !== 'all-day')) return null
-  const next = rows.findIndex((row) => startMinute(row) > nowMinute)
+  const next = rows.findIndex((row) => startMinute(row.time) > nowMinute)
   return next === -1 ? rows.length : next
 }
