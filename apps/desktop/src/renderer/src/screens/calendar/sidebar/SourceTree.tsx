@@ -1,10 +1,10 @@
 import { SpaceMonogram } from '@renderer/components/app/SpaceMonogram'
 import { catBg, catText, Icon } from '@renderer/components/ui'
 import { queriesInSpace, typesInSpace } from '@renderer/lib/calendar'
+import { type SourceVisibility, visibilityOf } from '@renderer/screens/calendar/visibility'
 import type { CalendarSource, CalendarSubscription, CategoryHue, Space } from '@renderer/types'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type SourceVisibility, visibilityOf } from './visibility'
 
 export interface SourceTreeProps {
   /** In the order Settings lists them. A space none of whose sources are chosen is left out. */

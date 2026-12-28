@@ -1,11 +1,11 @@
 import { chunkWeeks, isWeekendColumn, weekdaysFrom, weekNumberOf } from '@renderer/lib/calendar'
 import { useDoubleClickSlot } from '@renderer/screens/calendar/create/useDoubleClickSlot'
 import type { CalendarDrag } from '@renderer/screens/calendar/drag/useCalendarDrag'
+import { layOutWeek } from '@renderer/screens/calendar/event/month-layout'
 import type { CalendarEvent, CalendarSource, MonthCell } from '@renderer/types'
 import { useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MonthDayCell } from './MonthDayCell'
-import { layOutWeek } from './month-layout'
 
 export interface MonthGridProps {
   cells: MonthCell[]

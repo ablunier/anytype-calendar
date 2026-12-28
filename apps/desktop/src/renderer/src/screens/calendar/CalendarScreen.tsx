@@ -15,7 +15,6 @@ import { CreateEventDialog } from '@renderer/screens/calendar/create/CreateEvent
 import { useCalendarDrag } from '@renderer/screens/calendar/drag/useCalendarDrag'
 import { DetailPanel } from '@renderer/screens/calendar/panel/DetailPanel'
 import { CalendarSidebar } from '@renderer/screens/calendar/sidebar/CalendarSidebar'
-import { allHidden, visibleEvents } from '@renderer/screens/calendar/sidebar/visibility'
 import type {
   CalendarEvent,
   CalendarSlot,
@@ -34,6 +33,7 @@ import { DateNavigator } from './DateNavigator'
 import { mainAreaFor } from './main-area'
 import { type CalendarEditRequests, useCalendarEdits } from './useCalendarEdits'
 import { useCalendarSelection } from './useCalendarSelection'
+import { allHidden, visibleEvents } from './visibility'
 
 export interface CalendarReading {
   /** What is on screen, which main holds: a month, a week, a day or an agenda. */

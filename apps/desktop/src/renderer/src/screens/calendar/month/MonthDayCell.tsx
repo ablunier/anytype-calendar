@@ -1,10 +1,10 @@
 import { eventHue } from '@renderer/lib/calendar'
 import { type CalendarDrag, grabbedDate } from '@renderer/screens/calendar/drag/useCalendarDrag'
 import { EventChip } from '@renderer/screens/calendar/event/EventChip'
+import type { EventSegment } from '@renderer/screens/calendar/event/month-layout'
 import type { CalendarEvent, CalendarSource, MonthCell } from '@renderer/types'
 import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { EventSegment } from './month-layout'
 
 export interface MonthDayCellProps {
   cell: MonthCell

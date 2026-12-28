@@ -1,7 +1,7 @@
 /* What the calendar's detail panel has open, against the events of the span on screen. */
 
-import { objectKey } from '@renderer/screens/calendar/sidebar/visibility'
 import type { CalendarEvent, DetailTarget } from '@renderer/types'
+import { objectKey } from './visibility'
 
 /**
  * `open` with its event as the span holds it now: ticked, moved, or read again since. An event

@@ -10,7 +10,6 @@ import {
   tracksAnyType,
   typesFor,
 } from '@renderer/lib/schema'
-import { sourcesOnCalendar } from '@renderer/screens/calendar/sidebar/visibility'
 import type {
   CalendarEvent,
   CalendarSelection,
@@ -22,6 +21,7 @@ import type {
 } from '@renderer/types'
 import type { EventsSnapshot, FeedsSnapshot, SchemaSelectionSnapshot, SchemaSnapshot } from '@shared/ipc'
 import { useMemo } from 'react'
+import { sourcesOnCalendar } from './visibility'
 
 export interface CalendarData {
   span: EventsSpan

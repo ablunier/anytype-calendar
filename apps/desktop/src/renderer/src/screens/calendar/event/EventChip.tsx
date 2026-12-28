@@ -1,10 +1,10 @@
 import { catBg, catBgSoft, catText } from '@renderer/components/ui'
 import { formatTime } from '@renderer/lib/calendar'
-import type { EventSegment } from '@renderer/screens/calendar/month/month-layout'
 import { useTimeFormatValue } from '@renderer/screens/calendar/TimeFormatContext'
 import type { CategoryHue } from '@renderer/types'
 import type { CSSProperties, DragEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { EventSegment } from './month-layout'
 
 export interface EventChipProps {
   segment: EventSegment

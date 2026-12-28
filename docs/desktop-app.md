@@ -182,7 +182,7 @@ Standard electron-vite three-process layout:
     The calendar's sidebar (`screens/calendar/sidebar/CalendarSidebar`) holds a mini month and the sources the
     calendar holds: the chosen spaces, each with its chosen types and then queries (`SourceTree`),
     then the subscribed calendars in their saved order (`FeedList`), every one with a toggle. Hiding is renderer-only: a hidden source is still read, and
-    `visibleEvents` (`screens/calendar/sidebar/visibility.ts`) drops its events before anything draws, so a toggle needs no
+    `visibleEvents` (`screens/calendar/visibility.ts`) drops its events before anything draws, so a toggle needs no
     request. An object two sources bring arrives as two events (`CalendarEvent.rank`, the source's
     position in the selection, types first) and only the lowest-ranked visible one is drawn, so a type
     hidden leaves an object a visible query brings drawn as the query places it. Hidden types are not
@@ -279,7 +279,7 @@ Standard electron-vite three-process layout:
     hook that only the calendar uses lives there, beside what uses it, tests included, in folders by
     purpose: `month/`, `time-grid/` (the week and day views), `agenda/`, `panel/` (the Day detail and
     Event detail), `sidebar/`, `create/`, `drag/` and `event/` (what several views draw an Event
-    with). The screen, its main area, top bar, navigator, selection, edits and data hooks stay at its
+    with). The screen, its main area, top bar, navigator, visibility, selection, edits and data hooks stay at its
     top level, as does `MiniMonth`, which both the sidebar and the date picker use. `lib/` and
     `hooks/` keep what is shared, and import nothing from a screen. `CalendarScreen`
     lays out the chrome, over a hook each for the selection (`useCalendarSelection`) and the edits
@@ -320,7 +320,7 @@ Standard electron-vite three-process layout:
     `Intl.DateTimeFormat`'s `formatRange`, which says only what changes between the two dates
     — the month once inside one, twice across two, the year twice only across New Year — in
     the locale's own order.
-  - `screens/calendar/month/month-layout.ts` — where a week's objects are drawn: one segment per object per
+  - `screens/calendar/event/month-layout.ts` — where a week's objects are drawn: one segment per object per
     week (`layOutWeek`), so a range is one continuous bar from its first day to its last,
     cut only at a week's edges — a month is read with a week of slack either side, so the days
     a row borrows from the adjacent months carry their objects too, dimmed but drawn, and a
