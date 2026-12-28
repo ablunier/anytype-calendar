@@ -39,19 +39,12 @@ const mapping: DateMapping = {
   view: null,
 }
 
-function renderDialog(type: CalendarSource = task) {
+function renderDialog(type: CalendarSource = task, shown: DateMapping = mapping) {
   const handlers = {
     onClose: vi.fn(),
-    onFromChange: vi.fn(),
-    onToChange: vi.fn(),
-    onIncludesTimeChange: vi.fn(),
-    onColourByChange: vi.fn(),
-    onViewChange: vi.fn(),
-    onPanelChange: vi.fn(),
-    onDoneChange: vi.fn(),
-    onLocationChange: vi.fn(),
+    onChange: vi.fn(),
   }
-  const view = renderWithI18n(<TypeSettingsDialog type={type} open mapping={mapping} {...handlers} />)
+  const view = renderWithI18n(<TypeSettingsDialog type={type} open mapping={shown} {...handlers} />)
   return { ...view, ...handlers }
 }
 
@@ -63,23 +56,48 @@ const optionLabels = (name: string) =>
 
 describe('TypeSettingsDialog', () => {
   it.each([
-    { field: 'To date (optional)', none: 'None', handler: 'onToChange' },
-    { field: 'Colour', none: 'Type colour', handler: 'onColourByChange' },
-    { field: 'Done', none: 'None', handler: 'onDoneChange' },
-    { field: 'Location', none: 'None', handler: 'onLocationChange' },
-  ] as const)('reports null for $none in $field', async ({ field, none, handler }) => {
-    const view = renderDialog()
-    await view.user.selectOptions(select(field), none)
-    expect(view[handler]).toHaveBeenCalledExactlyOnceWith(null)
+    { field: 'To date (optional)', none: 'None', change: { to: null } },
+    { field: 'Colour', none: 'Type colour', change: { colourBy: null } },
+    { field: 'Done', none: 'None', change: { done: null } },
+    { field: 'Location', none: 'None', change: { location: null } },
+  ])('reports null for $none in $field', async ({ field, none, change }) => {
+    const { user, onChange } = renderDialog()
+    await user.selectOptions(select(field), none)
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(change)
   })
 
   it('reports the property picked', async () => {
-    const { user, onToChange, onLocationChange } = renderDialog()
+    const { user, onChange } = renderDialog()
     await user.selectOptions(select('To date (optional)'), 'Due date')
-    expect(onToChange).toHaveBeenCalledExactlyOnceWith('dueDate')
+    expect(onChange).toHaveBeenCalledExactlyOnceWith({ to: 'dueDate' })
     await user.selectOptions(select('Location'), 'None')
     await user.selectOptions(select('Location'), 'Place')
-    expect(onLocationChange).toHaveBeenLastCalledWith('place')
+    expect(onChange).toHaveBeenLastCalledWith({ location: 'place' })
+  })
+
+  it.each([
+    { field: 'From date', option: 'Due date', change: { from: 'dueDate' } },
+    { field: 'Done', option: 'Done flag', change: { done: 'doneFlag' }, start: { done: null } },
+    { field: 'Colour', option: 'Status', change: { colourBy: 'status' }, start: { colourBy: null } },
+  ])('reports $option picked in $field', async ({ field, option, change, start }) => {
+    const { user, onChange } = renderDialog(task, { ...mapping, ...start })
+    await user.selectOptions(select(field), option)
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(change)
+  })
+
+  it('reports the time of day being included', async () => {
+    const { user, onChange } = renderDialog()
+    await user.click(screen.getByRole('checkbox', { name: /time/i }))
+    expect(onChange).toHaveBeenCalledExactlyOnceWith({ includesTime: true })
+  })
+
+  it('reports the properties the panel is to show', async () => {
+    const { user, onChange } = renderDialog({
+      ...task,
+      panelProps: [{ key: 'notes', label: 'Notes', format: 'text' }],
+    })
+    await user.click(screen.getByRole('checkbox', { name: /Notes/ }))
+    expect(onChange).toHaveBeenCalledExactlyOnceWith({ panel: ['notes'] })
   })
 
   it('leaves the chosen From date out of the To options', () => {
@@ -120,11 +138,11 @@ describe('TypeSettingsDialog', () => {
         ],
       },
     }
-    const { user, onViewChange } = renderDialog(query)
+    const { user, onChange } = renderDialog(query)
     expect(screen.getByRole('dialog', { name: 'Open tasks' })).toHaveAccessibleDescription('Query over Task')
     expect(select('View')).toHaveDisplayValue('All')
 
     await user.selectOptions(select('View'), 'Mine')
-    expect(onViewChange).toHaveBeenCalledExactlyOnceWith('mine')
+    expect(onChange).toHaveBeenCalledExactlyOnceWith({ view: 'mine' })
   })
 })

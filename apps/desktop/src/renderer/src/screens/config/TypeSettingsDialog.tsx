@@ -1,6 +1,6 @@
 import { Button, Checkbox, Dialog, Select } from '@renderer/components/ui'
 import { colourOptions, dateOptions, doneOptions, locationOptions, viewOptions } from '@renderer/lib/calendar'
-import type { CalendarSource, DateMapping } from '@renderer/types'
+import type { CalendarSource, DateMapping, SourceChange } from '@renderer/types'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PanelPropertyList } from './PanelPropertyList'
@@ -10,14 +10,7 @@ export interface TypeSettingsDialogProps {
   open: boolean
   mapping: DateMapping
   onClose: () => void
-  onFromChange: (value: string) => void
-  onToChange: (value: string | null) => void
-  onIncludesTimeChange: (value: boolean) => void
-  onColourByChange: (value: string | null) => void
-  onViewChange: (value: string) => void
-  onPanelChange: (value: string[]) => void
-  onDoneChange: (value: string | null) => void
-  onLocationChange: (value: string | null) => void
+  onChange: (change: SourceChange) => void
 }
 
 /** Every change is saved as it is made, like the rest of Settings, so closing it keeps them. */
@@ -26,14 +19,7 @@ export function TypeSettingsDialog({
   open,
   mapping: { from, to, includesTime, colourBy, view, panel, done, location },
   onClose,
-  onFromChange,
-  onToChange,
-  onIncludesTimeChange,
-  onColourByChange,
-  onViewChange,
-  onPanelChange,
-  onDoneChange,
-  onLocationChange,
+  onChange,
 }: TypeSettingsDialogProps): React.JSX.Element {
   const { t } = useTranslation()
   /** An empty value can never be a property key. */
@@ -57,17 +43,22 @@ export function TypeSettingsDialog({
       <div className="flex flex-col gap-20">
         <Section title={t('config.datesSection')}>
           <div className="grid grid-cols-2 gap-12">
-            <Select label={t('common.fromDate')} options={dateOptions(type)} value={from} onChange={onFromChange} />
+            <Select
+              label={t('common.fromDate')}
+              options={dateOptions(type)}
+              value={from}
+              onChange={(from) => onChange({ from })}
+            />
             <Select
               label={t('common.toDateOptional')}
               options={[none, ...dateOptions(type).filter((option) => option.value !== from)]}
               value={to ?? none.value}
-              onChange={(value) => onToChange(value === none.value ? null : value)}
+              onChange={(value) => onChange({ to: value === none.value ? null : value })}
             />
           </div>
           <Checkbox
             checked={includesTime}
-            onChange={onIncludesTimeChange}
+            onChange={(includesTime) => onChange({ includesTime })}
             label={t('config.includesTime')}
             description={t('config.includesTimeDescription')}
           />
@@ -81,7 +72,7 @@ export function TypeSettingsDialog({
                 label={t('common.view')}
                 options={viewOptions(type)}
                 value={view ?? type.query.views[0]?.key ?? ''}
-                onChange={onViewChange}
+                onChange={(view) => onChange({ view })}
               />
             ) : null}
             <Select
@@ -89,7 +80,7 @@ export function TypeSettingsDialog({
               options={[typeColour, ...selects]}
               value={colourBy ?? typeColour.value}
               disabled={selects.length === 0}
-              onChange={(value) => onColourByChange(value === typeColour.value ? null : value)}
+              onChange={(value) => onChange({ colourBy: value === typeColour.value ? null : value })}
             />
           </div>
           {selects.length === 0 ? (
@@ -103,19 +94,19 @@ export function TypeSettingsDialog({
               label={t('config.done')}
               options={[none, ...doneOptions(type)]}
               value={done ?? none.value}
-              onChange={(value) => onDoneChange(value === none.value ? null : value)}
+              onChange={(value) => onChange({ done: value === none.value ? null : value })}
             />
             <Select
               label={t('config.location')}
               options={[none, ...locationOptions(type)]}
               value={location ?? none.value}
-              onChange={(value) => onLocationChange(value === none.value ? null : value)}
+              onChange={(value) => onChange({ location: value === none.value ? null : value })}
             />
           </div>
           <div className="flex flex-col gap-6">
             <span className="type-ui text-small text-ink-secondary">{t('config.panelShown')}</span>
             <span className="type-caption text-tiny text-ink-tertiary">{t('config.panelDescription')}</span>
-            <PanelPropertyList type={type} panel={panel} onChange={onPanelChange} />
+            <PanelPropertyList type={type} panel={panel} onChange={(panel) => onChange({ panel })} />
           </div>
         </Section>
       </div>

@@ -142,6 +142,8 @@ export interface DateMapping {
   view: string | null
 }
 
+export type SourceChange = Partial<DateMapping>
+
 /** The Selection: what the user has ticked, keyed by `Space.key` and `CalendarSource.key`. */
 export interface CalendarSelection {
   spaceKeys: string[]

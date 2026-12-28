@@ -23,14 +23,7 @@ export function SpaceTypesCard({ space, types, queries, selection }: SpaceTypesC
       mapping={selection.mappingFor(type)}
       last={last}
       onToggle={() => selection.toggleType(type.key)}
-      onFromChange={(value) => selection.setFrom(type.key, value)}
-      onToChange={(value) => selection.setTo(type.key, value)}
-      onIncludesTimeChange={(value) => selection.setIncludesTime(type.key, value)}
-      onColourByChange={(value) => selection.setColourBy(type.key, value)}
-      onViewChange={(value) => selection.setView(type.key, value)}
-      onPanelChange={(value) => selection.setPanel(type.key, value)}
-      onDoneChange={(value) => selection.setDone(type.key, value)}
-      onLocationChange={(value) => selection.setLocation(type.key, value)}
+      onChange={(change) => selection.changeSource(type.key, change)}
     />
   )
   return (

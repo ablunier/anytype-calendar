@@ -1,5 +1,5 @@
 import { indexBy, mappingIn, offeredMapping } from '@renderer/lib/calendar'
-import type { CalendarSelection, CalendarSource, DateMapping } from '@renderer/types'
+import type { CalendarSelection, CalendarSource, DateMapping, SourceChange } from '@renderer/types'
 import { useMemo, useState } from 'react'
 
 export interface SourceSelection {
@@ -12,14 +12,7 @@ export interface SourceSelection {
   mappingFor: (type: CalendarSource) => DateMapping
   toggleSpace: (key: string) => void
   toggleType: (key: string) => void
-  setFrom: (key: string, value: string) => void
-  setTo: (key: string, value: string | null) => void
-  setIncludesTime: (key: string, value: boolean) => void
-  setColourBy: (key: string, value: string | null) => void
-  setView: (key: string, value: string) => void
-  setPanel: (key: string, value: string[]) => void
-  setDone: (key: string, value: string | null) => void
-  setLocation: (key: string, value: string | null) => void
+  changeSource: (key: string, change: SourceChange) => void
 }
 
 const toggle = (keys: string[], key: string): string[] =>
@@ -51,13 +44,15 @@ export function useSourceSelection(types: CalendarSource[], initial: CalendarSel
     [types, spaceKeys, typeKeys],
   )
 
-  const update = (key: string, change: (mapping: DateMapping) => DateMapping): void => {
+  const changeSource = (key: string, change: SourceChange): void => {
     const type = types.find((candidate) => candidate.key === key)
     if (!type) return
-    setSelected((current) => ({
-      ...current,
-      dates: { ...current.dates, [key]: change(mappingIn(current.dates, type)) },
-    }))
+    setSelected((current) => {
+      const mapping = { ...mappingIn(current.dates, type), ...change }
+      // A range from a date to itself is not a selection main accepts, so it becomes one date.
+      if (mapping.to === mapping.from) mapping.to = null
+      return { ...current, dates: { ...current.dates, [key]: mapping } }
+    })
   }
 
   return {
@@ -68,16 +63,7 @@ export function useSourceSelection(types: CalendarSource[], initial: CalendarSel
     mappingFor: (type) => mappingIn(dates, type),
     toggleSpace: (key) => setSelected((current) => ({ ...current, spaceKeys: toggle(current.spaceKeys, key) })),
     toggleType: (key) => setSelected((current) => ({ ...current, typeKeys: toggle(current.typeKeys, key) })),
-    // A range from a date to itself is not a selection main accepts, so it becomes one date.
-    setFrom: (key, value) =>
-      update(key, (mapping) => ({ ...mapping, from: value, to: mapping.to === value ? null : mapping.to })),
-    setTo: (key, value) => update(key, (mapping) => ({ ...mapping, to: value })),
-    setIncludesTime: (key, value) => update(key, (mapping) => ({ ...mapping, includesTime: value })),
-    setColourBy: (key, value) => update(key, (mapping) => ({ ...mapping, colourBy: value })),
-    setView: (key, value) => update(key, (mapping) => ({ ...mapping, view: value })),
-    setPanel: (key, value) => update(key, (mapping) => ({ ...mapping, panel: value })),
-    setDone: (key, value) => update(key, (mapping) => ({ ...mapping, done: value })),
-    setLocation: (key, value) => update(key, (mapping) => ({ ...mapping, location: value })),
+    changeSource,
   }
 }
 
