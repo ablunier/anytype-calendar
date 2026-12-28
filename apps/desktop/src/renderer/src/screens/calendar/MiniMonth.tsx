@@ -34,9 +34,6 @@ export interface MiniMonthProps {
  * arrows step through months on their own, and it goes back to the month of `opensOn` when
  * that changes. It is not keyed for that, so a day just picked keeps focus. It marks no day
  * that holds objects, which would mean reading months that are not on screen.
- *
- * Its days are one tab stop, and the arrow keys move between them, on into the next or
- * previous month.
  */
 export function MiniMonth({
   label,
@@ -50,14 +47,13 @@ export function MiniMonth({
 }: MiniMonthProps): React.JSX.Element {
   const { t, i18n } = useTranslation()
   const [shown, setShown] = useState<CalendarMonth>(() => monthOfDate(opensOn))
-  /** The day focus was last on. */
-  const [cursor, setCursor] = useState<string | null>(null)
+  const [lastFocusedDay, setLastFocusedDay] = useState<string | null>(null)
   const [shownFor, setShownFor] = useState(opensOn)
   if (opensOn !== shownFor) {
     setShownFor(opensOn)
     setShown(monthOfDate(opensOn))
     // A day just picked is among the chosen ones, so it keeps the tab stop.
-    if (cursor !== null && (cursor < first || cursor > last)) setCursor(null)
+    if (lastFocusedDay !== null && (lastFocusedDay < first || lastFocusedDay > last)) setLastFocusedDay(null)
   }
 
   const table = useRef<HTMLTableElement>(null)
@@ -66,14 +62,18 @@ export function MiniMonth({
   useEffect(() => {
     if (!refocus.current) return
     refocus.current = false
-    table.current?.querySelector<HTMLElement>(`[data-date="${cursor}"]`)?.focus()
-  }, [cursor])
+    table.current?.querySelector<HTMLElement>(`[data-date="${lastFocusedDay}"]`)?.focus()
+  }, [lastFocusedDay])
 
   const cells = buildMonthGrid(shown.year, shown.month, weekStart)
   const weeks = chunkWeeks(cells)
-  const pickable = cells.filter((cell) => !cell.outside && (min === undefined || cell.date >= min))
+  const enabled = cells.filter((cell) => min === undefined || cell.date >= min)
+  const ofMonth = enabled.filter((cell) => !cell.outside)
+  // A day picked in a neighbouring month can stay on screen as one of this month's outside days.
   const tabStop =
-    [cursor, first, today].find((date) => pickable.some((cell) => cell.date === date)) ?? pickable[0]?.date
+    enabled.find((cell) => cell.date === lastFocusedDay)?.date ??
+    [first, today].find((date) => ofMonth.some((cell) => cell.date === date)) ??
+    ofMonth[0]?.date
   const step = (delta: number): void => {
     const next = shiftSpan({ kind: 'month', ...shown }, delta)
     if (next.kind === 'month') setShown({ year: next.year, month: next.month })
@@ -86,7 +86,7 @@ export function MiniMonth({
     const to = min !== undefined && target < min ? min : target
     if (to === from) return
     refocus.current = true
-    setCursor(to)
+    setLastFocusedDay(to)
     setShown(monthOfDate(to))
   }
 
@@ -151,7 +151,7 @@ export function MiniMonth({
                       aria-current={isToday ? 'date' : undefined}
                       tabIndex={date === tabStop ? 0 : -1}
                       data-date={date}
-                      onFocus={() => setCursor(date)}
+                      onFocus={() => setLastFocusedDay(date)}
                       onKeyDown={(event) => handleKeyDown(event, date)}
                       disabled={disabled}
                       onClick={() => onSelectDate(date)}
