@@ -45,7 +45,6 @@ import { DateNavigator } from './DateNavigator'
 import { DetailPanel } from './DetailPanel'
 import { useCalendarDrag } from './useCalendarDrag'
 
-/** The span on screen, and what has been read of it. */
 export interface CalendarReading {
   /** What is on screen, which main holds: a month, a week, a day or an agenda. */
   span: EventsSpan
@@ -356,7 +355,7 @@ export function CalendarScreen({
             selectedDate={selectedDate}
             focusedDay={focusedDay}
             onFocusDay={setFocusedDay}
-            onSelectDate={selectDate}
+            onSelectDay={selectDate}
             onOpenEvent={openEvent}
             drag={canEdit ? drag : null}
             onCreate={askToCreate}

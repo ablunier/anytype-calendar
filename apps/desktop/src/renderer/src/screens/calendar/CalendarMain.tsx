@@ -36,7 +36,7 @@ export interface CalendarMainProps {
   focusedDay: number
   onFocusDay: (day: number) => void
   /** `date` is `YYYY-MM-DD`. */
-  onSelectDate: (date: string) => void
+  onSelectDay: (date: string) => void
   /** `date` is the day the event was opened from, `YYYY-MM-DD`. */
   onOpenEvent: (event: CalendarEvent, date: string) => void
   /** The screen's drags. Null where objects cannot be moved. */
@@ -48,7 +48,6 @@ export interface CalendarMainProps {
   onToday: () => void
 }
 
-/** The calendar's main area: the view of the span on screen, or the message that stands in for it. */
 export function CalendarMain({
   area,
   span,
@@ -65,7 +64,7 @@ export function CalendarMain({
   selectedDate,
   focusedDay,
   onFocusDay,
-  onSelectDate,
+  onSelectDay,
   onOpenEvent,
   drag,
   onCreate,
@@ -83,9 +82,9 @@ export function CalendarMain({
     </Button>
   )
 
-  const selectDay = (day: number): void => {
+  const selectDayOfMonth = (day: number): void => {
     const cell = cells.find((candidate) => !candidate.outside && candidate.day === day)
-    if (cell) onSelectDate(cell.date)
+    if (cell) onSelectDay(cell.date)
   }
 
   switch (area.kind) {
@@ -172,7 +171,7 @@ export function CalendarMain({
           spacesByKey={spacesByKey}
           selectedDate={selectedDate}
           onOpenEvent={onOpenEvent}
-          onSelectDay={onSelectDate}
+          onSelectDay={onSelectDay}
         />
       )
     case 'month':
@@ -187,7 +186,7 @@ export function CalendarMain({
           selectedDate={selectedDate}
           focusedDay={focusedDay}
           onFocusDay={onFocusDay}
-          onSelectDay={selectDay}
+          onSelectDay={selectDayOfMonth}
           onOpenEvent={onOpenEvent}
           drag={drag}
           onCreate={(date) => onCreate({ date, minute: null })}
@@ -203,7 +202,7 @@ export function CalendarMain({
           nowMinute={nowMinute}
           weekStart={weekStart}
           selectedDate={selectedDate}
-          onSelectDay={onSelectDate}
+          onSelectDay={onSelectDay}
           onOpenEvent={onOpenEvent}
           drag={drag}
           onCreate={onCreate}
