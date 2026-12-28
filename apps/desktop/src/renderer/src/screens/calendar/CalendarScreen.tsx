@@ -1,6 +1,5 @@
 import type { EventsSpan } from '@anytype-calendar/events/domain'
 import { Toast } from '@renderer/components/ui'
-import { buildAgenda } from '@renderer/lib/agenda'
 import {
   buildMonthGrid,
   buildWeek,
@@ -11,8 +10,8 @@ import {
   spacesByKeys,
 } from '@renderer/lib/calendar'
 import { anchorOf, spanDays } from '@renderer/lib/events'
-import { mainAreaFor } from '@renderer/lib/main-area'
 import { allHidden, visibleEvents } from '@renderer/lib/visibility'
+import { buildAgenda } from '@renderer/screens/calendar/agenda/agenda'
 import type {
   CalendarEvent,
   CalendarSlot,
@@ -26,12 +25,13 @@ import type {
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CalendarMain } from './CalendarMain'
-import { CalendarSidebar } from './CalendarSidebar'
 import { CalendarTopBar, type CalendarUpdate } from './CalendarTopBar'
-import { CreateEventDialog } from './CreateEventDialog'
+import { CreateEventDialog } from './create/CreateEventDialog'
 import { DateNavigator } from './DateNavigator'
-import { DetailPanel } from './DetailPanel'
-import { useCalendarDrag } from './useCalendarDrag'
+import { useCalendarDrag } from './drag/useCalendarDrag'
+import { mainAreaFor } from './main-area'
+import { DetailPanel } from './panel/DetailPanel'
+import { CalendarSidebar } from './sidebar/CalendarSidebar'
 import { type CalendarEditRequests, useCalendarEdits } from './useCalendarEdits'
 import { useCalendarSelection } from './useCalendarSelection'
 

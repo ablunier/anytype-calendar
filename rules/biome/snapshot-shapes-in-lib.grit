@@ -1,6 +1,7 @@
 // Convention: AGENTS.md, "Only lib/session.ts, lib/schema.ts and lib/events.ts read IPC snapshot
 // shapes", and lib/feeds.ts beside them (docs/testing.md). biome.json leaves those modules, their
-// tests and hooks/ out: a hook only carries the snapshot main pushes to the lib/ module that reads it.
+// tests and the hooks that carry a snapshot out (hooks/, and the calendar's useCalendarData and
+// useEvents): a hook only carries the snapshot main pushes to the lib/ module that reads it.
 language js
 
 JsImport() as $import where {

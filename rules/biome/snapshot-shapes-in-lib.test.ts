@@ -26,7 +26,10 @@ test('passes the mappers, their tests, the hooks, other IPC types and main', () 
   const { reported } = lintWithPlugin(plugin, {
     [`${renderer}/lib/events.ts`]: imports,
     [`${renderer}/lib/schema.test.ts`]: imports,
-    [`${renderer}/hooks/useEvents.ts`]: imports,
+    [`${renderer}/hooks/useFeeds.ts`]: imports,
+    [`${renderer}/screens/calendar/useCalendarData.ts`]: imports,
+    [`${renderer}/screens/calendar/useEvents.ts`]: imports,
+    [`${renderer}/screens/calendar/useCalendarData.test.ts`]: imports,
     [`${renderer}/screens/config/X.tsx`]:
       "import type { LanguageSnapshot } from '@shared/ipc'\nexport type A = LanguageSnapshot\n",
     'apps/desktop/src/main/events/x.ts': imports,
