@@ -82,7 +82,7 @@ Standard electron-vite three-process layout:
   than `<input type="date">`, which draws in Chromium's locale and has no `gl`. Each writes as
   it is set, through the same reschedule as a drag. The panel keeps the object as last seen, so
   one an edit took out of the span still shows its new dates, with a "Go to date" link:
-  `CalendarScreen` brings the open object up to date during render (`latestDetail`,
+  `useCalendarSelection` brings the open object up to date during render (`latestDetail`,
   `lib/open-detail.ts`), and `DetailPanel` draws it as given.
   Feeds need nothing of Anytype: they are loaded from their cached copies at launch and read
   again right after the window opens, every 30 minutes and on focus (at most once per 30 s,
@@ -171,8 +171,8 @@ Standard electron-vite three-process layout:
     runs those saves one at a time, in order. Both screens start their Selection only once the
     account has been read: over no types, every saved date would fall back to a default.
     The calendar's arrows, Today and view switcher only ask main for a span. When the span main
-    pushes back is another, `CalendarScreen` clears its selected day, panel and create dialog
-    during render; it is not keyed by the span, so the control that asked keeps focus. Switching view saves the preference *and* asks for the new
+    pushes back is another, `useCalendarSelection` clears the selected day, panel and create dialog
+    during render; `CalendarScreen` is not keyed by the span, so the control that asked keeps focus. Switching view saves the preference *and* asks for the new
     span in one handler: the preference is only what the next launch opens on, while
     `span.kind` is what this window draws. The new span is built around `switchDateFor` —
     today when the span on screen covers it, so switching from this month lands on this week,
@@ -272,7 +272,8 @@ Standard electron-vite three-process layout:
     describe what a component needs to draw, not what the calendar means.
   - `screens/<flow>/` — one directory per screen (`auth`, `onboarding`, `config`, `calendar`),
     each with its own subcomponents. `screens/calendar` holds all four views: `CalendarScreen`
-    keeps the chrome and the selection, and takes its props in groups (`reading`, `contents`,
+    lays out the chrome, over a hook each for the selection (`useCalendarSelection`) and the edits
+    (`useCalendarEdits`), and takes its props in groups (`reading`, `contents`,
     `visibility`, `clock`, `appearance`, `editing`, `navigation`, `update`). `mainAreaFor`
     (`lib/main-area.ts`) decides what the main area shows — a message, such as everything being
     hidden or a failed read, or one of the views — and `CalendarMain` draws it, with `MonthGrid`,

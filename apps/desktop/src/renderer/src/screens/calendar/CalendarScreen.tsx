@@ -12,7 +12,6 @@ import {
 } from '@renderer/lib/calendar'
 import { anchorOf, spanDays } from '@renderer/lib/events'
 import { mainAreaFor } from '@renderer/lib/main-area'
-import { isDetailHidden, latestDetail } from '@renderer/lib/open-detail'
 import { allHidden, visibleEvents } from '@renderer/lib/visibility'
 import type {
   CalendarEvent,
@@ -21,11 +20,10 @@ import type {
   CalendarSubscription,
   CalendarView,
   Collection,
-  DetailTarget,
   Space,
   SyncView,
 } from '@renderer/types'
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CalendarMain } from './CalendarMain'
 import { CalendarSidebar } from './CalendarSidebar'
@@ -35,6 +33,7 @@ import { DateNavigator } from './DateNavigator'
 import { DetailPanel } from './DetailPanel'
 import { useCalendarDrag } from './useCalendarDrag'
 import { type CalendarEditRequests, useCalendarEdits } from './useCalendarEdits'
+import { useCalendarSelection } from './useCalendarSelection'
 
 export interface CalendarReading {
   /** What is on screen, which main holds: a month, a week, a day or an agenda. */
@@ -196,42 +195,8 @@ export function CalendarScreen({
   const agendaWeeks = span.kind === 'agenda' ? span.days / 7 : 0
   const label = labelFor(span, days, shown, i18n.language)
 
-  const [openDetail, setDetail] = useState<DetailTarget | null>(null)
-  const [selectedDate, setSelectedDate] = useState<string | null>(null)
-  const firstFocusedDay = (): number => cells.find((cell) => !cell.outside && cell.date === today)?.day ?? 1
-  const [focusedDay, setFocusedDay] = useState(firstFocusedDay)
-  const [creating, setCreating] = useState<CalendarSlot | null>(null)
-
-  /* Both adjusted during render rather than in an effect, so no frame draws the old span's
-   * selection on the new one. The open event is kept as last seen, so its panel still shows an
-   * edit that took it out of the span: that is drawn while the write is in flight, and the span
-   * read after it no longer holds the object. */
-  const spanKey = `${span.kind}-${anchor}`
-  const [shownSpanKey, setShownSpanKey] = useState(spanKey)
-  const latest = latestDetail(openDetail, events)
-  if (spanKey !== shownSpanKey) {
-    setShownSpanKey(spanKey)
-    setDetail(null)
-    setSelectedDate(null)
-    setFocusedDay(firstFocusedDay())
-    setCreating(null)
-  } else if (latest !== openDetail) {
-    setDetail(latest)
-  }
-
-  // Only not drawn, rather than closed: showing the source again brings the panel back.
-  const detail = isDetailHidden(latest, loadedEvents, events) ? null : latest
-
-  const openEvent = (event: CalendarEvent, date?: string): void => {
-    if (date !== undefined) setSelectedDate(date)
-    setDetail({ kind: 'event', event })
-  }
-
-  const selectDate = (date: string): void => {
-    setSelectedDate(date)
-    setDetail({ kind: 'day', date })
-  }
-
+  const selection = useCalendarSelection({ span, today, cells, loadedEvents, events })
+  const { detail, creating } = selection
   const edits = useCalendarEdits(editRequests)
   const canEdit = edits.readOnlyReason === null
 
@@ -241,7 +206,7 @@ export function CalendarScreen({
     if (edits.readOnlyReason !== null) edits.say(edits.readOnlyReason)
     else if (creatable.length === 0) {
       edits.say(t(creatableTypes.length === 0 ? 'calendar.edit.noTypes' : 'calendar.edit.typesHidden'))
-    } else setCreating(slot)
+    } else selection.openCreate(slot)
   }
 
   const area = mainAreaFor({
@@ -312,11 +277,11 @@ export function CalendarScreen({
             nowMinute={nowMinute}
             showWeekNumbers={showWeekNumbers}
             weekStart={weekStart}
-            selectedDate={selectedDate}
-            focusedDay={focusedDay}
-            onFocusDay={setFocusedDay}
-            onSelectDay={selectDate}
-            onOpenEvent={openEvent}
+            selectedDate={selection.selectedDate}
+            focusedDay={selection.focusedDay}
+            onFocusDay={selection.focusDay}
+            onSelectDay={selection.selectDate}
+            onOpenEvent={selection.openEvent}
             drag={canEdit ? drag : null}
             onCreate={askToCreate}
             onOpenSettings={onOpenSettings}
@@ -335,8 +300,8 @@ export function CalendarScreen({
             readOnlyReason={edits.readOnlyReason}
             picker={{ today, weekStart, showWeekNumbers }}
             shownDays={shown}
-            onClose={() => setDetail(null)}
-            onOpenEvent={openEvent}
+            onClose={selection.closeDetail}
+            onOpenEvent={selection.openEvent}
             onSetDone={edits.setDone}
             onReschedule={edits.reschedule}
             onGoToDate={onSelectDate}
@@ -351,7 +316,7 @@ export function CalendarScreen({
           spacesByKey={spacesByKey}
           collectionsBySpace={collectionsBySpace}
           // A create cancelled while pending still calls this: it may close only its own dialog, not a later one.
-          onClose={() => setCreating((open) => (open === creating ? null : open))}
+          onClose={() => selection.closeCreate(creating)}
           onCreate={edits.create}
         />
       ) : null}
