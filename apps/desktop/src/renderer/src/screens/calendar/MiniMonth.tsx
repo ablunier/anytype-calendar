@@ -1,8 +1,8 @@
 import { IconButton } from '@renderer/components/ui'
-import { buildMonthGrid, isoWeekNumber, longDate, monthLabel, weekdaysFrom } from '@renderer/lib/calendar'
-import { shiftSpan } from '@renderer/lib/events'
+import { addDays, buildMonthGrid, isoWeekNumber, longDate, monthLabel, weekdaysFrom } from '@renderer/lib/calendar'
+import { shiftSpan, spanDays } from '@renderer/lib/events'
 import type { CalendarMonth } from '@renderer/types'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 export interface MiniMonthProps {
@@ -21,6 +21,12 @@ export interface MiniMonthProps {
   onSelectDate: (date: string) => void
 }
 
+interface MiniMonthView {
+  shown: CalendarMonth
+  /** `YYYY-MM-DD`. */
+  lastFocusedDay: string | null
+}
+
 /**
  * One month to pick a day from: the sidebar's, to get around by, and a date field's. Its
  * arrows step through months on their own, and it goes back to the month of `opensOn` when
@@ -34,21 +40,59 @@ export function MiniMonth({
   today,
   weekStart,
   showWeekNumbers,
-  min,
+  // Sorts before every date.
+  min = '',
   onSelectDate,
 }: MiniMonthProps): React.JSX.Element {
   const { t, i18n } = useTranslation()
-  const [shown, setShown] = useState<CalendarMonth>(() => monthOfDate(opensOn))
+  // One state, so that no change of month can forget to say which day keeps the tab stop.
+  const [{ shown, lastFocusedDay }, setView] = useState<MiniMonthView>(() => ({
+    shown: monthOfDate(opensOn),
+    lastFocusedDay: null,
+  }))
   const [shownFor, setShownFor] = useState(opensOn)
   if (opensOn !== shownFor) {
     setShownFor(opensOn)
-    setShown(monthOfDate(opensOn))
+    // A day just picked is among the chosen ones, so it keeps the tab stop.
+    const isChosen = lastFocusedDay !== null && first <= lastFocusedDay && lastFocusedDay <= last
+    setView({ shown: monthOfDate(opensOn), lastFocusedDay: isChosen ? lastFocusedDay : null })
   }
 
-  const weeks = chunkWeeks(buildMonthGrid(shown.year, shown.month, weekStart))
+  const table = useRef<HTMLTableElement>(null)
+  const refocus = useRef(false)
+
+  useEffect(() => {
+    if (!refocus.current) return
+    refocus.current = false
+    table.current?.querySelector<HTMLElement>(`[data-date="${lastFocusedDay}"]`)?.focus()
+  }, [lastFocusedDay])
+
+  const cells = buildMonthGrid(shown.year, shown.month, weekStart)
+  const weeks = chunkWeeks(cells)
+  const enabled = cells.filter((cell) => cell.date >= min)
+  const ofMonth = enabled.filter((cell) => !cell.outside)
+  // A day picked in a neighbouring month can stay on screen as one of this month's outside days.
+  const tabStop =
+    enabled.find((cell) => cell.date === lastFocusedDay) ??
+    ofMonth.find((cell) => cell.date === first) ??
+    ofMonth.find((cell) => cell.date === today) ??
+    ofMonth[0] ??
+    enabled[0]
   const step = (delta: number): void => {
     const next = shiftSpan({ kind: 'month', ...shown }, delta)
-    if (next.kind === 'month') setShown({ year: next.year, month: next.month })
+    if (next.kind !== 'month') return
+    setView({ shown: { year: next.year, month: next.month }, lastFocusedDay: null })
+  }
+
+  const handleKeyDown = (event: React.KeyboardEvent, from: string): void => {
+    const target = dayMovedTo(event.key, from)
+    if (target === null) return
+    event.preventDefault()
+    const to = target < min ? min : target
+    // Flagged only for a move that happens: a flag left up would take focus on a later change.
+    if (to === from) return
+    refocus.current = true
+    setView({ shown: monthOfDate(to), lastFocusedDay: to })
   }
 
   return (
@@ -62,6 +106,7 @@ export function MiniMonth({
       </div>
 
       <table
+        ref={table}
         // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: ARIA in HTML allows role="grid" on a table, as the APG's date pickers use it.
         role="grid"
         aria-label={monthLabel(shown.year, shown.month, i18n.language)}
@@ -96,7 +141,7 @@ export function MiniMonth({
               {week.map(({ date, day, outside }) => {
                 const isToday = date === today
                 const inSpan = first <= date && date <= last
-                const disabled = min !== undefined && date < min
+                const disabled = date < min
                 return (
                   // biome-ignore lint/a11y/useFocusableInteractive: focus goes to the button the cell holds.
                   <td
@@ -109,6 +154,10 @@ export function MiniMonth({
                       type="button"
                       aria-label={longDate(date, i18n.language)}
                       aria-current={isToday ? 'date' : undefined}
+                      tabIndex={date === tabStop?.date ? 0 : -1}
+                      data-date={date}
+                      onFocus={() => setView((view) => ({ ...view, lastFocusedDay: date }))}
+                      onKeyDown={(event) => handleKeyDown(event, date)}
                       disabled={disabled}
                       onClick={() => onSelectDate(date)}
                       className={[
@@ -136,6 +185,26 @@ export function MiniMonth({
       </table>
     </section>
   )
+}
+
+/** Null for a key that moves nowhere. Home and End are the month's ends, as in the month grid. */
+function dayMovedTo(key: string, from: string): string | null {
+  switch (key) {
+    case 'ArrowRight':
+      return addDays(from, 1)
+    case 'ArrowLeft':
+      return addDays(from, -1)
+    case 'ArrowDown':
+      return addDays(from, 7)
+    case 'ArrowUp':
+      return addDays(from, -7)
+    case 'Home':
+      return spanDays({ kind: 'month', ...monthOfDate(from) }).first
+    case 'End':
+      return spanDays({ kind: 'month', ...monthOfDate(from) }).last
+    default:
+      return null
+  }
 }
 
 function monthOfDate(date: string): CalendarMonth {

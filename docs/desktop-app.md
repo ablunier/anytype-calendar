@@ -191,8 +191,9 @@ Standard electron-vite three-process layout:
     worked out from the latest value saved, so two toggles in a row both count whatever renders between them;
     a value main pushes replaces it, unless a save is still in flight (then it is the echo of an earlier one and the
     newer change stays). A save that fails is dropped and the pushed value shows again. The mini month follows the span on
-    screen (it starts over on the span's anchor whenever that changes), steps through months on its own, and a
-    clicked day asks main for `spanFor(span.kind, date)`; it marks no days that hold objects.
+    screen (it starts over on the span's anchor whenever that changes) and steps through months on
+    its own; its days are one tab stop the arrow keys move between, on into the months around it. A
+    picked day asks main for `spanFor(span.kind, date)`; it marks no days that hold objects.
     The theme toggle lives in the
     calendar's top bar only; other screens follow the system theme until it is used.
     Each of these preferences is one `preference({ section, initial, parse })`
