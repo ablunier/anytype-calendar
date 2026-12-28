@@ -271,7 +271,8 @@ Standard electron-vite three-process layout:
     describe what a component needs to draw, not what the calendar means.
   - `screens/<flow>/` — one directory per screen (`auth`, `onboarding`, `config`, `calendar`),
     each with its own subcomponents. `screens/calendar` holds all four views: `CalendarScreen`
-    keeps the chrome and the selection. `mainAreaFor`
+    keeps the chrome and the selection, and takes its props in groups (`reading`, `contents`,
+    `visibility`, `clock`, `appearance`, `editing`, `navigation`, `update`). `mainAreaFor`
     (`lib/main-area.ts`) decides what the main area shows — a message, such as everything being
     hidden or a failed read, or one of the views — and `CalendarMain` draws it, with `MonthGrid`,
     `TimeGrid` or `AgendaList` for a view.

@@ -179,12 +179,12 @@ describe('App', () => {
       })
       const after = last()
       expect(after).not.toBe(before)
-      expect(after.events).not.toBeNull()
-      expect(after.events).toBe(before.events)
-      expect(after.sources).toBe(before.sources)
-      expect(after.spaces).toBe(before.spaces)
-      expect(after.types).toBe(before.types)
-      expect(after.span).toBe(before.span)
+      expect(after.reading.events).not.toBeNull()
+      expect(after.reading.events).toBe(before.reading.events)
+      expect(after.contents.sources).toBe(before.contents.sources)
+      expect(after.contents.spaces).toBe(before.contents.spaces)
+      expect(after.contents.types).toBe(before.contents.types)
+      expect(after.reading.span).toBe(before.reading.span)
     })
 
     it('still moves the current time on a tick', async () => {
@@ -194,9 +194,9 @@ describe('App', () => {
       await act(async () => {
         vi.advanceTimersByTime(60_000)
       })
-      expect(last().nowMinute).toBe(before.nowMinute + 1)
-      expect(before.status).toMatchObject({ detail: { elapsed: { key: 'justNow' } } })
-      expect(last().status).toMatchObject({ detail: { elapsed: { key: 'minutesAgo', count: 1 } } })
+      expect(last().clock.nowMinute).toBe(before.clock.nowMinute + 1)
+      expect(before.reading.status).toMatchObject({ detail: { elapsed: { key: 'justNow' } } })
+      expect(last().reading.status).toMatchObject({ detail: { elapsed: { key: 'minutesAgo', count: 1 } } })
     })
   })
 

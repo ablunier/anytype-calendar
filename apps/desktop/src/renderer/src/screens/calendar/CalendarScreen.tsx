@@ -45,13 +45,19 @@ import { DateNavigator } from './DateNavigator'
 import { DetailPanel } from './DetailPanel'
 import { useCalendarDrag } from './useCalendarDrag'
 
-export interface CalendarScreenProps {
+/** The span on screen, and what has been read of it. */
+export interface CalendarReading {
   /** What is on screen, which main holds: a month, a week, a day or an agenda. */
   span: EventsSpan
   /** Null until the span has been read. */
   events: CalendarEvent[] | null
   /** How the latest read of the span went. */
   status: SyncView
+  onReread: () => void
+}
+
+/** What the user chose to have on the calendar. */
+export interface CalendarContents {
   /** Placed by the dates the selection saved for them. */
   types: CalendarSource[]
   spaces: Space[]
@@ -60,22 +66,39 @@ export interface CalendarScreenProps {
   sources: CalendarSource[]
   /** The subscribed calendars, which the sidebar can hide too. Their events are read-only. */
   feeds: CalendarSubscription[]
-  /** Keys of the sources not drawn. They are read all the same. */
-  hiddenSources: ReadonlySet<string>
-  sidebarCollapsed: boolean
-  collapsedSpaces: ReadonlySet<string>
   /**
    * False when no chosen type sits in a chosen space and no calendar is subscribed to, so no
    * span can hold anything.
    */
   tracksAnything: boolean
+}
+
+/** What the sidebar hides and folds, itself included. */
+export interface CalendarVisibilityControls {
+  /** Keys of the sources not drawn. They are read all the same. */
+  hiddenSources: ReadonlySet<string>
+  sidebarCollapsed: boolean
+  collapsedSpaces: ReadonlySet<string>
+  onSetSourcesShown: (keys: string[], shown: boolean) => void
+  onToggleSidebar: () => void
+  onToggleSpaceCollapsed: (spaceKey: string) => void
+}
+
+export interface CalendarClock {
   /** `YYYY-MM-DD`. */
   today: string
   /** Minutes from midnight, for the line marking the current time. */
   nowMinute: number
+}
+
+export interface CalendarAppearance {
   theme: 'light' | 'dark'
   showWeekNumbers: boolean
   weekStart: number
+  onToggleTheme: () => void
+}
+
+export interface CalendarEditing {
   editAccess: EditAccess
   /** The types a new object can be created as. */
   creatableTypes: CalendarSource[]
@@ -84,24 +107,37 @@ export interface CalendarScreenProps {
   onReschedule: (request: EventsRescheduleRequest) => Promise<EventsEditResult>
   onCreate: (request: EventsCreateRequest) => Promise<EventsEditResult>
   onSetDone: (request: EventsSetDoneRequest) => Promise<EventsEditResult>
-  onSetSourcesShown: (keys: string[], shown: boolean) => void
-  onToggleSidebar: () => void
-  onToggleSpaceCollapsed: (spaceKey: string) => void
+}
+
+/** Each asks for another span. */
+export interface CalendarNavigation {
   /** `date` is `YYYY-MM-DD`. */
   onSelectDate: (date: string) => void
-  onToggleTheme: () => void
-  onOpenSettings: () => void
-  /** Opens Settings at the subscribed calendars, to add one. */
-  onAddCalendar: () => void
   onView: (view: CalendarView) => void
   onPrev: () => void
   onNext: () => void
   onToday: () => void
-  onReread: () => void
+}
+
+export interface CalendarUpdate {
   /** A newer release's version, while its notice has not been closed. */
   updateNotice: string | null
   onOpenRelease: () => void
   onDismissUpdate: () => void
+}
+
+export interface CalendarScreenProps {
+  reading: CalendarReading
+  contents: CalendarContents
+  visibility: CalendarVisibilityControls
+  clock: CalendarClock
+  appearance: CalendarAppearance
+  editing: CalendarEditing
+  navigation: CalendarNavigation
+  update: CalendarUpdate
+  onOpenSettings: () => void
+  /** Opens Settings at the subscribed calendars, to add one. */
+  onAddCalendar: () => void
 }
 
 /**
@@ -118,44 +154,23 @@ export interface CalendarScreenProps {
  * off and a double-click says why.
  */
 export function CalendarScreen({
-  span,
-  events: loadedEvents,
-  status,
-  types,
-  spaces,
-  trackedSpaceKeys,
-  sources,
-  feeds,
-  hiddenSources,
-  sidebarCollapsed,
-  collapsedSpaces,
-  tracksAnything,
-  today,
-  nowMinute,
-  theme,
-  showWeekNumbers,
-  weekStart,
-  editAccess,
-  creatableTypes,
-  collectionsBySpace,
-  onReschedule,
-  onCreate,
-  onSetDone,
-  onSetSourcesShown,
-  onToggleSidebar,
-  onToggleSpaceCollapsed,
-  onSelectDate,
-  onToggleTheme,
+  reading: { span, events: loadedEvents, status, onReread },
+  contents: { types, spaces, trackedSpaceKeys, sources, feeds, tracksAnything },
+  visibility: {
+    hiddenSources,
+    sidebarCollapsed,
+    collapsedSpaces,
+    onSetSourcesShown,
+    onToggleSidebar,
+    onToggleSpaceCollapsed,
+  },
+  clock: { today, nowMinute },
+  appearance: { theme, showWeekNumbers, weekStart, onToggleTheme },
+  editing: { editAccess, creatableTypes, collectionsBySpace, onReschedule, onCreate, onSetDone },
+  navigation: { onSelectDate, onView, onPrev, onNext, onToday },
+  update,
   onOpenSettings,
   onAddCalendar,
-  onView,
-  onPrev,
-  onNext,
-  onToday,
-  onReread,
-  updateNotice,
-  onOpenRelease,
-  onDismissUpdate,
 }: CalendarScreenProps): React.JSX.Element {
   const { t, i18n } = useTranslation()
   const typesByKey = useMemo(() => indexBy(types), [types])
@@ -293,9 +308,7 @@ export function CalendarScreen({
         onToggleTheme={onToggleTheme}
         onOpenSettings={onOpenSettings}
         onReread={onReread}
-        updateNotice={updateNotice}
-        onOpenRelease={onOpenRelease}
-        onDismissUpdate={onDismissUpdate}
+        {...update}
       />
 
       <DateNavigator
