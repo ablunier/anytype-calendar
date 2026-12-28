@@ -1,5 +1,6 @@
 import { IconButton } from '@renderer/components/ui'
 import { eventsOnDay, lastDayOf } from '@renderer/lib/calendar'
+import { objectKey } from '@renderer/lib/visibility'
 import type { CalendarEvent, CalendarSource, DetailTarget, Space } from '@renderer/types'
 import type { EventsRescheduleRequest } from '@shared/ipc'
 import { useTranslation } from 'react-i18next'
@@ -7,7 +8,9 @@ import { DayDetail } from './DayDetail'
 import { type DatePickerSettings, EventDetail, FeedEventDetail } from './EventDetail'
 
 export interface DetailPanelProps {
+  /** An open event is drawn as given here: the screen keeps it up to date. */
   detail: DetailTarget
+  /** Those drawn on the calendar, which the panel of a day lists. */
   events: CalendarEvent[]
   typesByKey: Map<string, CalendarSource>
   spacesByKey: Map<string, Space>
@@ -39,14 +42,9 @@ export function DetailPanel({
   onGoToDate,
 }: DetailPanelProps): React.JSX.Element {
   const { t } = useTranslation()
-  /* The event as it is now, not as it was when opened: ticked, moved, or read again since. It
-   * is kept as last seen once the span no longer holds it, e.g. after a move out of the span. */
-  const event =
-    detail.kind === 'event'
-      ? (events.find(({ id, space }) => id === detail.event.id && space === detail.event.space) ?? detail.event)
-      : null
+  const event = detail.kind === 'event' ? detail.event : null
   // What the panel holds of one event, such as an expanded text or its scroll, is not carried to the next.
-  const eventKey = event && `${event.space}:${event.id}`
+  const eventKey = event && objectKey(event)
   return (
     <aside
       aria-label={

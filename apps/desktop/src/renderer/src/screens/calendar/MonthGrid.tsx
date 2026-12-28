@@ -21,7 +21,8 @@ export interface MonthGridProps {
   /** The day that owns the grid's single tab stop. */
   focusedDay: number
   onFocusDay: (day: number) => void
-  onSelectDay: (day: number) => void
+  /** `date` is `YYYY-MM-DD`. */
+  onSelectDay: (date: string) => void
   /** `date` is the day whose cell the event was opened from, `YYYY-MM-DD`. */
   onOpenEvent: (event: CalendarEvent, date: string) => void
   /** The screen's drags. Null where objects cannot be moved. */
@@ -96,7 +97,7 @@ export function MonthGrid({
     onFocusDay(target)
   }
 
-  const handleKeyDown = (event: React.KeyboardEvent, day: number): void => {
+  const handleKeyDown = (event: React.KeyboardEvent, date: string): void => {
     switch (event.key) {
       case 'ArrowRight':
         moveFocus(1)
@@ -120,7 +121,7 @@ export function MonthGrid({
       case ' ':
         // Bubbled from an Event's button: preventDefault would cancel its activation.
         if (event.target !== event.currentTarget) return
-        onSelectDay(day)
+        onSelectDay(date)
         break
       default:
         return
@@ -182,9 +183,9 @@ export function MonthGrid({
                 onFocus={() => onFocusDay(cell.day)}
                 onClick={(click) => {
                   doubleClick.press(click, cell.date)
-                  if (!cell.outside) onSelectDay(cell.day)
+                  if (!cell.outside) onSelectDay(cell.date)
                 }}
-                onKeyDown={(event) => handleKeyDown(event, cell.day)}
+                onKeyDown={(event) => handleKeyDown(event, cell.date)}
                 onOpenEvent={(event) => onOpenEvent(event, cell.date)}
                 drag={drag}
                 onCreate={() => onCreate(cell.date)}

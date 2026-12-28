@@ -223,34 +223,54 @@ function App(): React.JSX.Element | null {
   return (
     <TimeFormatContext value={timeFormat}>
       <CalendarScreen
-        span={span}
-        events={calendar.events}
-        status={status}
-        types={typesOnCalendar}
-        spaces={calendar.spaces}
-        trackedSpaceKeys={selected.spaceKeys}
-        sources={sources}
-        feeds={subscriptions}
-        hiddenSources={hiddenSources}
-        sidebarCollapsed={visibility.collapsed}
-        collapsedSpaces={collapsedSpaces}
-        tracksAnything={calendar.tracksAnyType || subscriptions.length > 0}
-        today={today}
-        nowMinute={minutesOf(now)}
-        theme={theme}
-        showWeekNumbers={showWeekNumbers}
-        weekStart={weekStart}
-        editAccess={editAccessFor(session)}
-        creatableTypes={calendar.creatableTypes}
-        collectionsBySpace={calendar.collectionsBySpace}
-        onReschedule={(request) => window.api.events.reschedule(request)}
-        onCreate={(request) => window.api.events.create(request)}
-        onSetDone={(request) => window.api.events.setDone(request)}
-        onSetSourcesShown={setSourcesShown}
-        onToggleSpaceCollapsed={toggleSpaceCollapsed}
-        onToggleSidebar={() => updateVisibility((current) => ({ ...current, collapsed: !current.collapsed }))}
-        onSelectDate={(date) => showSpan(spanFor(span.kind, date, weekStart, agendaDays))}
-        onToggleTheme={toggleTheme}
+        reading={{
+          span,
+          events: calendar.events,
+          status,
+          onReread: () => {
+            void window.api.schema.sync()
+            void window.api.feeds.refresh()
+            showSpan(span)
+          },
+        }}
+        contents={{
+          types: typesOnCalendar,
+          spaces: calendar.spaces,
+          trackedSpaceKeys: selected.spaceKeys,
+          sources,
+          feeds: subscriptions,
+          tracksAnything: calendar.tracksAnyType || subscriptions.length > 0,
+        }}
+        visibility={{
+          hiddenSources,
+          sidebarCollapsed: visibility.collapsed,
+          collapsedSpaces,
+          onSetSourcesShown: setSourcesShown,
+          onToggleSidebar: () => updateVisibility((current) => ({ ...current, collapsed: !current.collapsed })),
+          onToggleSpaceCollapsed: toggleSpaceCollapsed,
+        }}
+        clock={{ today, nowMinute: minutesOf(now) }}
+        appearance={{ theme, showWeekNumbers, weekStart, onToggleTheme: toggleTheme }}
+        editing={{
+          editAccess: editAccessFor(session),
+          creatableTypes: calendar.creatableTypes,
+          collectionsBySpace: calendar.collectionsBySpace,
+          onReschedule: (request) => window.api.events.reschedule(request),
+          onCreate: (request) => window.api.events.create(request),
+          onSetDone: (request) => window.api.events.setDone(request),
+        }}
+        navigation={{
+          onSelectDate: (date) => showSpan(spanFor(span.kind, date, weekStart, agendaDays)),
+          onView: showView,
+          onPrev: () => showSpan(shiftSpan(span, -1)),
+          onNext: () => showSpan(shiftSpan(span, 1)),
+          onToday: () => showSpan(spanFor(span.kind, localDate(Date.now()), weekStart, agendaDays)),
+        }}
+        update={{
+          updateNotice: update && !update.dismissed ? update.available : null,
+          onOpenRelease: () => void window.api.update.openRelease(),
+          onDismissUpdate: () => void window.api.update.dismiss(),
+        }}
         onOpenSettings={() => {
           setAddingFeed(false)
           setScreen('config')
@@ -259,18 +279,6 @@ function App(): React.JSX.Element | null {
           setAddingFeed(true)
           setScreen('config')
         }}
-        onView={showView}
-        onPrev={() => showSpan(shiftSpan(span, -1))}
-        onNext={() => showSpan(shiftSpan(span, 1))}
-        onToday={() => showSpan(spanFor(span.kind, localDate(Date.now()), weekStart, agendaDays))}
-        onReread={() => {
-          void window.api.schema.sync()
-          void window.api.feeds.refresh()
-          showSpan(span)
-        }}
-        updateNotice={update && !update.dismissed ? update.available : null}
-        onOpenRelease={() => void window.api.update.openRelease()}
-        onDismissUpdate={() => void window.api.update.dismiss()}
       />
     </TimeFormatContext>
   )

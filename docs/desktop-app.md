@@ -68,7 +68,8 @@ Standard electron-vite three-process layout:
   answers `not-granted` without writing unless `authAccessCanWrite(session.access)`: a
   read/write grant, or no grant of its own. The renderer reads the same rule as an
   `EditAccess` (`editAccessFor`, `lib/session.ts`), which turns dragging off and has a
-  double-click say why; every failed edit is a toast (`lib/edit-text.ts`), and
+  double-click say why; every failed edit is a toast (`useCalendarEdits`, worded by
+  `lib/edit-text.ts`), and
   a create's names its object, since cancelling the dialog does not stop the create. A move is
   worked out in the domain (`rescheduleEventsPlacement`): an all-day date is written as the
   first instant of its day and a range keeps its day count, a timed one lands on the wall-clock
@@ -80,7 +81,9 @@ Standard electron-vite three-process layout:
   (`parseTime`), and a `DateField`, which opens the sidebar's `MiniMonth` as a picker rather
   than `<input type="date">`, which draws in Chromium's locale and has no `gl`. Each writes as
   it is set, through the same reschedule as a drag. The panel keeps the object as last seen, so
-  one an edit took out of the span still shows its new dates, with a "Go to date" link.
+  one an edit took out of the span still shows its new dates, with a "Go to date" link:
+  `useCalendarSelection` brings the open object up to date during render (`latestDetail`,
+  `lib/open-detail.ts`), and `DetailPanel` draws it as given.
   Feeds need nothing of Anytype: they are loaded from their cached copies at launch and read
   again right after the window opens, every 30 minutes and on focus (at most once per 30 s,
   `feeds/feeds-ipc.ts`), whether or not the session is connected, and leaving `connected`
@@ -168,8 +171,8 @@ Standard electron-vite three-process layout:
     runs those saves one at a time, in order. Both screens start their Selection only once the
     account has been read: over no types, every saved date would fall back to a default.
     The calendar's arrows, Today and view switcher only ask main for a span. When the span main
-    pushes back is another, `CalendarScreen` clears its selected day, panel and create dialog
-    during render; it is not keyed by the span, so the control that asked keeps focus. Switching view saves the preference *and* asks for the new
+    pushes back is another, `useCalendarSelection` clears the selected day, panel and create dialog
+    during render; `CalendarScreen` is not keyed by the span, so the control that asked keeps focus. Switching view saves the preference *and* asks for the new
     span in one handler: the preference is only what the next launch opens on, while
     `span.kind` is what this window draws. The new span is built around `switchDateFor` —
     today when the span on screen covers it, so switching from this month lands on this week,
@@ -269,8 +272,12 @@ Standard electron-vite three-process layout:
     describe what a component needs to draw, not what the calendar means.
   - `screens/<flow>/` — one directory per screen (`auth`, `onboarding`, `config`, `calendar`),
     each with its own subcomponents. `screens/calendar` holds all four views: `CalendarScreen`
-    keeps the chrome and switches on `span.kind` between `MonthGrid`, `TimeGrid` and
-    `AgendaList`, and
+    lays out the chrome, over a hook each for the selection (`useCalendarSelection`) and the edits
+    (`useCalendarEdits`), and takes its props in groups (`reading`, `contents`,
+    `visibility`, `clock`, `appearance`, `editing`, `navigation`, `update`). `mainAreaFor`
+    (`lib/main-area.ts`) decides what the main area shows — a message, such as everything being
+    hidden or a failed read, or one of the views — and `CalendarMain` draws it, with `MonthGrid`,
+    `TimeGrid` or `AgendaList` for a view.
     `TimeGrid` serves the week and the day alike — they differ only in how many columns it
     draws, so it takes `days: DayColumn[]`, seven of them or one. Every drag in the views —
     a bar in the month grid or the all-day band, a box or its bottom edge in the hour grid —

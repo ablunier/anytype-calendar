@@ -35,7 +35,7 @@ export function visibleEvents(events: CalendarEvent[], hidden: ReadonlySet<strin
 }
 
 /** Space ids and object ids never contain a newline, so the pair cannot collide. */
-function objectKey({ space, id }: CalendarEvent): string {
+export function objectKey({ space, id }: CalendarEvent): string {
   return `${space}\n${id}`
 }
 

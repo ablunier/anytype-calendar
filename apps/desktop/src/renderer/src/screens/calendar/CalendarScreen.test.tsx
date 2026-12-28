@@ -38,10 +38,38 @@ const minutes: CalendarEvent = {
   details: [],
 }
 
+/** The screen's props with their groups flattened, so a test names only the one it is about. */
+type FlatProps = CalendarScreenProps['reading'] &
+  CalendarScreenProps['contents'] &
+  CalendarScreenProps['visibility'] &
+  CalendarScreenProps['clock'] &
+  CalendarScreenProps['appearance'] &
+  CalendarScreenProps['editing'] &
+  CalendarScreenProps['navigation'] &
+  CalendarScreenProps['update'] &
+  Pick<CalendarScreenProps, 'onOpenSettings' | 'onAddCalendar'>
+
+function Screen(props: FlatProps): React.JSX.Element {
+  return (
+    <CalendarScreen
+      reading={props}
+      contents={props}
+      visibility={props}
+      clock={props}
+      appearance={props}
+      editing={props}
+      navigation={props}
+      update={props}
+      onOpenSettings={props.onOpenSettings}
+      onAddCalendar={props.onAddCalendar}
+    />
+  )
+}
+
 const edited = (result: EventsEditResult) => vi.fn().mockResolvedValue(result)
 
-function renderCalendar(overrides: Partial<CalendarScreenProps> = {}) {
-  const props: CalendarScreenProps = {
+function renderCalendar(overrides: Partial<FlatProps> = {}) {
+  const props: FlatProps = {
     span: { kind: 'month', year: 2026, month: 10 },
     events: [report, minutes],
     status: { state: 'synced', hasResult: true },
@@ -82,9 +110,8 @@ function renderCalendar(overrides: Partial<CalendarScreenProps> = {}) {
     onDismissUpdate: vi.fn(),
     ...overrides,
   }
-  const view = renderWithI18n(<CalendarScreen {...props} />)
-  const update = (changes: Partial<CalendarScreenProps>): void =>
-    view.rerender(<CalendarScreen {...props} {...changes} />)
+  const view = renderWithI18n(<Screen {...props} />)
+  const update = (changes: Partial<FlatProps>): void => view.rerender(<Screen {...props} {...changes} />)
   return { ...view, props, update }
 }
 
@@ -226,7 +253,7 @@ describe('CalendarScreen creating', () => {
 
 describe('CalendarScreen with a create cancelled while pending', () => {
   /** Leaves a second dialog open, filled in, with the first one's create still pending. */
-  async function cancelThenOpenAnother(emptySlot: () => HTMLElement, overrides: Partial<CalendarScreenProps> = {}) {
+  async function cancelThenOpenAnother(emptySlot: () => HTMLElement, overrides: Partial<FlatProps> = {}) {
     let finish: (result: EventsEditResult) => void = () => {}
     const pending = new Promise<EventsEditResult>((resolve) => {
       finish = resolve
@@ -299,6 +326,18 @@ describe('CalendarScreen detail panel', () => {
     expect(eventPanel()).toBeInTheDocument()
     update({ hiddenSources: new Set([task.key]) })
     expect(eventPanel()).not.toBeInTheDocument()
+  })
+
+  it('comes back, with the latest copy, when the source is shown again', async () => {
+    const { user, update } = renderCalendar()
+    await user.click(screen.getByRole('button', { name: 'Write the report' }))
+    const renamed = { ...report, title: 'Write the final report' }
+    update({ events: [renamed, minutes], hiddenSources: new Set([task.key]) })
+    expect(eventPanel()).not.toBeInTheDocument()
+    update({ events: [renamed, minutes] })
+    expect(
+      within(eventPanel() as HTMLElement).getByRole('heading', { name: 'Write the final report' }),
+    ).toBeInTheDocument()
   })
 })
 
@@ -382,6 +421,13 @@ describe('CalendarScreen changing span', () => {
     update({ span: december, events: [] })
     expect(screen.queryByRole('complementary', { name: 'Day detail' })).not.toBeInTheDocument()
     expect(within(grid()).queryAllByRole('gridcell', { selected: true })).toEqual([])
+  })
+
+  it('closes the panel of an object that the new span holds too, in a newer copy', async () => {
+    const { user, update } = renderCalendar()
+    await user.click(screen.getByRole('button', { name: 'Write the report' }))
+    update({ span: december, events: [{ ...report, title: 'Write the final report', until: '2026-12-02' }] })
+    expect(eventPanel()).not.toBeInTheDocument()
   })
 })
 
