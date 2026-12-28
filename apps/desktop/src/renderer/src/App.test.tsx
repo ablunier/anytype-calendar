@@ -174,6 +174,15 @@ describe('App', () => {
       })
     }
 
+    async function showCalendarHiding(hidden: string[]): Promise<void> {
+      renderWithI18n(<App />)
+      await showCalendar()
+      await sources.calendarVisibility.answer({ hidden, collapsed: false, collapsedSpaces: [] })
+    }
+
+    const expectSavedHidden = (hidden: string[]): void =>
+      expect(window.api.calendarVisibility.save).toHaveBeenCalledWith(expect.objectContaining({ hidden }))
+
     const last = (): CalendarScreenProps => shown.props.at(-1) as CalendarScreenProps
 
     beforeEach(() => {
@@ -203,47 +212,29 @@ describe('App', () => {
       ['there is no schema sync yet', { phase: 'idle' }],
       ['the sync failed with no earlier result', { phase: 'failed', failure: 'unreachable' }],
     ])('keeps a Hidden Source saved when a Subscription is hidden while %s', async (_when, schema) => {
-      renderWithI18n(<App />)
-      await showCalendar()
-      await sources.calendarVisibility.answer({ hidden: ['sp_1:task'], collapsed: false, collapsedSpaces: [] })
+      await showCalendarHiding(['sp_1:task'])
       sources.schema.push(schema)
 
       act(() => last().visibility.onSetSourcesShown(['feed:holidays'], false))
 
-      expect(window.api.calendarVisibility.save).toHaveBeenCalledWith(
-        expect.objectContaining({ hidden: ['sp_1:task', 'feed:holidays'] }),
-      )
+      expectSavedHidden(['sp_1:task', 'feed:holidays'])
     })
 
     it('forgets every Hidden key on Show all, even of Sources not read yet', async () => {
-      renderWithI18n(<App />)
-      await showCalendar()
-      await sources.calendarVisibility.answer({
-        hidden: ['sp_1:task', 'feed:holidays'],
-        collapsed: false,
-        collapsedSpaces: [],
-      })
+      await showCalendarHiding(['sp_1:task', 'feed:holidays'])
       sources.schema.push({ phase: 'idle' })
 
       act(() => last().visibility.onShowAllSources())
 
-      expect(window.api.calendarVisibility.save).toHaveBeenCalledWith(expect.objectContaining({ hidden: [] }))
+      expectSavedHidden([])
     })
 
     it('forgets, on the next save, what the Selection dropped and a removed Subscription', async () => {
-      renderWithI18n(<App />)
-      await showCalendar()
-      await sources.calendarVisibility.answer({
-        hidden: ['sp_1:task', 'sp_1:note', 'feed:removed'],
-        collapsed: false,
-        collapsedSpaces: [],
-      })
+      await showCalendarHiding(['sp_1:task', 'sp_1:note', 'feed:removed'])
 
       act(() => last().visibility.onSetSourcesShown(['feed:holidays'], false))
 
-      expect(window.api.calendarVisibility.save).toHaveBeenCalledWith(
-        expect.objectContaining({ hidden: ['sp_1:task', 'feed:holidays'] }),
-      )
+      expectSavedHidden(['sp_1:task', 'feed:holidays'])
     })
 
     it('still moves the current time on a tick', async () => {

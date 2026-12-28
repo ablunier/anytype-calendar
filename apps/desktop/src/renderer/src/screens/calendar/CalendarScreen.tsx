@@ -214,6 +214,7 @@ export function CalendarScreen({
     agenda,
     canCreate: noCreateReason === null,
   })
+
   return (
     <div className="flex h-full flex-col bg-surface-page">
       <CalendarTopBar

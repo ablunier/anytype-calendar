@@ -212,10 +212,7 @@ export function isOnboarded(selection: SchemaSelectionSnapshot): boolean {
   return selection.phase === 'saved'
 }
 
-/**
- * The keys of the chosen types and queries inside a chosen space, which is what main puts on the
- * calendar. Read from the Selection alone, so they are known before any schema sync.
- */
+/** Matches what main puts on the calendar. Read from the Selection alone, so known before any schema sync. */
 export function selectedSourceKeys(selection: SchemaSelectionSnapshot): string[] {
   if (selection.phase === 'unset') return []
   const { spaceIds, types, queries } = selection.selection
