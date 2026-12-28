@@ -29,6 +29,7 @@ import {
   rangeLabel,
   shortDate,
   spacesByKeys,
+  timeOfMinute,
   typesInSpace,
   weekdayAt,
   weekdayNames,
@@ -731,4 +732,9 @@ describe('minutesOf', () => {
     expect(minutesOf(undefined)).toBe(0)
     expect(minutesOf('23:45')).toBe(1425)
   })
+})
+
+test('timeOfMinute writes minutes from midnight as HH:MM', () => {
+  expect(timeOfMinute(0)).toBe('00:00')
+  expect(timeOfMinute(9 * 60 + 5)).toBe('09:05')
 })

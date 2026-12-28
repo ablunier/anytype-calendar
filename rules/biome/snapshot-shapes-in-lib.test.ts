@@ -8,14 +8,14 @@ test('reports a renderer module outside the mappers that imports a snapshot shap
   const { reported } = lintWithPlugin(plugin, {
     [`${renderer}/screens/calendar/A.tsx`]:
       "import type { EventsSnapshot } from '@shared/ipc'\nexport type A = EventsSnapshot\n",
-    [`${renderer}/lib/agenda.ts`]:
+    [`${renderer}/lib/calendar.ts`]:
       "import { type SessionSnapshot } from '@shared/ipc'\nexport type A = SessionSnapshot\n",
     [`${renderer}/components/app/B.tsx`]:
       "import type { CalendarApi, SchemaSelectionSnapshot } from '@shared/ipc'\nexport type A = [CalendarApi, SchemaSelectionSnapshot]\n",
   })
   expect(reported.sort()).toEqual([
     `${renderer}/components/app/B.tsx`,
-    `${renderer}/lib/agenda.ts`,
+    `${renderer}/lib/calendar.ts`,
     `${renderer}/screens/calendar/A.tsx`,
   ])
 })

@@ -438,3 +438,8 @@ export function parseMinutes(time: string): number | null {
 export function minutesOf(time: string | undefined): number {
   return parseMinutes(time ?? '') ?? 0
 }
+
+/** Minutes from midnight to `HH:MM`. */
+export function timeOfMinute(minute: number): string {
+  return `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`
+}

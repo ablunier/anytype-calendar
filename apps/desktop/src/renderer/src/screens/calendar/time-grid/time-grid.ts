@@ -148,11 +148,6 @@ export function resizedPlacement(startMinute: number, minute: number, keepsMidni
   return { startMinute, endMinute: Math.min(end, MINUTES_PER_DAY) }
 }
 
-/** Minutes from midnight to `HH:MM`. */
-export function timeOfMinute(minute: number): string {
-  return `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`
-}
-
 function snap(minute: number): number {
   return Math.round(minute / SNAP_MINUTES) * SNAP_MINUTES
 }

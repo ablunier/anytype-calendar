@@ -1,4 +1,12 @@
-import { dayLabel, eventHue, isWeekendColumn, MINUTES_PER_DAY, weekdayAt, weekdayNames } from '@renderer/lib/calendar'
+import {
+  dayLabel,
+  eventHue,
+  isWeekendColumn,
+  MINUTES_PER_DAY,
+  timeOfMinute,
+  weekdayAt,
+  weekdayNames,
+} from '@renderer/lib/calendar'
 import { useDoubleClickSlot } from '@renderer/screens/calendar/create/useDoubleClickSlot'
 import { timedLanding } from '@renderer/screens/calendar/drag/calendar-drag'
 import type { CalendarDrag } from '@renderer/screens/calendar/drag/useCalendarDrag'
@@ -18,7 +26,7 @@ import { useTranslation } from 'react-i18next'
 import { AllDayBand } from './AllDayBand'
 import { TimedEvent } from './TimedEvent'
 import { TimeGutter } from './TimeGutter'
-import { layOutDayColumn, minuteAt, SNAP_MINUTES, splitDayEvents, type TimedSegment, timeOfMinute } from './time-grid'
+import { layOutDayColumn, minuteAt, SNAP_MINUTES, splitDayEvents, type TimedSegment } from './time-grid'
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour)
 

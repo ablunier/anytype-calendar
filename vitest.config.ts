@@ -30,7 +30,6 @@ const rendererAlias = [
 ]
 
 // Hooks render, so their tests need the DOM of the components project, though they hold no JSX.
-// A hook test is told apart by its name, use[A-Z]*.test.ts, wherever it sits.
 const hookTests = 'apps/desktop/src/renderer/src/**/use[A-Z]*.test.ts'
 
 // The modules under test are pure functions with no DOM dependency, so `node` is enough.
@@ -41,7 +40,7 @@ const rendererProject = {
     root: __dirname,
     environment: 'node' as const,
     include: ['apps/desktop/src/renderer/src/**/*.test.ts'],
-    // A hook test not named use[A-Z]*.test.ts lands here and fails for want of a DOM, not with a clear error.
+    // A hook test the glob misses lands here and fails for want of a DOM, not with a clear error.
     exclude: [...configDefaults.exclude, hookTests],
   },
 }
