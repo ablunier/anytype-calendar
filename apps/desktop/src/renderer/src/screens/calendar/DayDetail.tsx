@@ -1,3 +1,4 @@
+import { timeOn } from '@renderer/lib/agenda'
 import { eventHue, longDate } from '@renderer/lib/calendar'
 import type { CalendarEvent, CalendarSource } from '@renderer/types'
 import { useTranslation } from 'react-i18next'
@@ -28,7 +29,7 @@ export function DayDetail({ date, events, typesByKey, onOpenEvent }: DayDetailPr
             <EventRow
               key={event.id}
               title={event.title || t('common.untitled')}
-              time={event.date === date ? event.time : undefined}
+              time={timeOn(event, date)}
               category={eventHue(event, type)}
               done={event.done}
               external={event.feed !== undefined}
