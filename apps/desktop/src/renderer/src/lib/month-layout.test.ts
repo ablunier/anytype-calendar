@@ -1,15 +1,11 @@
 import type { CalendarEvent } from '@renderer/types'
 import { describe, expect, test } from 'vitest'
-import { buildMonthGrid } from './calendar'
+import { buildMonthGrid, chunkWeeks } from './calendar'
 import { type EventSegment, layOutWeek, MAX_LANES } from './month-layout'
 
 /* September 2026 starts on a Tuesday, so the first row borrows 31 August and the last runs
  * into October — both edges a range can be cut at. */
-const WEEKS = ((grid) => {
-  const weeks = []
-  for (let i = 0; i < grid.length; i += 7) weeks.push(grid.slice(i, i + 7))
-  return weeks
-})(buildMonthGrid(2026, 8))
+const WEEKS = chunkWeeks(buildMonthGrid(2026, 8))
 
 const [FIRST_WEEK, SECOND_WEEK] = WEEKS
 const LAST_WEEK = WEEKS[WEEKS.length - 1]

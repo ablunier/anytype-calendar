@@ -2,7 +2,7 @@ import { Button, Combobox, type ComboboxOption, Dialog, Input, Select } from '@r
 import { longDate } from '@renderer/lib/calendar'
 import { localDate } from '@renderer/lib/events'
 import { collectionChoices, collectionPicksFor } from '@renderer/lib/schema'
-import { timeOfMinute } from '@renderer/lib/time-grid'
+import { parseMinutes, timeOfMinute } from '@renderer/lib/time-grid'
 import type { CalendarSlot, CalendarSource, Collection, CollectionHint, Space } from '@renderer/types'
 import type { TFunction } from 'i18next'
 import { useId, useState } from 'react'
@@ -55,7 +55,7 @@ export function CreateEventDialog({
   const submit = async (): Promise<void> => {
     if (!type || creating) return
     setCreating(true)
-    const minute = type.includesTime ? (minuteOf(time) ?? DEFAULT_MINUTE) : null
+    const minute = type.includesTime ? (parseMinutes(time) ?? DEFAULT_MINUTE) : null
     const created = await onCreate(type, name.trim(), { date: slot.date, minute }, collectionId)
     setCreating(false)
     if (created) onClose()
@@ -141,12 +141,4 @@ function hintText(t: TFunction, hint: CollectionHint, locale: string): string | 
   }
   const names = hint.names.join(', ')
   return hint.more === 0 ? names : t('calendar.create.collectionBacklinksMore', { names, more: hint.more })
-}
-
-/** Null for an input the user emptied. */
-function minuteOf(time: string): number | null {
-  const [hours, minutes] = time.split(':').map(Number)
-  return hours === undefined || minutes === undefined || Number.isNaN(hours) || Number.isNaN(minutes)
-    ? null
-    : hours * 60 + minutes
 }

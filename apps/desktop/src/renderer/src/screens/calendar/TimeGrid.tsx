@@ -1,4 +1,4 @@
-import { dayLabel, eventHue, isWeekendColumn, weekdayNames } from '@renderer/lib/calendar'
+import { dayLabel, eventHue, isWeekendColumn, weekdayAt, weekdayNames } from '@renderer/lib/calendar'
 import { timedLanding } from '@renderer/lib/calendar-drag'
 import {
   layOutDayColumn,
@@ -157,7 +157,7 @@ export function TimeGrid({
                         isToday ? 'text-ink-primary' : 'text-ink-secondary',
                       ].join(' ')}
                     >
-                      <span>{weekdays[weekdayIndex(weekStart, index)]}</span>
+                      <span>{weekdays[weekdayAt(weekStart, index)]}</span>
                       <span
                         className={[
                           'flex h-18 min-w-18 items-center justify-center rounded-4 px-4',
@@ -292,11 +292,6 @@ export function TimeGrid({
       </div>
     </div>
   )
-}
-
-/** The weekday (Monday 0) shown in `column` of a week that starts on `weekStart`. */
-function weekdayIndex(weekStart: number, column: number): number {
-  return (weekStart + column) % 7
 }
 
 function dayNumber(date: string): number {

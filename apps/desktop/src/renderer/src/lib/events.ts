@@ -28,9 +28,7 @@ import type {
 import type { EventsCreateRequest, EventsRescheduleRequest, EventsSetDoneRequest, EventsSnapshot } from '@shared/ipc'
 import { addDays, buildWeek, isoDate } from './calendar'
 import { anytypeTypeKeyOf, elapsedSince, hueOf, querySourceKey, typeSourceKey } from './schema'
-import { minutesOf } from './time-grid'
-
-const MINUTES_PER_DAY = 1440
+import { MINUTES_PER_DAY, minutesOf } from './time-grid'
 
 /** The span main holds, or before any load the one `today` opens on. */
 export function shownSpanFor(

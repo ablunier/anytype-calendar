@@ -73,7 +73,7 @@ export function weekdayNames(locale: string, style: 'short' | 'long'): string[] 
 }
 
 /** The weekday (Monday is 0) shown in `column` of a week that starts on `weekStart`. */
-function weekdayAt(weekStart: number, column: number): number {
+export function weekdayAt(weekStart: number, column: number): number {
   return (weekStart + column) % 7
 }
 
@@ -102,6 +102,12 @@ export function buildMonthGrid(year: number, month: number, weekStart = 0): Mont
       outside: date.getMonth() !== month,
     }
   })
+}
+
+export function chunkWeeks<T>(days: T[]): T[][] {
+  const weeks: T[][] = []
+  for (let i = 0; i < days.length; i += 7) weeks.push(days.slice(i, i + 7))
+  return weeks
 }
 
 /** `date` is `YYYY-MM-DD`. Counted in calendar days, so a change of clocks never shifts it. */
@@ -142,6 +148,11 @@ export function isoWeekNumber(date: string): number {
   const dayMs = 24 * 60 * 60 * 1000
   const yearStart = Date.UTC(thursday.getUTCFullYear(), 0, 1)
   return Math.ceil(((thursday.getTime() - yearStart) / dayMs + 1) / 7)
+}
+
+/** A row that starts before Monday spans two ISO weeks; its Thursday decides which one it shows. */
+export function weekNumberOf(week: { date: string }[], weekStart: number): number {
+  return isoWeekNumber(week[(10 - weekStart) % 7].date)
 }
 
 /** `date` is `YYYY-MM-DD`. A range matches every date from its start to `lastDayOf` it. */

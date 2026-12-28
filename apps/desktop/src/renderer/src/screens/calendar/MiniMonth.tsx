@@ -1,5 +1,13 @@
 import { IconButton } from '@renderer/components/ui'
-import { addDays, buildMonthGrid, isoWeekNumber, longDate, monthLabel, weekdaysFrom } from '@renderer/lib/calendar'
+import {
+  addDays,
+  buildMonthGrid,
+  chunkWeeks,
+  longDate,
+  monthLabel,
+  weekdaysFrom,
+  weekNumberOf,
+} from '@renderer/lib/calendar'
 import { shiftSpan, spanDays } from '@renderer/lib/events'
 import type { CalendarMonth } from '@renderer/types'
 import { useEffect, useRef, useState } from 'react'
@@ -135,7 +143,7 @@ export function MiniMonth({
                   aria-hidden
                   className="absolute top-0 right-full flex h-24 w-24 items-center justify-center type-numeral text-micro text-ink-tertiary"
                 >
-                  {isoWeekNumber(week[(10 - weekStart) % 7]?.date ?? '')}
+                  {weekNumberOf(week, weekStart)}
                 </td>
               ) : null}
               {week.map(({ date, day, outside }) => {
@@ -210,10 +218,4 @@ function dayMovedTo(key: string, from: string): string | null {
 function monthOfDate(date: string): CalendarMonth {
   const [year, month = 1] = date.split('-').map(Number)
   return { year, month: month - 1 }
-}
-
-function chunkWeeks<T>(cells: T[]): T[][] {
-  const weeks: T[][] = []
-  for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7))
-  return weeks
 }

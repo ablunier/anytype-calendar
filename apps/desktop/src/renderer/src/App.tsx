@@ -19,7 +19,7 @@ import { useTimeFormat } from './hooks/useTimeFormat'
 import { useUpdate } from './hooks/useUpdate'
 import { useWeekNumbers } from './hooks/useWeekNumbers'
 import { useWeekStart } from './hooks/useWeekStart'
-import { localDate, shiftSpan, spanFor, switchDateFor } from './lib/events'
+import { localDate, localTime, shiftSpan, spanFor, switchDateFor } from './lib/events'
 import { feedsFor } from './lib/feeds'
 import { reloadWindow } from './lib/reload-window'
 import {
@@ -32,6 +32,7 @@ import {
   typesFor,
 } from './lib/schema'
 import { apiAccessFor, apiKeyFor, authViewFor, editAccessFor } from './lib/session'
+import { minutesOf } from './lib/time-grid'
 import { prunedHidden, withVisibility } from './lib/visibility'
 import { AuthScreen } from './screens/auth/AuthScreen'
 import { CalendarScreen } from './screens/calendar/CalendarScreen'
@@ -249,7 +250,7 @@ function App(): React.JSX.Element | null {
           onToggleSidebar: () => updateVisibility((current) => ({ ...current, collapsed: !current.collapsed })),
           onToggleSpaceCollapsed: toggleSpaceCollapsed,
         }}
-        clock={{ today, nowMinute: minutesOf(now) }}
+        clock={{ today, nowMinute: minutesOf(localTime(now)) }}
         appearance={{ theme, showWeekNumbers, weekStart, onToggleTheme: toggleTheme }}
         editing={{
           editAccess: editAccessFor(session),
@@ -282,12 +283,6 @@ function App(): React.JSX.Element | null {
       />
     </TimeFormatContext>
   )
-}
-
-/** Minutes from local midnight. `instant` is epoch milliseconds. */
-function minutesOf(instant: number): number {
-  const date = new Date(instant)
-  return date.getHours() * 60 + date.getMinutes()
 }
 
 export default App

@@ -5,7 +5,9 @@ import {
   MIN_SLOT_MINUTES,
   MINUTES_PER_DAY,
   minuteAt,
+  minutesOf,
   movedPlacement,
+  parseMinutes,
   resizedPlacement,
   splitDayEvents,
   timeOfMinute,
@@ -31,6 +33,24 @@ function timed(id: string, time: string, end?: string, until?: string): Calendar
 
 const columnsOf = (segments: ReturnType<typeof layOutDayColumn>): Record<string, number[]> =>
   Object.fromEntries(segments.map((s) => [s.event.id, [s.column, s.columns]]))
+
+describe('parseMinutes', () => {
+  test('counts the minutes from midnight', () => {
+    expect(parseMinutes('09:30')).toBe(570)
+    expect(parseMinutes('00:00')).toBe(0)
+  })
+
+  test('reads no time from an emptied input, rather than midnight', () => {
+    expect(parseMinutes('')).toBeNull()
+  })
+})
+
+describe('minutesOf', () => {
+  test('takes an absent time for midnight', () => {
+    expect(minutesOf(undefined)).toBe(0)
+    expect(minutesOf('23:45')).toBe(1425)
+  })
+})
 
 describe('splitDayEvents', () => {
   test('keeps only what covers the day', () => {
