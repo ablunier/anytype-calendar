@@ -4,14 +4,16 @@
 import type { TFunction } from 'i18next'
 import type { AgendaTime } from './agenda'
 
-/** All-day rows are left to `EventRow`, which says so the way the day panel does. */
+/** `EventRow` words all-day rows itself. */
 export type TimedAgendaTime = Exclude<AgendaTime, { kind: 'all-day' }>
 
 export function agendaTimeText(t: TFunction, time: TimedAgendaTime, format: (hhmm: string) => string): string {
+  // A range wraps in the column in 12-hour format, and must not leave an "AM" on its own line.
+  const whole = (hhmm: string): string => format(hhmm).replaceAll(' ', '\u00a0')
   switch (time.kind) {
     case 'until':
-      return t('calendar.agenda.until', { time: format(time.end) })
+      return t('calendar.agenda.until', { time: whole(time.end) })
     case 'at':
-      return time.end === undefined ? format(time.start) : `${format(time.start)} – ${format(time.end)}`
+      return time.end === undefined ? whole(time.start) : `${whole(time.start)} – ${whole(time.end)}`
   }
 }
