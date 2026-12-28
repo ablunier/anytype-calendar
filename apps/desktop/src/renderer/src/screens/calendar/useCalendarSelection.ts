@@ -1,15 +1,13 @@
 import type { EventsSpan } from '@anytype-calendar/events/domain'
-import { anchorOf } from '@renderer/lib/events'
+import { anchorOf, spanCovers } from '@renderer/lib/events'
 import { isDetailHidden, latestDetail } from '@renderer/lib/open-detail'
-import type { CalendarEvent, CalendarSlot, DetailTarget, MonthCell } from '@renderer/types'
+import type { CalendarEvent, CalendarSlot, DetailTarget } from '@renderer/types'
 import { useState } from 'react'
 
 export interface CalendarSelectionInputs {
   span: EventsSpan
   /** `YYYY-MM-DD`. */
   today: string
-  /** The month's days; empty in the other views. */
-  cells: MonthCell[]
   /** Every event of the span, those of hidden sources included; null until it has been read. */
   loadedEvents: CalendarEvent[] | null
   /** Those drawn. */
@@ -40,13 +38,12 @@ export interface CalendarSelectionState {
 export function useCalendarSelection({
   span,
   today,
-  cells,
   loadedEvents,
   events,
 }: CalendarSelectionInputs): CalendarSelectionState {
   const [openDetail, setDetail] = useState<DetailTarget | null>(null)
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
-  const firstFocusedDay = (): number => cells.find((cell) => !cell.outside && cell.date === today)?.day ?? 1
+  const firstFocusedDay = (): number => (spanCovers(span, today) ? Number(today.slice(8)) : 1)
   const [focusedDay, setFocusedDay] = useState(firstFocusedDay)
   const [creating, setCreating] = useState<CalendarSlot | null>(null)
 

@@ -4,16 +4,19 @@ import { syncDetailText } from '@renderer/lib/sync-text'
 import type { SyncView } from '@renderer/types'
 import { useTranslation } from 'react-i18next'
 
-export interface CalendarTopBarProps {
+export interface CalendarUpdate {
+  /** A newer release's version, while its notice has not been closed. */
+  updateNotice: string | null
+  onOpenRelease: () => void
+  onDismissUpdate: () => void
+}
+
+export interface CalendarTopBarProps extends CalendarUpdate {
   sync: SyncView
   theme: 'light' | 'dark'
   onToggleTheme: () => void
   onOpenSettings: () => void
   onReread: () => void
-  /** A newer release's version, while its notice has not been closed. */
-  updateNotice: string | null
-  onOpenRelease: () => void
-  onDismissUpdate: () => void
 }
 
 export function CalendarTopBar({

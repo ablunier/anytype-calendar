@@ -27,7 +27,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CalendarMain } from './CalendarMain'
 import { CalendarSidebar } from './CalendarSidebar'
-import { CalendarTopBar } from './CalendarTopBar'
+import { CalendarTopBar, type CalendarUpdate } from './CalendarTopBar'
 import { CreateEventDialog } from './CreateEventDialog'
 import { DateNavigator } from './DateNavigator'
 import { DetailPanel } from './DetailPanel'
@@ -104,13 +104,6 @@ export interface CalendarNavigation {
   onToday: () => void
 }
 
-export interface CalendarUpdate {
-  /** A newer release's version, while its notice has not been closed. */
-  updateNotice: string | null
-  onOpenRelease: () => void
-  onDismissUpdate: () => void
-}
-
 export interface CalendarScreenProps {
   reading: CalendarReading
   contents: CalendarContents
@@ -126,17 +119,14 @@ export interface CalendarScreenProps {
 }
 
 /**
- * Draws one span. Another span starts with no day selected, no panel and no create dialog;
- * the screen is not remounted for it, so the control that changed the span keeps focus.
+ * Draws one span. It is not remounted for another, so the control that changed the span keeps focus.
  *
  * The subscribed calendars' events are drawn among Anytype's objects, in their colours, and are
  * never moved, ticked or created here: they belong to whoever publishes them.
  *
  * Where the session can write, objects are moved by dragging them, created by double-clicking
  * an empty day or hour, and ticked done from their panel — the agenda, a list with no slots,
- * leaves only the panel; an edit that fails says why in a
- * toast, since the object has already gone back to where it was. Where it cannot, dragging is
- * off and a double-click says why.
+ * leaves only the panel. Where it cannot, dragging is off and a double-click says why.
  */
 export function CalendarScreen({
   reading: { span, events: loadedEvents, status, onReread },
@@ -195,18 +185,21 @@ export function CalendarScreen({
   const agendaWeeks = span.kind === 'agenda' ? span.days / 7 : 0
   const label = labelFor(span, days, shown, i18n.language)
 
-  const selection = useCalendarSelection({ span, today, cells, loadedEvents, events })
+  const selection = useCalendarSelection({ span, today, loadedEvents, events })
   const { detail, creating } = selection
   const edits = useCalendarEdits(editRequests)
   const canEdit = edits.readOnlyReason === null
 
   /* Held here rather than by a grid: a drag that lands on a grid need not start in it. */
   const drag = useCalendarDrag({ onMove: edits.move, onResize: edits.resize })
+  const noCreateReason =
+    edits.readOnlyReason ??
+    (creatable.length > 0
+      ? null
+      : t(creatableTypes.length === 0 ? 'calendar.edit.noTypes' : 'calendar.edit.typesHidden'))
   const askToCreate = (slot: CalendarSlot): void => {
-    if (edits.readOnlyReason !== null) edits.say(edits.readOnlyReason)
-    else if (creatable.length === 0) {
-      edits.say(t(creatableTypes.length === 0 ? 'calendar.edit.noTypes' : 'calendar.edit.typesHidden'))
-    } else selection.openCreate(slot)
+    if (noCreateReason !== null) edits.say(noCreateReason)
+    else selection.openCreate(slot)
   }
 
   const area = mainAreaFor({
@@ -216,7 +209,7 @@ export function CalendarScreen({
     status,
     events,
     agenda,
-    canCreate: canEdit && creatable.length > 0,
+    canCreate: noCreateReason === null,
   })
   const showAll = (): void =>
     onSetSourcesShown(
