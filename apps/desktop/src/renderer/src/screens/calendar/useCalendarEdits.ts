@@ -1,9 +1,9 @@
-import { createProblemText, editProblemText, readOnlyText } from '@renderer/lib/edit-text'
 import { createRequestFor, moveRequestFor, resizeRequestFor, setDoneRequestFor } from '@renderer/lib/events'
 import type { CalendarEvent, CalendarSlot, CalendarSource, EditAccess } from '@renderer/types'
 import type { EventsCreateRequest, EventsEditResult, EventsRescheduleRequest, EventsSetDoneRequest } from '@shared/ipc'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { createProblemText, editProblemText, readOnlyText } from './edit-text'
 
 export interface CalendarEditRequests {
   editAccess: EditAccess

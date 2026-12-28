@@ -20,8 +20,8 @@ fakes. Each file sits beside the module it tests, as `*.test.ts` (`*.test.tsx` f
 | `domain`         | A context's pure rules: state transitions, placements, parsing           | `packages/auth/domain/model/session.test.ts`                  |
 | `application`    | A use case against in-memory adapters                                    | `packages/auth/application/submit-auth-code.test.ts`          |
 | `infrastructure` | An adapter against a stubbed `fetch`, file or parser                     | `packages/auth/infrastructure/anytype/anytype-auth-gateway.test.ts` |
-| `renderer`       | The renderer's pure `lib/` modules, under `node`                         | `apps/desktop/src/renderer/src/lib/session.test.ts`           |
-| `components`     | Components and hooks under jsdom, by role and real input sequences       | `apps/desktop/src/renderer/src/screens/calendar/DateField.test.tsx` |
+| `renderer`       | The renderer's pure modules, under `node`                                | `apps/desktop/src/renderer/src/lib/session.test.ts`           |
+| `components`     | Components and hooks under jsdom, by role and real input sequences       | `apps/desktop/src/renderer/src/screens/calendar/panel/DateField.test.tsx` |
 | `main`           | The main process's pure glue; no Electron and no Node core imports       | `apps/desktop/src/main/context-links.test.ts`                 |
 
 `docs/desktop-app.md` describes the renderer helpers (`renderWithI18n`, `fakePushedSource`).

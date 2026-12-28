@@ -19,14 +19,17 @@ import {
   isWeekendColumn,
   longDate,
   mappingIn,
+  minutesOf,
   monthLabel,
   offeredMapping,
   offersDates,
+  parseMinutes,
   parseTime,
   queriesInSpace,
   rangeLabel,
   shortDate,
   spacesByKeys,
+  timeOfMinute,
   typesInSpace,
   weekdayAt,
   weekdayNames,
@@ -711,4 +714,27 @@ describe('parseTime', () => {
     expect(parseTime('')).toBeNull()
     expect(parseTime('noon')).toBeNull()
   })
+})
+
+describe('parseMinutes', () => {
+  test('counts the minutes from midnight', () => {
+    expect(parseMinutes('09:30')).toBe(570)
+    expect(parseMinutes('00:00')).toBe(0)
+  })
+
+  test('reads no time from an emptied input, rather than midnight', () => {
+    expect(parseMinutes('')).toBeNull()
+  })
+})
+
+describe('minutesOf', () => {
+  test('takes an absent time for midnight', () => {
+    expect(minutesOf(undefined)).toBe(0)
+    expect(minutesOf('23:45')).toBe(1425)
+  })
+})
+
+test('timeOfMinute writes minutes from midnight as HH:MM', () => {
+  expect(timeOfMinute(0)).toBe('00:00')
+  expect(timeOfMinute(9 * 60 + 5)).toBe('09:05')
 })

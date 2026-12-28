@@ -30,9 +30,9 @@ const rendererAlias = [
 ]
 
 // Hooks render, so their tests need the DOM of the components project, though they hold no JSX.
-const hookTests = 'apps/desktop/src/renderer/src/hooks/**/*.test.ts'
+const hookTests = 'apps/desktop/src/renderer/src/**/use[A-Z]*.test.ts'
 
-// The lib/ modules under test are pure functions with no DOM dependency, so `node` is enough.
+// The modules under test are pure functions with no DOM dependency, so `node` is enough.
 const rendererProject = {
   resolve: { alias: rendererAlias },
   test: {
@@ -40,7 +40,7 @@ const rendererProject = {
     root: __dirname,
     environment: 'node' as const,
     include: ['apps/desktop/src/renderer/src/**/*.test.ts'],
-    // A hook test outside hooks/ lands here and fails for want of a DOM, not with a clear error.
+    // A hook test the glob misses lands here and fails for want of a DOM, not with a clear error.
     exclude: [...configDefaults.exclude, hookTests],
   },
 }

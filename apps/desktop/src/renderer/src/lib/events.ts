@@ -26,9 +26,8 @@ import type {
   SyncView,
 } from '@renderer/types'
 import type { EventsCreateRequest, EventsRescheduleRequest, EventsSetDoneRequest, EventsSnapshot } from '@shared/ipc'
-import { addDays, buildWeek, isoDate } from './calendar'
+import { addDays, buildWeek, isoDate, MINUTES_PER_DAY, minutesOf } from './calendar'
 import { anytypeTypeKeyOf, elapsedSince, hueOf, querySourceKey, typeSourceKey } from './schema'
-import { MINUTES_PER_DAY, minutesOf } from './time-grid'
 
 /** The span main holds, or before any load the one `today` opens on. */
 export function shownSpanFor(

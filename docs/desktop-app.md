@@ -69,7 +69,7 @@ Standard electron-vite three-process layout:
   read/write grant, or no grant of its own. The renderer reads the same rule as an
   `EditAccess` (`editAccessFor`, `lib/session.ts`), which turns dragging off and has a
   double-click say why; every failed edit is a toast (`useCalendarEdits`, worded by
-  `lib/edit-text.ts`), and
+  `screens/calendar/edit-text.ts`), and
   a create's names its object, since cancelling the dialog does not stop the create. A move is
   worked out in the domain (`rescheduleEventsPlacement`): an all-day date is written as the
   first instant of its day and a range keeps its day count, a timed one lands on the wall-clock
@@ -83,7 +83,7 @@ Standard electron-vite three-process layout:
   it is set, through the same reschedule as a drag. The panel keeps the object as last seen, so
   one an edit took out of the span still shows its new dates, with a "Go to date" link:
   `useCalendarSelection` brings the open object up to date during render (`latestDetail`,
-  `lib/open-detail.ts`), and `DetailPanel` draws it as given.
+  `screens/calendar/open-detail.ts`), and `DetailPanel` draws it as given.
   Feeds need nothing of Anytype: they are loaded from their cached copies at launch and read
   again right after the window opens, every 30 minutes and on focus (at most once per 30 s,
   `feeds/feeds-ipc.ts`), whether or not the session is connected, and leaving `connected`
@@ -179,10 +179,10 @@ Standard electron-vite three-process layout:
     and otherwise the day the span is anchored on, so a reader of another month stays there.
     An agenda starts on the day it is asked for, so from this month it starts today and from
     another on the 1st.
-    The calendar's sidebar (`screens/calendar/CalendarSidebar`) holds a mini month and the sources the
+    The calendar's sidebar (`screens/calendar/sidebar/CalendarSidebar`) holds a mini month and the sources the
     calendar holds: the chosen spaces, each with its chosen types and then queries (`SourceTree`),
     then the subscribed calendars in their saved order (`FeedList`), every one with a toggle. Hiding is renderer-only: a hidden source is still read, and
-    `visibleEvents` (`lib/visibility.ts`) drops its events before anything draws, so a toggle needs no
+    `visibleEvents` (`screens/calendar/visibility.ts`) drops its events before anything draws, so a toggle needs no
     request. An object two sources bring arrives as two events (`CalendarEvent.rank`, the source's
     position in the selection, types first) and only the lowest-ranked visible one is drawn, so a type
     hidden leaves an object a visible query brings drawn as the query places it. Hidden types are not
@@ -215,7 +215,8 @@ Standard electron-vite three-process layout:
     week number is that of its Thursday.
     The time format (Settings → Calendar, 24-hour by default) is saved likewise, in the `timeFormat`
     section (`main/preferences/time-format.ts`) as `'24h'` or `'12h'`. Times stay `HH:MM` in the view model;
-    `formatTime` (`lib/calendar.ts`) draws them, reading the format from `TimeFormatContext`.
+    `formatTime` (`lib/calendar.ts`) draws them, reading the format from `TimeFormatContext`
+    (`screens/calendar/TimeFormatContext.ts`).
     The view a launch opens on (Settings → Calendar, the month by default) is saved the same
     way, in the `calendarView` section (`main/preferences/calendar-view.ts`) as `'month' | 'week' | 'day' | 'agenda'` —
     the same names an `EventsSpan`'s `kind` uses, so there is one vocabulary for them.
@@ -236,8 +237,8 @@ Standard electron-vite three-process layout:
     shipped locales, and `useLocale` (mirroring `useTheme`'s "follow the OS until overridden"
     shape) feeds the result to `i18next.changeLanguage` and to the page's `<html lang>`, so screen
     readers pronounce the copy right. Components read translations with
-    `react-i18next`'s own `useTranslation`, not a bespoke context. The pure `lib/` modules
-    (`calendar.ts`, `schema.ts`, `events.ts`) have no hook access, so they stay
+    `react-i18next`'s own `useTranslation`, not a bespoke context. Pure modules, in `lib/` or beside a
+    view (`calendar.ts`, `schema.ts`, `agenda.ts`), have no hook access, so they stay
     translation-free: `lib/calendar.ts`'s date/weekday/time formatting takes a `locale`
     argument and calls `Intl.DateTimeFormat` directly instead of a hardcoded English table.
     Electron bundles Chromium's own ICU data, not Node's, and unlike `es`, Chromium's copy
@@ -258,9 +259,9 @@ Standard electron-vite three-process layout:
     `SchemaSnapshot` (`hooks/useSchemaSync.ts`) and a `SchemaSelectionSnapshot`
     (`hooks/useSchemaSelection.ts`): it turns them into `Space[]`, `CalendarSource[]`, a
     `SyncView` and `CalendarSelection`, and turns the Selection back into the `SchemaSelection` to save.
-    `hooks/useCalendarData.ts` runs those derivations for the calendar screen, each memoized on the
+    `screens/calendar/useCalendarData.ts` runs those derivations for the calendar screen, each memoized on the
     snapshots it reads, so a clock tick changes only the sync status, today and the current minute.
-    `lib/events.ts` does the same for an `EventsSnapshot` (`hooks/useEvents.ts`): the span
+    `lib/events.ts` does the same for an `EventsSnapshot` (`screens/calendar/useEvents.ts`): the span
     on screen, its status, and its objects as `CalendarEvent`s in local `YYYY-MM-DD` dates
     and `HH:MM` times, keyed to their `CalendarSource` with `lib/schema.ts`'s `typeSourceKey`, or
     `querySourceKey` for one read through a query: a query is an `CalendarSource` too, with
@@ -274,11 +275,17 @@ Standard electron-vite three-process layout:
     `CalendarSource`, `Space`), deliberately kept out of the packages' domain layers — they
     describe what a component needs to draw, not what the calendar means.
   - `screens/<flow>/` — one directory per screen (`auth`, `onboarding`, `config`, `calendar`),
-    each with its own subcomponents. `screens/calendar` holds all four views: `CalendarScreen`
+    each with its own subcomponents. `screens/calendar` holds all four views. Each pure module and
+    hook that only the calendar uses lives there, beside what uses it, tests included, in folders by
+    purpose: `month/`, `time-grid/` (the week and day views), `agenda/`, `panel/` (the Day detail and
+    Event detail), `sidebar/`, `create/`, `drag/` and `event/` (what several views draw an Event
+    with). The screen, its main area, top bar, navigator, visibility, selection, edits and data hooks stay at its
+    top level, as does `MiniMonth`, which both the sidebar and the date picker use. `lib/` and
+    `hooks/` keep what is shared, and import nothing from a screen. `CalendarScreen`
     lays out the chrome, over a hook each for the selection (`useCalendarSelection`) and the edits
     (`useCalendarEdits`), and takes its props in groups (`reading`, `contents`,
     `visibility`, `clock`, `appearance`, `editing`, `navigation`, `update`). `mainAreaFor`
-    (`lib/main-area.ts`) decides what the main area shows — a message, such as everything being
+    (`screens/calendar/main-area.ts`) decides what the main area shows — a message, such as everything being
     hidden or a failed read, or one of the views — and `CalendarMain` draws it, with `MonthGrid`,
     `TimeGrid` or `AgendaList` for a view.
     `TimeGrid` serves the week and the day alike — they differ only in how many columns it
@@ -294,7 +301,7 @@ Standard electron-vite three-process layout:
     where it was — and fires no click after it. Its one `dataTransfer` entry, which Chromium
     needs to start a drag, has the app's own type (`application/x-anytype-calendar`), so a
     text field it is dropped on pastes nothing. Where a drag lands and the edit a drop asks
-    for are pure, in `lib/calendar-drag.ts`; the screen redraws only when the landing moves,
+    for are pure, in `screens/calendar/drag/calendar-drag.ts`; the screen redraws only when the landing moves,
     a quarter hour at a time, not with every pixel the pointer travels.
   - `components/ui/` — presentational primitives (Button, Card, Dialog, Select, Tag, etc.),
     barrel-exported from `components/ui/index.ts`. `Combobox` is a Select that can be typed in
@@ -313,7 +320,7 @@ Standard electron-vite three-process layout:
     `Intl.DateTimeFormat`'s `formatRange`, which says only what changes between the two dates
     — the month once inside one, twice across two, the year twice only across New Year — in
     the locale's own order.
-  - `lib/month-layout.ts` — where a week's objects are drawn: one segment per object per
+  - `screens/calendar/event/month-layout.ts` — where a week's objects are drawn: one segment per object per
     week (`layOutWeek`), so a range is one continuous bar from its first day to its last,
     cut only at a week's edges — a month is read with a week of slack either side, so the days
     a row borrows from the adjacent months carry their objects too, dimmed but drawn, and a
@@ -325,7 +332,7 @@ Standard electron-vite three-process layout:
     positioned against the week row, whose columns it has to span (`event-span` in
     `styles/index.css`, which reads `--columns` and `--lane-top` from the row it sits in, so
     the same utility serves a seven-column month row and a one-column day band).
-  - `screens/calendar/AllDayBand.tsx` — collapsed, the band draws four lanes and a `+N more`
+  - `screens/calendar/time-grid/AllDayBand.tsx` — collapsed, the band draws four lanes and a `+N more`
     button under each day that hides something; five lanes are all drawn, since that row
     would take the room of the bar it hides. A bar dropped on a crowded day may land among the
     hidden ones: the count goes up, and the band neither expands nor departs from its usual
@@ -335,7 +342,7 @@ Standard electron-vite three-process layout:
     hour grid, having no scroller of its own. "Show less" in the gutter collapses it.
     `TimeGrid` holds that state: it scrolls to the top on expanding and back to the hour that
     was in view on collapsing, and collapses the band when the days change.
-  - `lib/agenda.ts` — `buildAgenda` turns an agenda span's events into the days it lists, as many
+  - `screens/calendar/agenda/agenda.ts` — `buildAgenda` turns an agenda span's events into the days it lists, as many
     as the span's `days`: only
     those holding something, plus today wherever the agenda covers it; all-day rows first,
     then by start time, then by name; a range on each day it covers, with which day of how
@@ -348,7 +355,7 @@ Standard electron-vite three-process layout:
   - A timed range that ends at `00:00` takes up nothing of its `until` day, in every view
     (`lastDayOf` in `lib/calendar.ts`); an evening ending then is a one-day object whose box
     runs to the bottom of the hour grid. The stored dates are untouched.
-  - `lib/time-grid.ts` — where the week and day views put a day's timed objects.
+  - `screens/calendar/time-grid/time-grid.ts` — where the week and day views put a day's timed objects.
     `splitDayEvents` first sends everything an hour grid cannot place to the all-day band:
     all-day objects, and ranges crossing midnight, which belong to several days at once and
     read better as one bar across them. `layOutDayColumn` then places the rest by the minute
@@ -361,7 +368,7 @@ Standard electron-vite three-process layout:
     and a resize ends at the pointer, at least one snap after its start and short of midnight.
     An end already at midnight stays there when let go at the bottom of the day, and a box
     starting too late to end a snap later writes nothing when resized.
-  - Tests: the pure `lib/` modules are `*.test.ts` in the `renderer` Vitest project, under
+  - Tests: pure modules have `*.test.ts` beside them, in the `renderer` Vitest project, under
     `node`. Components are `*.test.tsx` beside them in the `components` project, under
     `jsdom`, driven with `@testing-library/react` and `@testing-library/user-event` by role
     and by real key and pointer sequences, never `fireEvent` (enforced by: Biome · `rules/biome/user-event-not-fire-event.grit`; native drag and drop, which `user-event` cannot drive, takes a `biome-ignore` saying so), and asserted on roles, names and states, never on
@@ -371,7 +378,7 @@ Standard electron-vite three-process layout:
     (`scrollTo`, `scrollIntoView`). Screens take everything as props, so they are rendered
     with no fake `window.api`. jsdom lays nothing out, so layout and visual checks (gutters,
     outlines, drag previews, where a popup is placed) are out of their reach.
-    Hooks with logic of their own have `*.test.ts` beside them under `hooks/`, which the
+    Hooks with logic of their own have a `use[A-Z]*.test.ts` beside them, a name the
     `components` project takes from `renderer` for its DOM. They run through `renderHook`,
     stub with `vi.stubGlobal` only the `window.api` members they use (and `matchMedia`, which
     jsdom lacks, per test), and feed pushed state from `fakePushedSource`

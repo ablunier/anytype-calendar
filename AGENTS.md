@@ -31,7 +31,7 @@ Run from the repo root. CI runs lint, typecheck, tests, `lint:arch`, the end-to-
 
 - Without `env -u ELECTRON_RUN_AS_NODE`, Electron fails with a misleading `isPackaged` TypeError.
 - Fake sign-in: code `2749`, or the API key `ak_fake_2749`.
-- Vitest projects: `domain`, `application`, `infrastructure`, `renderer` (pure `lib/` modules), `components` (renderer `*.test.tsx` and `hooks/**/*.test.ts` under jsdom; render with `renderWithI18n` from `@renderer/test/render`, hooks with `renderHook`; enforced by: Biome · `rules/biome/render-with-i18n.grit`), `main` (pure glue: no Electron or Node core imports), `integration` (`*.integration.test.ts` under `src/main`: the real composition and IPC over a temporary `userData`, through `setUpCalendarHarness`), `rules` (`rules/**/*.test.ts`: the lint and layout rules, red and green).
+- Vitest projects: `domain`, `application`, `infrastructure`, `renderer` (pure modules), `components` (renderer `*.test.tsx` and `use[A-Z]*.test.ts` under jsdom; render with `renderWithI18n` from `@renderer/test/render`, hooks with `renderHook`; enforced by: Biome · `rules/biome/render-with-i18n.grit`), `main` (pure glue: no Electron or Node core imports), `integration` (`*.integration.test.ts` under `src/main`: the real composition and IPC over a temporary `userData`, through `setUpCalendarHarness`), `rules` (`rules/**/*.test.ts`: the lint and layout rules, red and green).
 
 ## External References
 
@@ -75,9 +75,9 @@ Run from the repo root. CI runs lint, typecheck, tests, `lint:arch`, the end-to-
 - A new alias must be declared in `electron.vite.config.ts`, `tsconfig.web.json` or `tsconfig.node.json`, and `tsconfig.paths.json`.
 - Only `lib/session.ts`, `lib/schema.ts` and `lib/events.ts` read IPC snapshot shapes; components get view-model types.
   Enforced by: Biome · `rules/biome/snapshot-shapes-in-lib.grit` (imports of the session, schema, events and feeds snapshots)
-- User-facing copy goes in every locale under `apps/desktop/src/renderer/src/i18n/locales/`; pure `lib/` modules stay translation-free.
+- User-facing copy goes in every locale under `apps/desktop/src/renderer/src/i18n/locales/`; pure modules stay translation-free, in `lib/` or beside their view.
   Enforced by: Vitest · `rules/repo/locales-share-keys.test.ts` (every locale has every key)
-  Enforced by: Biome · `rules/biome/lib-translation-free.grit` (translation-free `lib/`, but its `*-text.ts`)
+  Enforced by: Biome · `rules/biome/pure-modules-translation-free.grit` (translation-free renderer `*.ts`, but `*-text.ts`, hooks, `i18n/` and `test/`)
 - Declare an object type as an interface; keep `type` for unions and the rest.
   Enforced by: Biome · `style/useConsistentTypeDefinitions`
 - Export by name in the renderer.

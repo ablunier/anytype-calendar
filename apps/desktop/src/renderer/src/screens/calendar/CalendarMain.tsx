@@ -1,14 +1,14 @@
 import type { EventsSpan } from '@anytype-calendar/events/domain'
 import { Button, EmptyState } from '@renderer/components/ui'
 import { anchorOf, spanCovers } from '@renderer/lib/events'
-import type { MainArea } from '@renderer/lib/main-area'
 import { syncDetailText } from '@renderer/lib/sync-text'
+import { AgendaList } from '@renderer/screens/calendar/agenda/AgendaList'
+import type { CalendarDrag } from '@renderer/screens/calendar/drag/useCalendarDrag'
+import { MonthGrid } from '@renderer/screens/calendar/month/MonthGrid'
+import { TimeGrid } from '@renderer/screens/calendar/time-grid/TimeGrid'
 import type { CalendarEvent, CalendarSlot, CalendarSource, DayColumn, MonthCell, Space } from '@renderer/types'
 import { useTranslation } from 'react-i18next'
-import { AgendaList } from './AgendaList'
-import { MonthGrid } from './MonthGrid'
-import { TimeGrid } from './TimeGrid'
-import type { CalendarDrag } from './useCalendarDrag'
+import type { MainArea } from './main-area'
 
 export interface CalendarMainProps {
   /** Worked out by `mainAreaFor`. */

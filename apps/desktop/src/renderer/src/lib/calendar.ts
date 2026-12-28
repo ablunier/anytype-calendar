@@ -424,3 +424,22 @@ export function parseTime(text: string): string | null {
   }
   return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`
 }
+
+export const MINUTES_PER_DAY = 1440
+
+/** `HH:MM` to minutes from midnight, or null when there is none, as in an emptied input. */
+export function parseMinutes(time: string): number | null {
+  const [hours = Number.NaN, minutes = Number.NaN] = time.split(':').map(Number)
+  const total = hours * 60 + minutes
+  return Number.isNaN(total) ? null : total
+}
+
+/** `HH:MM` to minutes from midnight; an absent time is midnight. */
+export function minutesOf(time: string | undefined): number {
+  return parseMinutes(time ?? '') ?? 0
+}
+
+/** Minutes from midnight to `HH:MM`. */
+export function timeOfMinute(minute: number): string {
+  return `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`
+}

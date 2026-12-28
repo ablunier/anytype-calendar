@@ -1,6 +1,5 @@
 import type { EventsSpan } from '@anytype-calendar/events/domain'
 import { Toast } from '@renderer/components/ui'
-import { buildAgenda } from '@renderer/lib/agenda'
 import {
   buildMonthGrid,
   buildWeek,
@@ -11,8 +10,11 @@ import {
   spacesByKeys,
 } from '@renderer/lib/calendar'
 import { anchorOf, spanDays } from '@renderer/lib/events'
-import { mainAreaFor } from '@renderer/lib/main-area'
-import { allHidden, visibleEvents } from '@renderer/lib/visibility'
+import { buildAgenda } from '@renderer/screens/calendar/agenda/agenda'
+import { CreateEventDialog } from '@renderer/screens/calendar/create/CreateEventDialog'
+import { useCalendarDrag } from '@renderer/screens/calendar/drag/useCalendarDrag'
+import { DetailPanel } from '@renderer/screens/calendar/panel/DetailPanel'
+import { CalendarSidebar } from '@renderer/screens/calendar/sidebar/CalendarSidebar'
 import type {
   CalendarEvent,
   CalendarSlot,
@@ -26,14 +28,12 @@ import type {
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CalendarMain } from './CalendarMain'
-import { CalendarSidebar } from './CalendarSidebar'
 import { CalendarTopBar, type CalendarUpdate } from './CalendarTopBar'
-import { CreateEventDialog } from './CreateEventDialog'
 import { DateNavigator } from './DateNavigator'
-import { DetailPanel } from './DetailPanel'
-import { useCalendarDrag } from './useCalendarDrag'
+import { mainAreaFor } from './main-area'
 import { type CalendarEditRequests, useCalendarEdits } from './useCalendarEdits'
 import { useCalendarSelection } from './useCalendarSelection'
+import { allHidden, visibleEvents } from './visibility'
 
 export interface CalendarReading {
   /** What is on screen, which main holds: a month, a week, a day or an agenda. */
