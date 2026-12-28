@@ -205,8 +205,8 @@ function App(): React.JSX.Element | null {
     showSpan(spanFor(view, switchDateFor(span, localDate(now)), weekStart, agendaDays))
   }
   const subscriptions = feedsFor(feeds, now)
-  /* Only keys of what the saved Selection and the subscriptions still hold are saved. Not the
-   * synced sources: before a sync has been read there are none, and nothing would be kept. */
+  /* Pruned against the saved Selection, not the synced sources: before a sync has been read
+   * there are none, and every Hidden key would be forgotten. */
   const setSourcesShown = (keys: string[], shown: boolean): void =>
     updateVisibility(({ hidden, ...rest }) => ({
       ...rest,
