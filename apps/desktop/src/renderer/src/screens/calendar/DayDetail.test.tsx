@@ -20,16 +20,12 @@ const range: CalendarEvent = {
 }
 
 const singleDay: CalendarEvent = {
+  ...range,
   id: 'obj-single',
   title: 'Standup',
-  type: 'meeting',
-  space: 'work',
-  rank: 0,
-  date: '2026-10-20',
   time: '10:00',
   end: '11:00',
-  allDay: false,
-  details: [],
+  until: undefined,
 }
 
 function timeOf(date: string, event: CalendarEvent): string {

@@ -1,4 +1,8 @@
 import { catBg, Icon } from '@renderer/components/ui'
+import { useTimeFormatValue } from '@renderer/hooks/TimeFormatContext'
+import type { AgendaTime } from '@renderer/lib/agenda'
+import { agendaTimeText } from '@renderer/lib/agenda-text'
+import { formatTime } from '@renderer/lib/calendar'
 import type { CategoryHue } from '@renderer/types'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -6,10 +10,7 @@ import { useTranslation } from 'react-i18next'
 export interface EventRowProps {
   title: string
   category: CategoryHue
-  /** Already formatted. The row reads as all-day without it. */
-  timeText?: string
-  /** Widens the time column to fit a start and an end. */
-  wideTime?: boolean
+  time: AgendaTime
   /** Drawn after the title, e.g. which day of a range the row is. */
   note?: string
   /** A second line under the title. */
@@ -26,8 +27,7 @@ export interface EventRowProps {
 export function EventRow({
   title,
   category,
-  timeText,
-  wideTime = false,
+  time,
   note,
   subtitle,
   done = false,
@@ -36,7 +36,8 @@ export function EventRow({
   selected = false,
   onClick,
 }: EventRowProps): React.JSX.Element {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const timeFormat = useTimeFormatValue()
   return (
     <button
       type="button"
@@ -50,12 +51,11 @@ export function EventRow({
     >
       <span
         className={[
-          'shrink-0 font-mono text-tiny tabular-nums',
-          wideTime ? 'w-116' : 'w-64',
-          timeText === undefined ? 'text-ink-tertiary' : 'text-ink-secondary',
+          'w-116 shrink-0 font-mono text-tiny tabular-nums',
+          time.kind === 'all-day' ? 'text-ink-tertiary' : 'text-ink-secondary',
         ].join(' ')}
       >
-        {timeText ?? t('calendar.eventRow.allDay')}
+        {agendaTimeText(t, time, (hhmm) => formatTime(hhmm, timeFormat, i18n.language))}
       </span>
       <span aria-hidden className={['size-6 shrink-0 rounded-pill', catBg[category]].join(' ')} />
       <span className="flex min-w-0 flex-1 flex-col gap-2">

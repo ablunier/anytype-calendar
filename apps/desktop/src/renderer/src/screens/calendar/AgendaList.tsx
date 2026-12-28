@@ -1,6 +1,5 @@
 import { TypeTile } from '@renderer/components/app/TypeTile'
 import { Icon } from '@renderer/components/ui'
-import { useAgendaTimeText } from '@renderer/hooks/useAgendaTimeText'
 import type { AgendaDay, AgendaRow } from '@renderer/lib/agenda'
 import { addDays, eventHue, shortDate } from '@renderer/lib/calendar'
 import type { CalendarEvent, CalendarSource, Space } from '@renderer/types'
@@ -39,7 +38,6 @@ export function AgendaList({
   onSelectDay,
 }: AgendaListProps): React.JSX.Element {
   const { t, i18n } = useTranslation()
-  const timeTextOf = useAgendaTimeText()
   const scroller = useRef<HTMLDivElement>(null)
   const tomorrow = addDays(today, 1)
 
@@ -100,28 +98,24 @@ export function AgendaList({
                 </p>
               ) : (
                 <ul className="flex flex-col">
-                  {day.rows.map((row, index) => {
-                    const timeText = timeTextOf(row.time)
-                    return (
-                      <li key={`${row.event.space}:${row.event.id}`}>
-                        {day.nowBefore === index ? <NowLine /> : null}
-                        <EventRow
-                          title={row.event.title || t('common.untitled')}
-                          category={eventHue(row.event, typesByKey.get(row.event.type))}
-                          {...(timeText === undefined ? {} : { timeText })}
-                          wideTime
-                          {...(row.range
-                            ? { note: t('calendar.agenda.rangeDay', { day: row.range.day, of: row.range.of }) }
-                            : {})}
-                          subtitle={<RowSubtitle row={row} typesByKey={typesByKey} spacesByKey={spacesByKey} />}
-                          done={row.event.done}
-                          dimmed={row.ended}
-                          external={row.event.feed !== undefined}
-                          onClick={() => onOpenEvent(row.event, day.date)}
-                        />
-                      </li>
-                    )
-                  })}
+                  {day.rows.map((row, index) => (
+                    <li key={`${row.event.space}:${row.event.id}`}>
+                      {day.nowBefore === index ? <NowLine /> : null}
+                      <EventRow
+                        title={row.event.title || t('common.untitled')}
+                        category={eventHue(row.event, typesByKey.get(row.event.type))}
+                        time={row.time}
+                        {...(row.range
+                          ? { note: t('calendar.agenda.rangeDay', { day: row.range.day, of: row.range.of }) }
+                          : {})}
+                        subtitle={<RowSubtitle row={row} typesByKey={typesByKey} spacesByKey={spacesByKey} />}
+                        done={row.event.done}
+                        dimmed={row.ended}
+                        external={row.event.feed !== undefined}
+                        onClick={() => onOpenEvent(row.event, day.date)}
+                      />
+                    </li>
+                  ))}
                   {day.nowBefore === day.rows.length ? (
                     <li aria-hidden>
                       <NowLine />

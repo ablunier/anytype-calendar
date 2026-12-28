@@ -65,10 +65,7 @@ export function buildAgenda(events: CalendarEvent[], span: AgendaSpan, today: st
 export function timeOn(event: CalendarEvent, date: string): AgendaTime {
   if (event.allDay || event.time === undefined) return { kind: 'all-day' }
   const until = lastDayOf(event)
-  if (date === event.date) {
-    const sameDay = event.date === until
-    return { kind: 'at', start: event.time, ...(sameDay && event.end !== undefined ? { end: event.end } : {}) }
-  }
+  if (date === event.date) return { kind: 'at', start: event.time, end: date === until ? event.end : undefined }
   if (date === until && event.end !== undefined && !endsAtMidnight(event)) return { kind: 'until', end: event.end }
   return { kind: 'all-day' }
 }
@@ -78,8 +75,8 @@ function rowFor(event: CalendarEvent, date: string, today: string, nowMinute: nu
   const of = daysBetween(event.date, until) + 1
   const ended = endedBy(event, today, nowMinute)
   const time = timeOn(event, date)
-  const range = of === 1 ? {} : { range: { day: daysBetween(event.date, date) + 1, of } }
-  return { event, time, ...range, ended }
+  const range = of === 1 ? undefined : { day: daysBetween(event.date, date) + 1, of }
+  return { event, time, range, ended }
 }
 
 /**

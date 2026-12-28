@@ -1,4 +1,3 @@
-import { useAgendaTimeText } from '@renderer/hooks/useAgendaTimeText'
 import { timeOn } from '@renderer/lib/agenda'
 import { eventHue, longDate } from '@renderer/lib/calendar'
 import type { CalendarEvent, CalendarSource } from '@renderer/types'
@@ -15,7 +14,6 @@ export interface DayDetailProps {
 
 export function DayDetail({ date, events, typesByKey, onOpenEvent }: DayDetailProps): React.JSX.Element {
   const { t, i18n } = useTranslation()
-  const timeTextOf = useAgendaTimeText()
   return (
     <div className="flex min-h-0 flex-col">
       <div className="px-16 pt-16 pb-8">
@@ -27,13 +25,11 @@ export function DayDetail({ date, events, typesByKey, onOpenEvent }: DayDetailPr
       <div className="overflow-auto px-8 pb-16">
         {events.map((event) => {
           const type = typesByKey.get(event.type)
-          const timeText = timeTextOf(timeOn(event, date))
           return (
             <EventRow
               key={event.id}
               title={event.title || t('common.untitled')}
-              {...(timeText === undefined ? {} : { timeText })}
-              wideTime
+              time={timeOn(event, date)}
               category={eventHue(event, type)}
               done={event.done}
               external={event.feed !== undefined}
