@@ -43,3 +43,26 @@ describe('DayDetail time column', () => {
     expect(timeOf('2026-10-20', singleDay)).toContain('10:00 – 11:00')
   })
 })
+
+describe('DayDetail row order', () => {
+  /** An all-day object on the last day of `range`, which the agenda lists above it. */
+  const holiday: CalendarEvent = {
+    id: 'obj-holiday',
+    title: 'Holiday',
+    type: 'task',
+    space: 'work',
+    rank: 0,
+    date: '2026-10-22',
+    allDay: true,
+    details: [],
+  }
+
+  it('lists a day as the agenda does, all-day rows first', () => {
+    renderWithI18n(
+      <DayDetail date="2026-10-22" events={[range, holiday]} typesByKey={new Map()} onOpenEvent={() => {}} />,
+    )
+    const rows = screen.getAllByRole('button').map((row) => row.textContent ?? '')
+    expect(rows[0]).toContain('Holiday')
+    expect(rows[1]).toContain('Offsite')
+  })
+})
