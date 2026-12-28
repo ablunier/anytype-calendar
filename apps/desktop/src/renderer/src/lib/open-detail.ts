@@ -1,6 +1,7 @@
 /* What the calendar's detail panel has open, against the events of the span on screen. */
 
 import type { CalendarEvent, DetailTarget } from '@renderer/types'
+import { objectKey } from './visibility'
 
 /**
  * `open` with its event as the span holds it now: ticked, moved, or read again since. An event
@@ -9,7 +10,7 @@ import type { CalendarEvent, DetailTarget } from '@renderer/types'
  */
 export function latestDetail(open: DetailTarget | null, events: CalendarEvent[] | null): DetailTarget | null {
   if (open?.kind !== 'event') return open
-  const latest = events?.find((event) => isSameObject(event, open.event))
+  const latest = events?.find((event) => objectKey(event) === objectKey(open.event))
   return latest === undefined || latest === open.event ? open : { kind: 'event', event: latest }
 }
 
@@ -24,10 +25,6 @@ export function isDetailHidden(
 ): boolean {
   if (open?.kind !== 'event') return false
   const holds = (events: CalendarEvent[] | null): boolean =>
-    events?.some((event) => isSameObject(event, open.event)) ?? false
+    events?.some((event) => objectKey(event) === objectKey(open.event)) ?? false
   return holds(loaded) && !holds(shown)
-}
-
-function isSameObject(a: CalendarEvent, b: CalendarEvent): boolean {
-  return a.id === b.id && a.space === b.space
 }

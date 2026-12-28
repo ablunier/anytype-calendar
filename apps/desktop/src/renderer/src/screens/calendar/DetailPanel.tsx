@@ -1,5 +1,6 @@
 import { IconButton } from '@renderer/components/ui'
 import { eventsOnDay, lastDayOf } from '@renderer/lib/calendar'
+import { objectKey } from '@renderer/lib/visibility'
 import type { CalendarEvent, CalendarSource, DetailTarget, Space } from '@renderer/types'
 import type { EventsRescheduleRequest } from '@shared/ipc'
 import { useTranslation } from 'react-i18next'
@@ -43,7 +44,7 @@ export function DetailPanel({
   const { t } = useTranslation()
   const event = detail.kind === 'event' ? detail.event : null
   // What the panel holds of one event, such as an expanded text or its scroll, is not carried to the next.
-  const eventKey = event && `${event.space}:${event.id}`
+  const eventKey = event && objectKey(event)
   return (
     <aside
       aria-label={
