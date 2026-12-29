@@ -46,3 +46,7 @@ export function fakePushedSource<T>(): FakePushedSource<T> {
     },
   }
 }
+
+export function fakePreferenceSource<T>() {
+  return Object.assign(fakePushedSource<T>(), { save: vi.fn(async (_value: T) => {}) })
+}

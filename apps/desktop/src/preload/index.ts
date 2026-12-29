@@ -2,7 +2,6 @@ import { electronAPI } from '@electron-toolkit/preload'
 import { type CalendarApi, IpcChannel } from '@shared/ipc'
 import { contextBridge, type IpcRendererEvent, ipcRenderer } from 'electron'
 
-/** The `onChange` of a state main pushes on `channel`; returns the unsubscribe. */
 function subscribe<T>(channel: string) {
   return (listener: (value: T) => void): (() => void) => {
     const forward = (_event: IpcRendererEvent, value: T): void => listener(value)

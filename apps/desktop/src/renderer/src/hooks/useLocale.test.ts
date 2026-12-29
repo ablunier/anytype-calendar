@@ -1,4 +1,4 @@
-import { fakePushedSource } from '@renderer/test/pushed-source'
+import { fakePreferenceSource } from '@renderer/test/pushed-source'
 import type { LanguageSnapshot } from '@shared/ipc'
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -13,9 +13,7 @@ describe('useLocale', () => {
   afterEach(() => vi.restoreAllMocks())
 
   function renderLocale() {
-    const source = Object.assign(fakePushedSource<LanguageSnapshot>(), {
-      save: vi.fn(async (_language: LanguageSnapshot) => {}),
-    })
+    const source = fakePreferenceSource<LanguageSnapshot>()
     const { result } = renderHook(() => {
       const language = usePreference(source, null)
       useLocale(language.value)
