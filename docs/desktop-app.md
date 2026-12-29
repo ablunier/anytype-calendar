@@ -289,7 +289,8 @@ Standard electron-vite three-process layout:
     with). The screen, its main area, top bar, navigator, visibility, selection, edits and data hooks stay at its
     top level, as does `MiniMonth`, which both the sidebar and the date picker use. `dates/`, `source/`, `snapshots/`,
     `hooks/` and the folders named for a subject (`sync/`, `anytype/`, `locale/`, `i18n/`) keep what is
-    shared, and import nothing from a screen. `CalendarScreen`
+    shared, and import nothing from a screen (one-way imports: `docs/architecture.md`; enforced by:
+    dependency-cruiser · `renderer-shared-never-imports-screens`). `CalendarScreen`
     lays out the chrome, over a hook each for the selection (`useCalendarSelection`) and the edits
     (`useCalendarEdits`), and takes its props in groups (`reading`, `contents`,
     `visibility`, `clock`, `appearance`, `editing`, `navigation`, `update`). `mainAreaFor`
