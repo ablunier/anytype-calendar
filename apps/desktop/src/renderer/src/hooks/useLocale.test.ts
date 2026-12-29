@@ -1,27 +1,48 @@
 import { fakePushedSource } from '@renderer/test/pushed-source'
 import type { LanguageSnapshot } from '@shared/ipc'
-import { renderHook } from '@testing-library/react'
+import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useLocale } from './useLocale'
+import { usePreference } from './usePreferences'
 
 describe('useLocale', () => {
-  const language = fakePushedSource<LanguageSnapshot>()
-
   beforeEach(() => {
     vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['gl-ES'])
-    window.api = { language } as unknown as typeof window.api
     document.documentElement.lang = 'en'
   })
   afterEach(() => vi.restoreAllMocks())
 
+  function renderLocale() {
+    const source = Object.assign(fakePushedSource<LanguageSnapshot>(), {
+      save: vi.fn(async (_language: LanguageSnapshot) => {}),
+    })
+    const { result } = renderHook(() => {
+      const language = usePreference(source, null)
+      useLocale(language.value)
+      return language
+    })
+    return { source, result }
+  }
+
   it('declares the page in the language the app follows, at launch and when it changes', async () => {
-    renderHook(() => useLocale())
+    const { source } = renderLocale()
     expect(document.documentElement).toHaveAttribute('lang', 'gl')
 
-    await language.answer('es')
+    await source.answer('es')
     expect(document.documentElement).toHaveAttribute('lang', 'es')
 
-    language.push('en')
+    source.push('en')
     expect(document.documentElement).toHaveAttribute('lang', 'en')
+  })
+
+  it('follows the system again when set to System default', async () => {
+    const { source, result } = renderLocale()
+    await source.answer('es')
+
+    await act(async () => result.current.save(null))
+    expect(document.documentElement).toHaveAttribute('lang', 'gl')
+
+    source.push(null)
+    expect(document.documentElement).toHaveAttribute('lang', 'gl')
   })
 })

@@ -2,19 +2,15 @@ import type { EventsSpan } from '@anytype-calendar/events/domain'
 import { EMPTY_SCHEMA_SELECTION } from '@anytype-calendar/schema/domain'
 import { useMemo, useState } from 'react'
 import { RecoveryScreen } from './components/app/RecoveryScreen'
-import { useAgendaDays } from './hooks/useAgendaDays'
-import { useCalendarView } from './hooks/useCalendarView'
 import { useFeeds } from './hooks/useFeeds'
 import { useLocale } from './hooks/useLocale'
 import { useNow } from './hooks/useNow'
+import { usePreferences } from './hooks/usePreferences'
 import { useSchemaSelection } from './hooks/useSchemaSelection'
 import { useSchemaSync } from './hooks/useSchemaSync'
 import { useSession } from './hooks/useSession'
 import { useTheme } from './hooks/useTheme'
-import { useTimeFormat } from './hooks/useTimeFormat'
 import { useUpdate } from './hooks/useUpdate'
-import { useWeekNumbers } from './hooks/useWeekNumbers'
-import { useWeekStart } from './hooks/useWeekStart'
 import { minutesOf } from './lib/calendar'
 import { localDate, localTime, shiftSpan, spanFor, switchDateFor } from './lib/events'
 import { feedsFor } from './lib/feeds'
@@ -59,12 +55,10 @@ const SYNC_AGE_TICK_MS = 30_000
  */
 function App(): React.JSX.Element | null {
   const [theme, toggleTheme] = useTheme()
-  const [, language, setLanguage] = useLocale()
-  const [showWeekNumbers, setShowWeekNumbers] = useWeekNumbers()
-  const [weekStart, setWeekStart] = useWeekStart()
-  const [timeFormat, setTimeFormat] = useTimeFormat()
-  const [calendarView, setCalendarView] = useCalendarView()
-  const [agendaDays, setAgendaDays] = useAgendaDays()
+  const preferences = usePreferences()
+  useLocale(preferences.language.value)
+  const weekStart = preferences.weekStart.value
+  const agendaDays = preferences.agendaDays.value
   const [visibility, updateVisibility] = useCalendarVisibility()
   const hiddenSources = useMemo(() => new Set(visibility.hidden), [visibility.hidden])
   const collapsedSpaces = useMemo(() => new Set(visibility.collapsedSpaces), [visibility.collapsedSpaces])
@@ -83,7 +77,7 @@ function App(): React.JSX.Element | null {
   const today = localDate(now)
   // Nothing on the calendar is drawn, so nothing of it is derived, until the session is connected.
   const calendarReads = session?.phase === 'connected' ? { schema, selection, events, feeds } : {}
-  const calendar = useCalendarData(calendarReads, calendarView, agendaDays, now)
+  const calendar = useCalendarData(calendarReads, preferences.calendarView.value, agendaDays, now)
   const [screen, setScreen] = useState<ConnectedScreen>('success')
   // Whether Settings was opened to add a calendar, so it opens at that form.
   const [addingFeed, setAddingFeed] = useState(false)
@@ -160,18 +154,7 @@ function App(): React.JSX.Element | null {
         initial={selectionFor(selection, types)}
         apiKey={apiKey}
         access={apiAccessFor(session)}
-        language={language}
-        onLanguage={setLanguage}
-        showWeekNumbers={showWeekNumbers}
-        onShowWeekNumbers={setShowWeekNumbers}
-        weekStart={weekStart}
-        onWeekStart={setWeekStart}
-        timeFormat={timeFormat}
-        onTimeFormat={setTimeFormat}
-        calendarView={calendarView}
-        onCalendarView={setCalendarView}
-        agendaDays={agendaDays}
-        onAgendaDays={setAgendaDays}
+        preferences={preferences}
         onBack={() => setScreen('calendar')}
         onReread={() => void window.api.schema.sync()}
         onSave={(selected) => window.api.schemaSelection.save(schemaSelectionFor(schema, selected, selection))}
@@ -201,7 +184,7 @@ function App(): React.JSX.Element | null {
   /* Switching view saves the choice and asks for the new span in one go: the preference is
    * what the next launch opens on, the span is what this window draws. */
   const showView = (view: CalendarView): void => {
-    setCalendarView(view)
+    preferences.calendarView.save(view)
     showSpan(spanFor(view, switchDateFor(span, localDate(now)), weekStart, agendaDays))
   }
   const subscriptions = feedsFor(feeds, now)
@@ -224,7 +207,7 @@ function App(): React.JSX.Element | null {
         : [...current.collapsedSpaces, spaceKey],
     }))
   return (
-    <TimeFormatContext value={timeFormat}>
+    <TimeFormatContext value={preferences.timeFormat.value}>
       <CalendarScreen
         reading={{
           span,
@@ -254,7 +237,7 @@ function App(): React.JSX.Element | null {
           onToggleSpaceCollapsed: toggleSpaceCollapsed,
         }}
         clock={{ today, nowMinute: minutesOf(localTime(now)) }}
-        appearance={{ theme, showWeekNumbers, weekStart, onToggleTheme: toggleTheme }}
+        appearance={{ theme, showWeekNumbers: preferences.weekNumbers.value, weekStart, onToggleTheme: toggleTheme }}
         editing={{
           editAccess: editAccessFor(session),
           creatableTypes: calendar.creatableTypes,

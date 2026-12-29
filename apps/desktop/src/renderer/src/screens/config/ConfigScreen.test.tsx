@@ -17,6 +17,8 @@ const work = { key: 'work', name: 'Work' }
 
 const LAST_CHANGE_FAILED = 'Your last change could not be saved.'
 
+const preference = <T,>(value: T) => ({ value, save: vi.fn() })
+
 function configProps(overrides: Partial<ConfigScreenProps> = {}): ConfigScreenProps {
   return {
     spaces: [work],
@@ -26,18 +28,14 @@ function configProps(overrides: Partial<ConfigScreenProps> = {}): ConfigScreenPr
     initial: { spaceKeys: ['work'], typeKeys: [], dates: {} },
     apiKey: { hint: 'ab12', issuedAt: Date.UTC(2026, 10, 1) },
     access: null,
-    language: 'en',
-    onLanguage: vi.fn(),
-    showWeekNumbers: false,
-    onShowWeekNumbers: vi.fn(),
-    weekStart: 0,
-    onWeekStart: vi.fn(),
-    calendarView: 'month',
-    onCalendarView: vi.fn(),
-    agendaDays: 14,
-    onAgendaDays: vi.fn(),
-    timeFormat: '24h',
-    onTimeFormat: vi.fn(),
+    preferences: {
+      language: preference('en'),
+      weekNumbers: preference(false),
+      weekStart: preference(0),
+      timeFormat: preference('24h'),
+      calendarView: preference('month'),
+      agendaDays: preference(14),
+    },
     onBack: vi.fn(),
     onReread: vi.fn(),
     onSave: vi.fn().mockResolvedValue(undefined),
@@ -232,8 +230,8 @@ describe('ConfigScreen agenda length', () => {
     ])
 
     await user.selectOptions(select, '1 week')
-    expect(props.onAgendaDays).toHaveBeenLastCalledWith(7)
+    expect(props.preferences.agendaDays.save).toHaveBeenLastCalledWith(7)
     await user.selectOptions(select, '4 weeks')
-    expect(props.onAgendaDays).toHaveBeenLastCalledWith(28)
+    expect(props.preferences.agendaDays.save).toHaveBeenLastCalledWith(28)
   })
 })
