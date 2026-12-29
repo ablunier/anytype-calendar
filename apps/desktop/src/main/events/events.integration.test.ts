@@ -7,8 +7,8 @@ import {
   shownSpanFor,
   spanFor,
   spanStatusFor,
-} from '@renderer/lib/events'
-import { typesFor } from '@renderer/lib/schema'
+} from '@renderer/snapshots/events'
+import { typesFor } from '@renderer/snapshots/schema'
 import type { CalendarEvent } from '@renderer/types'
 import { type EventsEditResult, type EventsSnapshot, IpcChannel, type SchemaSnapshot } from '@shared/ipc'
 import { describe, expect, test } from 'vitest'

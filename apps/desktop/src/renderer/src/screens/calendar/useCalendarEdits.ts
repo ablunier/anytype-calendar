@@ -1,4 +1,4 @@
-import { createRequestFor, moveRequestFor, resizeRequestFor, setDoneRequestFor } from '@renderer/lib/events'
+import { createRequestFor, moveRequestFor, resizeRequestFor, setDoneRequestFor } from '@renderer/snapshots/events'
 import type { CalendarEvent, CalendarSlot, CalendarSource, EditAccess } from '@renderer/types'
 import type { EventsCreateRequest, EventsEditResult, EventsRescheduleRequest, EventsSetDoneRequest } from '@shared/ipc'
 import { useCallback, useState } from 'react'

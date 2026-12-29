@@ -1,6 +1,6 @@
+import { syncDetailText } from '@renderer/sync/sync-text'
 import type { FeedFailure, FeedStatus } from '@renderer/types'
 import type { TFunction } from 'i18next'
-import { syncDetailText } from './sync-text'
 
 /** Why a feed could not be read, or added. */
 export function feedFailureText(t: TFunction, { failure, ...rest }: FeedFailure): string {

@@ -75,7 +75,7 @@ const mainProject = {
 }
 
 // The real composition and IPC handlers, over temporary userData directories and the fake
-// Anytype, with every reply read through the renderer's own mappers: hence its aliases too.
+// Anytype, with every reply read through the renderer's snapshots/ modules: hence its aliases too.
 const integrationProject = {
   resolve: { alias: rendererAlias },
   test: {

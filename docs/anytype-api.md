@@ -28,7 +28,7 @@ belongs there too:
 - A select's options are `GET …/properties/{key}/options` → `{ name, color }`, space-wide and
   with no id: a search row names the picked option by its name, as a list (`["P4"]`). `color`
   is one of the same ten names
-  type icons use, drawn with the same hues (`hueOf`, `lib/schema.ts`).
+  type icons use, drawn with the same hues (`hueOf`, `snapshots/schema.ts`).
 - A query (Anytype's "set": its type key is `query`) is found by searching `{ type: 'query' }`,
   which, like every search, leaves archived objects out. Its row names no type: the document
   (`GET …/objects/{id}?include=properties`) has `query_source: { types: ['task'] }`. Its views

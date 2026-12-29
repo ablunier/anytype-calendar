@@ -1,4 +1,4 @@
-import { feedEventsFor, feedsFor, subscriptionKey } from '@renderer/lib/feeds'
+import { feedEventsFor, feedsFor, subscriptionKey } from '@renderer/snapshots/feeds'
 import { type FeedsSnapshot, IpcChannel } from '@shared/ipc'
 import { describe, expect, test } from 'vitest'
 import { addFeed } from '../test/calendar-fixtures'

@@ -8,7 +8,7 @@ import {
   weekdaysFrom,
   weekNumberOf,
 } from '@renderer/lib/calendar'
-import { shiftSpan, spanDays } from '@renderer/lib/events'
+import { shiftSpan, spanDays } from '@renderer/snapshots/events'
 import type { CalendarMonth } from '@renderer/types'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'

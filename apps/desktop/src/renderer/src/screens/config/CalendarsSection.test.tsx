@@ -1,6 +1,6 @@
 import { FEEDS_COLOURS, nextFeedsColour } from '@anytype-calendar/feeds/domain'
 import en from '@renderer/i18n/locales/en.json'
-import { hueOf } from '@renderer/lib/schema'
+import { hueOf } from '@renderer/snapshots/schema'
 import { renderWithI18n } from '@renderer/test/render'
 import type { CalendarSubscription } from '@renderer/types'
 // biome-ignore lint/plugin/user-event-not-fire-event: user-event cannot drive native drag and drop.

@@ -1,7 +1,7 @@
 import type { EventsSpan } from '@anytype-calendar/events/domain'
 import { IconButton } from '@renderer/components/ui'
-import { anchorOf, spanDays } from '@renderer/lib/events'
 import { MiniMonth } from '@renderer/screens/calendar/MiniMonth'
+import { anchorOf, spanDays } from '@renderer/snapshots/events'
 import type { CalendarSource, CalendarSubscription, Space } from '@renderer/types'
 import { useTranslation } from 'react-i18next'
 import { FeedList, SourceTree } from './SourceTree'

@@ -1,5 +1,5 @@
+import { API_KEYS_BREADCRUMB } from '@renderer/anytype/anytype-menu'
 import { Button, Card, Icon, IconButton } from '@renderer/components/ui'
-import { API_KEYS_BREADCRUMB } from '@renderer/lib/anytype-menu'
 import { isoDate } from '@renderer/lib/calendar'
 import type { ApiAccessView, ApiKeyView } from '@renderer/types'
 import { useEffect, useState } from 'react'

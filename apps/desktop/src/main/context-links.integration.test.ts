@@ -2,10 +2,10 @@ import { InMemoryAuthGateway } from '@anytype-calendar/auth/infrastructure'
 import type { EventsSpan } from '@anytype-calendar/events/domain'
 import { InMemoryEventsGateway } from '@anytype-calendar/events/infrastructure'
 import { InMemorySchemaGateway } from '@anytype-calendar/schema/infrastructure'
-import { eventsFor, localDate, shownSpanFor, spanFor, spanStatusFor } from '@renderer/lib/events'
-import { feedEventsFor } from '@renderer/lib/feeds'
-import { selectionFor, syncViewFor, typeSourceKey, typesFor } from '@renderer/lib/schema'
-import { apiAccessFor, authViewFor } from '@renderer/lib/session'
+import { eventsFor, localDate, shownSpanFor, spanFor, spanStatusFor } from '@renderer/snapshots/events'
+import { feedEventsFor } from '@renderer/snapshots/feeds'
+import { selectionFor, syncViewFor, typeSourceKey, typesFor } from '@renderer/snapshots/schema'
+import { apiAccessFor, authViewFor } from '@renderer/snapshots/session'
 import {
   type EventsSnapshot,
   type FeedsSnapshot,

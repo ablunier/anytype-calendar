@@ -1,5 +1,5 @@
 import { i18nOptions } from '@renderer/i18n/options'
-import type { Locale } from '@renderer/lib/locale'
+import type { Locale } from '@renderer/locale/locale'
 import { type RenderOptions, type RenderResult, render } from '@testing-library/react'
 import { type UserEvent, userEvent } from '@testing-library/user-event'
 import { createInstance } from 'i18next'

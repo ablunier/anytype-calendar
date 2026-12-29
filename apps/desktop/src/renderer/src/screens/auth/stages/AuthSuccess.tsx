@@ -1,7 +1,7 @@
 import { SpaceMonogram } from '@renderer/components/app/SpaceMonogram'
 import { Button, SyncStatus } from '@renderer/components/ui'
-import { syncDetailText } from '@renderer/lib/sync-text'
 import { AuthHead } from '@renderer/screens/auth/AuthShell'
+import { syncDetailText } from '@renderer/sync/sync-text'
 import type { Space, SyncState, SyncView } from '@renderer/types'
 import { useTranslation } from 'react-i18next'
 

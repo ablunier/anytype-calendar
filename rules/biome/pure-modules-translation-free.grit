@@ -1,5 +1,5 @@
-// Convention: AGENTS.md, "pure modules stay translation-free", in lib/ or beside the view that uses
-// them. The *-text.ts modules are the exception docs/desktop-app.md names (lib/sync-text.ts,
+// Convention: AGENTS.md, "pure modules stay translation-free", wherever they sit. The
+// *-text.ts modules are the exception docs/desktop-app.md names (sync/sync-text.ts,
 // screens/calendar/edit-text.ts): they turn a pure module's shape into copy for a component, with the
 // TFunction it passes. biome.json leaves them out, and hooks, the i18n setup and test helpers.
 language js

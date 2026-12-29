@@ -5,8 +5,8 @@ import { Button, Card, Checkbox, EmptyState, Icon, Select, SyncStatus } from '@r
 import type { Preferences } from '@renderer/hooks/usePreferences'
 import { useSourceSelection } from '@renderer/hooks/useSourceSelection'
 import { queriesInSpace, typesInSpace, weekdayNames } from '@renderer/lib/calendar'
-import type { Locale } from '@renderer/lib/locale'
-import { syncDetailText } from '@renderer/lib/sync-text'
+import type { Locale } from '@renderer/locale/locale'
+import { syncDetailText } from '@renderer/sync/sync-text'
 import type {
   ApiAccessView,
   ApiKeyView,

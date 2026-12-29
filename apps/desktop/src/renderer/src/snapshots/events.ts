@@ -16,6 +16,7 @@ import {
   sameEventsSpan,
   shownEventsSpan,
 } from '@anytype-calendar/events/domain'
+import { addDays, buildWeek, isoDate, MINUTES_PER_DAY, minutesOf } from '@renderer/lib/calendar'
 import type {
   CalendarEvent,
   CalendarMonth,
@@ -26,7 +27,6 @@ import type {
   SyncView,
 } from '@renderer/types'
 import type { EventsCreateRequest, EventsRescheduleRequest, EventsSetDoneRequest, EventsSnapshot } from '@shared/ipc'
-import { addDays, buildWeek, isoDate, MINUTES_PER_DAY, minutesOf } from './calendar'
 import { anytypeTypeKeyOf, elapsedSince, hueOf, querySourceKey, typeSourceKey } from './schema'
 
 /** The span main holds, or before any load the one `today` opens on. */

@@ -83,12 +83,11 @@
     {
       "includes": [
         "apps/desktop/src/renderer/src/**",
-        "!apps/desktop/src/renderer/src/lib/{session,schema,events,feeds}.ts",
-        "!apps/desktop/src/renderer/src/lib/{session,schema,events,feeds}.test.ts",
+        "!apps/desktop/src/renderer/src/snapshots/**",
         "!apps/desktop/src/renderer/src/hooks/**",
         "!apps/desktop/src/renderer/src/screens/calendar/{useCalendarData,useCalendarData.test,useEvents}.ts"
       ],
-      "plugins": ["./rules/biome/snapshot-shapes-in-lib.grit"]
+      "plugins": ["./rules/biome/snapshot-shapes-in-snapshots.grit"]
     },
     {
       "includes": ["apps/desktop/src/renderer/src/**/*.test.tsx", "apps/desktop/src/renderer/src/**/use*.test.ts"],

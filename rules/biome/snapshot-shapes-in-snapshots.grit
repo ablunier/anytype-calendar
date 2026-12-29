@@ -1,0 +1,16 @@
+// Convention: AGENTS.md, "Only the renderer's snapshots/ modules read the session, schema, events and
+// feeds IPC snapshot shapes". biome.json leaves those modules, their tests and the hooks that carry a
+// snapshot out (hooks/, and the calendar's useCalendarData and useEvents): a hook only carries the
+// snapshot main pushes to the snapshots/ module that reads it.
+language js
+
+JsImport() as $import where {
+  $import <: contains JsModuleSource() as $source,
+  $source <: r"['\"]@shared/ipc['\"]",
+  $import <: contains r"(?:Session|Schema|SchemaSelection|Events|Feeds)Snapshot",
+  register_diagnostic(
+    span=$import,
+    message="Only the snapshots/ modules read an IPC snapshot: take the view-model type they map it to (AuthView, CalendarEvent, Space…) from @renderer/types. Convention: AGENTS.md (rules/biome/snapshot-shapes-in-snapshots.grit)",
+    severity="error"
+  )
+}
