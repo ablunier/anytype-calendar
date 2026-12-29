@@ -1,34 +1,21 @@
 import { electronAPI } from '@electron-toolkit/preload'
-import {
-  type AgendaDaysSnapshot,
-  type CalendarApi,
-  type CalendarViewSnapshot,
-  type CalendarVisibilitySnapshot,
-  type EventsSnapshot,
-  type FeedsSnapshot,
-  IpcChannel,
-  type LanguageSnapshot,
-  type SchemaSelectionSnapshot,
-  type SchemaSnapshot,
-  type SessionSnapshot,
-  type ThemeSnapshot,
-  type TimeFormatSnapshot,
-  type UpdateSnapshot,
-  type WeekNumbersSnapshot,
-  type WeekStartSnapshot,
-} from '@shared/ipc'
+import { type CalendarApi, IpcChannel } from '@shared/ipc'
 import { contextBridge, type IpcRendererEvent, ipcRenderer } from 'electron'
+
+function subscribe<T>(channel: string) {
+  return (listener: (value: T) => void): (() => void) => {
+    const forward = (_event: IpcRendererEvent, value: T): void => listener(value)
+    ipcRenderer.on(channel, forward)
+    return () => {
+      ipcRenderer.removeListener(channel, forward)
+    }
+  }
+}
 
 const api: CalendarApi = {
   session: {
     get: () => ipcRenderer.invoke(IpcChannel.sessionGet),
-    onChange: (listener) => {
-      const forward = (_event: IpcRendererEvent, session: SessionSnapshot): void => listener(session)
-      ipcRenderer.on(IpcChannel.sessionChanged, forward)
-      return () => {
-        ipcRenderer.removeListener(IpcChannel.sessionChanged, forward)
-      }
-    },
+    onChange: subscribe(IpcChannel.sessionChanged),
   },
   auth: {
     start: () => ipcRenderer.invoke(IpcChannel.authStart),
@@ -41,35 +28,17 @@ const api: CalendarApi = {
   },
   schema: {
     get: () => ipcRenderer.invoke(IpcChannel.schemaGet),
-    onChange: (listener) => {
-      const forward = (_event: IpcRendererEvent, state: SchemaSnapshot): void => listener(state)
-      ipcRenderer.on(IpcChannel.schemaChanged, forward)
-      return () => {
-        ipcRenderer.removeListener(IpcChannel.schemaChanged, forward)
-      }
-    },
+    onChange: subscribe(IpcChannel.schemaChanged),
     sync: () => ipcRenderer.invoke(IpcChannel.schemaSync),
   },
   schemaSelection: {
     get: () => ipcRenderer.invoke(IpcChannel.schemaSelectionGet),
-    onChange: (listener) => {
-      const forward = (_event: IpcRendererEvent, state: SchemaSelectionSnapshot): void => listener(state)
-      ipcRenderer.on(IpcChannel.schemaSelectionChanged, forward)
-      return () => {
-        ipcRenderer.removeListener(IpcChannel.schemaSelectionChanged, forward)
-      }
-    },
+    onChange: subscribe(IpcChannel.schemaSelectionChanged),
     save: (selection) => ipcRenderer.invoke(IpcChannel.schemaSelectionSave, selection),
   },
   events: {
     get: () => ipcRenderer.invoke(IpcChannel.eventsGet),
-    onChange: (listener) => {
-      const forward = (_event: IpcRendererEvent, state: EventsSnapshot): void => listener(state)
-      ipcRenderer.on(IpcChannel.eventsChanged, forward)
-      return () => {
-        ipcRenderer.removeListener(IpcChannel.eventsChanged, forward)
-      }
-    },
+    onChange: subscribe(IpcChannel.eventsChanged),
     showSpan: (span) => ipcRenderer.invoke(IpcChannel.eventsShowSpan, span),
     reschedule: (request) => ipcRenderer.invoke(IpcChannel.eventsReschedule, request),
     create: (request) => ipcRenderer.invoke(IpcChannel.eventsCreate, request),
@@ -77,13 +46,7 @@ const api: CalendarApi = {
   },
   feeds: {
     get: () => ipcRenderer.invoke(IpcChannel.feedsGet),
-    onChange: (listener) => {
-      const forward = (_event: IpcRendererEvent, state: FeedsSnapshot): void => listener(state)
-      ipcRenderer.on(IpcChannel.feedsChanged, forward)
-      return () => {
-        ipcRenderer.removeListener(IpcChannel.feedsChanged, forward)
-      }
-    },
+    onChange: subscribe(IpcChannel.feedsChanged),
     add: (request) => ipcRenderer.invoke(IpcChannel.feedsAdd, request),
     edit: (request) => ipcRenderer.invoke(IpcChannel.feedsEdit, request),
     remove: (id) => ipcRenderer.invoke(IpcChannel.feedsRemove, id),
@@ -92,101 +55,47 @@ const api: CalendarApi = {
   },
   theme: {
     get: () => ipcRenderer.invoke(IpcChannel.themeGet),
-    onChange: (listener) => {
-      const forward = (_event: IpcRendererEvent, state: ThemeSnapshot): void => listener(state)
-      ipcRenderer.on(IpcChannel.themeChanged, forward)
-      return () => {
-        ipcRenderer.removeListener(IpcChannel.themeChanged, forward)
-      }
-    },
+    onChange: subscribe(IpcChannel.themeChanged),
     save: (theme) => ipcRenderer.invoke(IpcChannel.themeSave, theme),
   },
   language: {
     get: () => ipcRenderer.invoke(IpcChannel.languageGet),
-    onChange: (listener) => {
-      const forward = (_event: IpcRendererEvent, state: LanguageSnapshot): void => listener(state)
-      ipcRenderer.on(IpcChannel.languageChanged, forward)
-      return () => {
-        ipcRenderer.removeListener(IpcChannel.languageChanged, forward)
-      }
-    },
+    onChange: subscribe(IpcChannel.languageChanged),
     save: (language) => ipcRenderer.invoke(IpcChannel.languageSave, language),
   },
   weekNumbers: {
     get: () => ipcRenderer.invoke(IpcChannel.weekNumbersGet),
-    onChange: (listener) => {
-      const forward = (_event: IpcRendererEvent, shown: WeekNumbersSnapshot): void => listener(shown)
-      ipcRenderer.on(IpcChannel.weekNumbersChanged, forward)
-      return () => {
-        ipcRenderer.removeListener(IpcChannel.weekNumbersChanged, forward)
-      }
-    },
+    onChange: subscribe(IpcChannel.weekNumbersChanged),
     save: (shown) => ipcRenderer.invoke(IpcChannel.weekNumbersSave, shown),
   },
   calendarVisibility: {
     get: () => ipcRenderer.invoke(IpcChannel.calendarVisibilityGet),
-    onChange: (listener) => {
-      const forward = (_event: IpcRendererEvent, visibility: CalendarVisibilitySnapshot): void => listener(visibility)
-      ipcRenderer.on(IpcChannel.calendarVisibilityChanged, forward)
-      return () => {
-        ipcRenderer.removeListener(IpcChannel.calendarVisibilityChanged, forward)
-      }
-    },
+    onChange: subscribe(IpcChannel.calendarVisibilityChanged),
     save: (visibility) => ipcRenderer.invoke(IpcChannel.calendarVisibilitySave, visibility),
   },
   weekStart: {
     get: () => ipcRenderer.invoke(IpcChannel.weekStartGet),
-    onChange: (listener) => {
-      const forward = (_event: IpcRendererEvent, day: WeekStartSnapshot): void => listener(day)
-      ipcRenderer.on(IpcChannel.weekStartChanged, forward)
-      return () => {
-        ipcRenderer.removeListener(IpcChannel.weekStartChanged, forward)
-      }
-    },
+    onChange: subscribe(IpcChannel.weekStartChanged),
     save: (day) => ipcRenderer.invoke(IpcChannel.weekStartSave, day),
   },
   timeFormat: {
     get: () => ipcRenderer.invoke(IpcChannel.timeFormatGet),
-    onChange: (listener) => {
-      const forward = (_event: IpcRendererEvent, format: TimeFormatSnapshot): void => listener(format)
-      ipcRenderer.on(IpcChannel.timeFormatChanged, forward)
-      return () => {
-        ipcRenderer.removeListener(IpcChannel.timeFormatChanged, forward)
-      }
-    },
+    onChange: subscribe(IpcChannel.timeFormatChanged),
     save: (format) => ipcRenderer.invoke(IpcChannel.timeFormatSave, format),
   },
   calendarView: {
     get: () => ipcRenderer.invoke(IpcChannel.calendarViewGet),
-    onChange: (listener) => {
-      const forward = (_event: IpcRendererEvent, view: CalendarViewSnapshot): void => listener(view)
-      ipcRenderer.on(IpcChannel.calendarViewChanged, forward)
-      return () => {
-        ipcRenderer.removeListener(IpcChannel.calendarViewChanged, forward)
-      }
-    },
+    onChange: subscribe(IpcChannel.calendarViewChanged),
     save: (view) => ipcRenderer.invoke(IpcChannel.calendarViewSave, view),
   },
   agendaDays: {
     get: () => ipcRenderer.invoke(IpcChannel.agendaDaysGet),
-    onChange: (listener) => {
-      const forward = (_event: IpcRendererEvent, days: AgendaDaysSnapshot): void => listener(days)
-      ipcRenderer.on(IpcChannel.agendaDaysChanged, forward)
-      return () => {
-        ipcRenderer.removeListener(IpcChannel.agendaDaysChanged, forward)
-      }
-    },
+    onChange: subscribe(IpcChannel.agendaDaysChanged),
     save: (days) => ipcRenderer.invoke(IpcChannel.agendaDaysSave, days),
   },
   update: {
     get: () => ipcRenderer.invoke(IpcChannel.updateGet),
-    onChange: (listener) => {
-      const forward = (_event: IpcRendererEvent, state: UpdateSnapshot): void => listener(state)
-      ipcRenderer.on(IpcChannel.updateChanged, forward)
-      return () => {
-        ipcRenderer.removeListener(IpcChannel.updateChanged, forward)
-      }
-    },
+    onChange: subscribe(IpcChannel.updateChanged),
     dismiss: () => ipcRenderer.invoke(IpcChannel.updateDismiss),
     openRelease: () => ipcRenderer.invoke(IpcChannel.updateOpenRelease),
   },

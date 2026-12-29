@@ -45,7 +45,7 @@ export function usePushedRead<T>(source: PushedSource<T>): PushedRead<T> {
   return read
 }
 
-/** Undefined until main first answers, and after a failed read: for a preference, which keeps its default. */
+/** Undefined until main first answers, and after a failed read, so nothing waits on it. */
 export function usePushedState<T>(source: PushedSource<T>): T | undefined {
   return usePushedRead(source).value
 }

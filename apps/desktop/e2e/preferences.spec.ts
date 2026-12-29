@@ -8,8 +8,9 @@ test('a preference changed in Settings is kept on the next launch', async ({ lau
   await expect(weekNumbers).not.toBeChecked()
   // The native box is visually hidden under its label, so a pointer lands on the label instead.
   await weekNumbers.press('Space')
-  // Main writes the file before it pushes the value back, so a checked box is a saved one.
   await expect(weekNumbers).toBeChecked()
+  // The box is checked before the save ends; main holds the value only once the file is written.
+  await expect.poll(() => first.window.evaluate('window.api.weekNumbers.get()')).toBe(true)
   await first.quit()
 
   const second = await launch()

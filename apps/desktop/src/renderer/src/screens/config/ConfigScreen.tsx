@@ -2,8 +2,10 @@ import { EVENTS_AGENDA_LENGTHS } from '@anytype-calendar/events/domain'
 import { NotGrantedSpacesHint } from '@renderer/components/app/NotGrantedSpacesHint'
 import { Wordmark } from '@renderer/components/app/Wordmark'
 import { Button, Card, Checkbox, EmptyState, Icon, Select, SyncStatus } from '@renderer/components/ui'
+import type { Preferences } from '@renderer/hooks/usePreferences'
 import { useSourceSelection } from '@renderer/hooks/useSourceSelection'
 import { queriesInSpace, typesInSpace, weekdayNames } from '@renderer/lib/calendar'
+import type { Locale } from '@renderer/lib/locale'
 import { syncDetailText } from '@renderer/lib/sync-text'
 import type {
   ApiAccessView,
@@ -15,7 +17,7 @@ import type {
   Space,
   SyncView,
 } from '@renderer/types'
-import type { AgendaDaysSnapshot, LanguageSnapshot, TimeFormatSnapshot } from '@shared/ipc'
+import type { AgendaDaysSnapshot } from '@shared/ipc'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AboutSection } from './AboutSection'
@@ -34,21 +36,7 @@ export interface ConfigScreenProps {
   apiKey: ApiKeyView
   /** Null until Anytype has been asked what the key reaches. */
   access: ApiAccessView | null
-  /** Null: following the OS language ("System default" in the Select). */
-  language: LanguageSnapshot
-  onLanguage: (language: LanguageSnapshot) => void
-  showWeekNumbers: boolean
-  onShowWeekNumbers: (shown: boolean) => void
-  /** Monday is 0, Sunday 6. */
-  weekStart: number
-  onWeekStart: (day: number) => void
-  /** Which view a launch opens on; what is on screen now is the shown span's own kind. */
-  calendarView: CalendarView
-  onCalendarView: (view: CalendarView) => void
-  agendaDays: AgendaDaysSnapshot
-  onAgendaDays: (days: AgendaDaysSnapshot) => void
-  timeFormat: TimeFormatSnapshot
-  onTimeFormat: (format: TimeFormatSnapshot) => void
+  preferences: Preferences
   onBack: () => void
   onReread: () => void
   /** Rejects when the Selection could not be saved. */
@@ -75,18 +63,7 @@ export function ConfigScreen({
   initial,
   apiKey,
   access,
-  language,
-  onLanguage,
-  showWeekNumbers,
-  onShowWeekNumbers,
-  weekStart,
-  onWeekStart,
-  calendarView,
-  onCalendarView,
-  agendaDays,
-  onAgendaDays,
-  timeFormat,
-  onTimeFormat,
+  preferences,
   onBack,
   onReread,
   onSave,
@@ -102,6 +79,7 @@ export function ConfigScreen({
   const { t, i18n } = useTranslation()
   const read = sync.hasResult
   const syncing = sync.state === 'syncing'
+  const { language, weekNumbers, weekStart, timeFormat, calendarView, agendaDays } = preferences
 
   return (
     <div className="flex h-full flex-col bg-surface-page">
@@ -198,8 +176,8 @@ export function ConfigScreen({
                   { value: 'es', label: 'Español' },
                   { value: 'gl', label: 'Galego' },
                 ]}
-                value={language ?? ''}
-                onChange={(value) => onLanguage(value === '' ? null : (value as 'en' | 'es' | 'gl'))}
+                value={language.value ?? ''}
+                onChange={(value) => language.save(value === '' ? null : (value as Locale))}
               />
               <Select
                 label={t('config.defaultView')}
@@ -209,8 +187,8 @@ export function ConfigScreen({
                   { value: 'month', label: t('calendar.view.month') },
                   { value: 'agenda', label: t('calendar.view.agenda') },
                 ]}
-                value={calendarView}
-                onChange={(value) => onCalendarView(value as CalendarView)}
+                value={calendarView.value}
+                onChange={(value) => calendarView.save(value as CalendarView)}
               />
               <Select
                 label={t('config.agendaDays')}
@@ -218,8 +196,8 @@ export function ConfigScreen({
                   value: String(days),
                   label: t('config.agendaWeeks', { count: days / 7 }),
                 }))}
-                value={String(agendaDays)}
-                onChange={(value) => onAgendaDays(Number(value) as AgendaDaysSnapshot)}
+                value={String(agendaDays.value)}
+                onChange={(value) => agendaDays.save(Number(value) as AgendaDaysSnapshot)}
               />
               <Select
                 label={t('config.firstDayOfWeek')}
@@ -227,8 +205,8 @@ export function ConfigScreen({
                   value: String(index),
                   label: name,
                 }))}
-                value={String(weekStart)}
-                onChange={(value) => onWeekStart(Number(value))}
+                value={String(weekStart.value)}
+                onChange={(value) => weekStart.save(Number(value))}
               />
               <Select
                 label={t('config.timeFormat')}
@@ -236,12 +214,12 @@ export function ConfigScreen({
                   { value: '24h', label: t('config.timeFormat24h') },
                   { value: '12h', label: t('config.timeFormat12h') },
                 ]}
-                value={timeFormat}
-                onChange={(value) => onTimeFormat(value === '12h' ? '12h' : '24h')}
+                value={timeFormat.value}
+                onChange={(value) => timeFormat.save(value === '12h' ? '12h' : '24h')}
               />
               <Checkbox
-                checked={showWeekNumbers}
-                onChange={onShowWeekNumbers}
+                checked={weekNumbers.value}
+                onChange={weekNumbers.save}
                 label={t('config.showWeekNumbers')}
                 description={t('config.showWeekNumbersDescription')}
               />

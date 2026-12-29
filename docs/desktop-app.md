@@ -147,12 +147,13 @@ Standard electron-vite three-process layout:
   counted in calendar days so a change of the clocks does not shift it.
 - `src/preload` — exposes `CalendarApi` to the renderer as `window.api` (plus
   `@electron-toolkit/preload`'s default API as `window.electron`). `index.d.ts` types
-  `window.api` for the renderer too — `tsconfig.web.json` includes it.
+  `window.api` for the renderer too — `tsconfig.web.json` includes it. Every `onChange` is
+  the one `subscribe(channel)` helper.
 - `src/renderer/src` — the React app:
   - **No blank window**: `main.tsx` wraps `App` in `RenderErrorBoundary`, and `App` itself shows `RecoveryScreen`
     (a Reload button, `window.location.reload()`) when the first read of the session, schema, selection, events or feeds
     is rejected; a push arriving later lets it carry on. Before main first answers the window stays blank, with no
-    recovery flash. A failed first read of a preference (`usePushedState`) keeps its default and blocks nothing.
+    recovery flash. A failed first read of a preference keeps its default and blocks nothing.
   - `App.tsx` is the renderer root: screen switching and theme. **Screens derive from the session**: until it is
     connected, the auth card shown is `authViewFor(session)` (`lib/session.ts`) of the
     snapshot main pushes (`hooks/useSession.ts`, over the generic `usePushedRead`), and
@@ -193,10 +194,14 @@ Standard electron-vite three-process layout:
     subscription, and of a source the saved selection no longer holds in a chosen space. It reads the selection
     (`selectedSourceKeys`), not the synced sources, so nothing is forgotten before a schema sync.
     "Show all" clears every hidden key, those of sources not read yet included.
-    `useCalendarVisibility` and `useTheme` share `usePendingPushedState`: a change shows at once and is
+    Every preference is held by `usePendingPushedState`: a change shows at once and is
     worked out from the latest value saved, so two toggles in a row both count whatever renders between them;
     a value main pushes replaces it, unless a save is still in flight (then it is the echo of an earlier one and the
-    newer change stays). A save that fails is dropped and the pushed value shows again. The mini month follows the span on
+    newer change stays). A save that fails is logged and dropped, and the pushed value shows again. A pushed
+    `null` is a value unless the caller says it means nothing was saved, as `useTheme` does.
+    `usePreferences` (`hooks/usePreferences.ts`) gives the ones Settings offers, each a `{ value, save }`
+    over `usePreference(source, fallback)`, and Settings takes them as that one group; `useTheme` and
+    `useCalendarVisibility` build on `usePendingPushedState` themselves. The mini month follows the span on
     screen (it starts over on the span's anchor whenever that changes) and steps through months on
     its own; its days are one tab stop the arrow keys move between, on into the months around it. A
     picked day asks main for `spanFor(span.kind, date)`; it marks no days that hold objects.
@@ -234,8 +239,7 @@ Standard electron-vite three-process layout:
     uses for the OS theme. Unlike the theme, which reads `prefers-color-scheme` in CSS,
     resolving `null` to an actual locale needs a JS-visible value, so it happens in the
     renderer: `resolveLocale` (`lib/locale.ts`) matches `navigator.languages` against the three
-    shipped locales, and `useLocale` (mirroring `useTheme`'s "follow the OS until overridden"
-    shape) feeds the result to `i18next.changeLanguage` and to the page's `<html lang>`, so screen
+    shipped locales, and `useLocale` feeds the result to `i18next.changeLanguage` and to the page's `<html lang>`, so screen
     readers pronounce the copy right. Components read translations with
     `react-i18next`'s own `useTranslation`, not a bespoke context. Pure modules, in `lib/` or beside a
     view (`calendar.ts`, `schema.ts`, `agenda.ts`), have no hook access, so they stay

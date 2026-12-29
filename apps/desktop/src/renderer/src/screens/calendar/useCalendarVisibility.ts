@@ -7,9 +7,5 @@ export function useCalendarVisibility(): [
   CalendarVisibilitySnapshot,
   (change: (current: CalendarVisibilitySnapshot) => CalendarVisibilitySnapshot) => void,
 ] {
-  return usePendingPushedState(
-    window.api.calendarVisibility,
-    () => SHOWING_EVERYTHING,
-    (next) => window.api.calendarVisibility.save(next),
-  )
+  return usePendingPushedState(window.api.calendarVisibility, () => SHOWING_EVERYTHING)
 }

@@ -67,7 +67,7 @@ export function preference<State, Saved extends State = State>({
       const value = parse(await config.readSection(section))
       state.set(value === undefined ? initial : value)
     },
-    // Written before it is shown, so the app never draws what a restart would lose.
+    // Held and pushed only once written, so main never hands out what a restart would lose.
     async save(value) {
       await config.writeSection(section, value)
       state.set(value)
