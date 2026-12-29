@@ -27,7 +27,7 @@ test('passes the *-text.ts modules, tests, hooks, components and the i18n and te
     [`${month}/useB.ts`]: translating,
     [`${renderer}/i18n/options.ts`]: translating,
     [`${renderer}/test/fixtures.ts`]: translating,
-    [`${dates}/dates.ts`]: "import { addDays } from './dates'\nexport const a = addDays\n",
+    [`${dates}/labels.ts`]: "import { addDays } from './dates'\nexport const a = addDays\n",
     [`${month}/X.tsx`]: "import { useTranslation } from 'react-i18next'\nexport const a = useTranslation\n",
   })
   expect(reported).toEqual([])

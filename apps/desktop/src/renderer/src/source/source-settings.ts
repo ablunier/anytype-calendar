@@ -11,18 +11,11 @@ import type {
   Space,
 } from '@renderer/types'
 
-export function isOnCalendar(
-  source: Pick<CalendarSource, 'key' | 'space'>,
+export function sourcesOnCalendar(
+  sources: CalendarSource[],
   { spaceKeys, typeKeys }: Pick<CalendarSelection, 'spaceKeys' | 'typeKeys'>,
-): boolean {
-  return typeKeys.includes(source.key) && spaceKeys.includes(source.space)
-}
-
-export function sourcesOnCalendar<T extends Pick<CalendarSource, 'key' | 'space'>>(
-  sources: T[],
-  selected: Pick<CalendarSelection, 'spaceKeys' | 'typeKeys'>,
-): T[] {
-  return sources.filter((source) => isOnCalendar(source, selected))
+): CalendarSource[] {
+  return sources.filter(({ key, space }) => typeKeys.includes(key) && spaceKeys.includes(space))
 }
 
 /** The space's types, leaving out its queries. */
@@ -108,12 +101,7 @@ export function changedMapping(mapping: DateMapping, change: SourceChange): Date
   return changed.to === changed.from ? { ...changed, to: null } : changed
 }
 
-export interface SettingOption {
-  value: string
-  label: string
-}
-
-const optionsOf = (items: readonly { key: string; label: string }[]): SettingOption[] =>
+const optionsOf = (items: readonly { key: string; label: string }[]) =>
   items.map(({ key, label }) => ({ value: key, label }))
 
 /** What each setting can be set to. "None" is left to the form, which has the words for it. */

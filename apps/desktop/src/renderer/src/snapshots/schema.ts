@@ -216,12 +216,11 @@ export function isOnboarded(selection: SchemaSelectionSnapshot): boolean {
 export function selectedSourceKeys(selection: SchemaSelectionSnapshot): string[] {
   if (selection.phase === 'unset') return []
   const { spaceIds, types, queries } = selection.selection
-  const chosen = [
-    ...types.map(({ spaceId, typeKey }) => ({ key: typeSourceKey(spaceId, typeKey), space: spaceId })),
-    ...queries.map(({ spaceId, queryId }) => ({ key: querySourceKey(spaceId, queryId), space: spaceId })),
+  const held = ({ spaceId }: { spaceId: string }): boolean => spaceIds.includes(spaceId)
+  return [
+    ...types.filter(held).map(({ spaceId, typeKey }) => typeSourceKey(spaceId, typeKey)),
+    ...queries.filter(held).map(({ spaceId, queryId }) => querySourceKey(spaceId, queryId)),
   ]
-  const typeKeys = chosen.map(({ key }) => key)
-  return sourcesOnCalendar(chosen, { spaceKeys: spaceIds, typeKeys }).map(({ key }) => key)
 }
 
 export function tracksAnyType(selection: SchemaSelectionSnapshot): boolean {

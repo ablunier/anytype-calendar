@@ -4,7 +4,6 @@ import {
   changedMapping,
   dateLabel,
   eventHue,
-  isOnCalendar,
   mappingIn,
   offeredMapping,
   offersDates,
@@ -278,18 +277,25 @@ describe('spacesByKeys', () => {
   })
 })
 
-describe('a Source on the calendar', () => {
+describe('sourcesOnCalendar', () => {
   const selected = { spaceKeys: ['sp_1'], typeKeys: ['sp_1:task', 'sp_2:task'] }
 
-  test('is chosen, and so is its space', () => {
-    expect(isOnCalendar({ key: 'sp_1:task', space: 'sp_1' }, selected)).toBe(true)
-    expect(isOnCalendar({ key: 'sp_1:note', space: 'sp_1' }, selected)).toBe(false)
-    expect(isOnCalendar({ key: 'sp_2:task', space: 'sp_2' }, selected)).toBe(false)
+  test('keeps a chosen Source', () => {
+    expect(sourcesOnCalendar([TASK], selected)).toEqual([TASK])
   })
 
-  test('is one of those on it, in the order given', () => {
-    const sources = [TASK, { ...TASK, key: 'sp_2:task', space: 'sp_2' }, { ...TASK, key: 'sp_1:note' }]
-    expect(sourcesOnCalendar(sources, selected)).toEqual([TASK])
+  test('leaves out a Source not chosen, though its space is', () => {
+    expect(sourcesOnCalendar([{ ...TASK, key: 'sp_1:note' }], selected)).toEqual([])
+  })
+
+  test('leaves out a chosen Source whose space is not', () => {
+    expect(sourcesOnCalendar([{ ...TASK, key: 'sp_2:task', space: 'sp_2' }], selected)).toEqual([])
+  })
+
+  test('keeps the order given', () => {
+    const note = { ...TASK, key: 'sp_1:note' }
+    const both = { spaceKeys: ['sp_1'], typeKeys: ['sp_1:task', 'sp_1:note'] }
+    expect(sourcesOnCalendar([note, TASK], both)).toEqual([note, TASK])
   })
 })
 

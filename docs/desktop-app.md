@@ -326,7 +326,7 @@ Standard electron-vite three-process layout:
     the calendar alike: its own From and To and what it can still offer (`mappingIn`,
     `offeredMapping`), the options of each setting (`settingOptions`), a To that differs from
     From (`changedMapping`), a Query's first view until another is picked (`viewOf`) and
-    whether it is on the calendar, chosen along with its space (`isOnCalendar`). It also splits
+    which are on the calendar, chosen along with their space (`sourcesOnCalendar`). It also splits
     a space's types from its queries, picks the chosen spaces, and gives a Source's property
     labels and an Event's hue.
   - `dates/dates.ts` — calendar grid/date math for every view, and date and time labels, over local `YYYY-MM-DD`

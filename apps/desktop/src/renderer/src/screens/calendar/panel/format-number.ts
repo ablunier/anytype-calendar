@@ -2,7 +2,7 @@ const localeSupport = new Map<string, boolean>()
 
 /**
  * As Galician writes it: `.` between thousands, from four digits up, and `,` before decimals.
- * Chromium carries no Galician number data either, so it is spelled out from English's.
+ * Chromium carries no Galician number data, so it is spelled out from English's.
  */
 export function formatNumber(value: number, locale: string): string {
   if (!usesGalicianNumberFallback(locale)) return new Intl.NumberFormat(locale).format(value)
