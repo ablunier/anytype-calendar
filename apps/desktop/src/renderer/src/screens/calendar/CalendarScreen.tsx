@@ -26,7 +26,7 @@ import { DateNavigator } from './DateNavigator'
 import { mainAreaFor } from './main-area'
 import { type CalendarEditRequests, useCalendarEdits } from './useCalendarEdits'
 import { useCalendarSelection } from './useCalendarSelection'
-import { allHidden, visibleEvents } from './visibility'
+import type { CalendarVisibility } from './useCalendarVisibility'
 
 export interface CalendarReading {
   /** What is on screen, which main holds: a month, a week, a day or an agenda. */
@@ -53,19 +53,6 @@ export interface CalendarContents {
    * span can hold anything.
    */
   tracksAnything: boolean
-}
-
-/** What the sidebar hides and folds, itself included. */
-export interface CalendarVisibilityControls {
-  /** Keys of the sources not drawn. They are read all the same. */
-  hiddenSources: ReadonlySet<string>
-  sidebarCollapsed: boolean
-  collapsedSpaces: ReadonlySet<string>
-  onSetSourcesShown: (keys: string[], shown: boolean) => void
-  /** Unlike `onSetSourcesShown`, also reaches sources that have not been read yet. */
-  onShowAllSources: () => void
-  onToggleSidebar: () => void
-  onToggleSpaceCollapsed: (spaceKey: string) => void
 }
 
 export interface CalendarClock {
@@ -102,7 +89,7 @@ export interface CalendarNavigation {
 export interface CalendarScreenProps {
   reading: CalendarReading
   contents: CalendarContents
-  visibility: CalendarVisibilityControls
+  visibility: CalendarVisibility
   clock: CalendarClock
   appearance: CalendarAppearance
   editing: CalendarEditing
@@ -126,15 +113,7 @@ export interface CalendarScreenProps {
 export function CalendarScreen({
   reading: { span, events: loadedEvents, status, onReread },
   contents: { types, spaces, trackedSpaceKeys, sources, feeds, tracksAnything },
-  visibility: {
-    hiddenSources,
-    sidebarCollapsed,
-    collapsedSpaces,
-    onSetSourcesShown,
-    onShowAllSources,
-    onToggleSidebar,
-    onToggleSpaceCollapsed,
-  },
+  visibility,
   clock: { today, nowMinute },
   appearance: { theme, showWeekNumbers, weekStart, onToggleTheme },
   editing: { creatableTypes, collectionsBySpace, ...editRequests },
@@ -147,13 +126,11 @@ export function CalendarScreen({
   const typesByKey = useMemo(() => new Map(types.map((type) => [type.key, type])), [types])
   const spacesByKey = useMemo(() => new Map(spaces.map((space) => [space.key, space])), [spaces])
   const anchor = anchorOf(span)
-  const events = useMemo(
-    () => (loadedEvents === null ? null : visibleEvents(loadedEvents, hiddenSources)),
-    [loadedEvents, hiddenSources],
-  )
+  const { drawn, stateOf } = visibility
+  const events = useMemo(() => (loadedEvents === null ? null : drawn(loadedEvents)), [loadedEvents, drawn])
   const creatable = useMemo(
-    () => creatableTypes.filter(({ key }) => !hiddenSources.has(key)),
-    [creatableTypes, hiddenSources],
+    () => creatableTypes.filter(({ key }) => stateOf([key]) === 'shown'),
+    [creatableTypes, stateOf],
   )
   const toggleable = useMemo(() => [...sources, ...feeds], [sources, feeds])
 
@@ -201,7 +178,7 @@ export function CalendarScreen({
   const area = mainAreaFor({
     view: span.kind,
     tracksAnything,
-    everythingHidden: allHidden(toggleable, hiddenSources),
+    everythingHidden: stateOf(toggleable.map(({ key }) => key)) === 'hidden',
     status,
     events,
     agenda,
@@ -231,7 +208,6 @@ export function CalendarScreen({
 
       <div className="flex min-h-0 flex-1">
         <CalendarSidebar
-          collapsed={sidebarCollapsed}
           span={span}
           today={today}
           weekStart={weekStart}
@@ -239,12 +215,8 @@ export function CalendarScreen({
           spaces={trackedSpaces}
           sources={sources}
           feeds={feeds}
-          hidden={hiddenSources}
+          visibility={visibility}
           onSelectDate={onSelectDate}
-          onSetShown={onSetSourcesShown}
-          collapsedSpaces={collapsedSpaces}
-          onToggleSpaceCollapsed={onToggleSpaceCollapsed}
-          onToggleCollapsed={onToggleSidebar}
           onAddCalendar={onAddCalendar}
         />
         <main className="flex min-w-0 flex-1 flex-col">
@@ -269,7 +241,7 @@ export function CalendarScreen({
             drag={canEdit ? drag : null}
             onCreate={askToCreate}
             onOpenSettings={onOpenSettings}
-            onShowAll={onShowAllSources}
+            onShowAll={visibility.showAll}
             onReread={onReread}
             onToday={onToday}
           />

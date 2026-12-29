@@ -1,3 +1,4 @@
+import { hiddenAnswers } from '@renderer/screens/calendar/useCalendarVisibility'
 import { renderWithI18n } from '@renderer/test/render'
 import type { CalendarSource, CalendarSubscription, Space } from '@renderer/types'
 import { screen } from '@testing-library/react'
@@ -32,21 +33,21 @@ function objectType(key: string, label: string): CalendarSource {
 const sources = [objectType('task', 'Task'), objectType('meeting', 'Meeting')]
 
 function Harness({ initiallyHidden }: { initiallyHidden: string[] }): React.JSX.Element {
-  const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set(initiallyHidden))
+  const [hidden, setHidden] = useState(initiallyHidden)
+  const answers = hiddenAnswers(hidden)
   return (
     <SourceTree
       spaces={[work]}
       sources={sources}
-      hidden={hidden}
-      collapsedSpaces={new Set()}
-      onSetShown={(keys, shown) =>
-        setHidden((current) => {
-          const next = new Set(current)
-          for (const key of keys) shown ? next.delete(key) : next.add(key)
-          return next
-        })
-      }
-      onToggleSpaceCollapsed={() => {}}
+      visibility={{
+        ...answers,
+        isFolded: () => false,
+        toggle: (keys) =>
+          setHidden((current) =>
+            answers.stateOf(keys) === 'hidden' ? current.filter((key) => !keys.includes(key)) : [...current, ...keys],
+          ),
+        toggleFolded: () => {},
+      }}
     />
   )
 }
@@ -97,10 +98,11 @@ describe('FeedList', () => {
       host: 'example.com',
       status: { state: 'synced' },
     }
-    const onSetShown = vi.fn()
-    const { user } = renderWithI18n(<FeedList feeds={[feed]} hidden={new Set()} onSetShown={onSetShown} />)
+    const toggle = vi.fn()
+    const visibility = { ...hiddenAnswers([]), toggle }
+    const { user } = renderWithI18n(<FeedList feeds={[feed]} visibility={visibility} />)
     screen.getByRole('checkbox', { name: 'Hide Holidays' }).focus()
     await user.keyboard(' ')
-    expect(onSetShown).toHaveBeenCalledWith(['feed:holidays'], false)
+    expect(toggle).toHaveBeenCalledWith(['feed:holidays'])
   })
 })

@@ -85,7 +85,7 @@
         "apps/desktop/src/renderer/src/**",
         "!apps/desktop/src/renderer/src/snapshots/**",
         "!apps/desktop/src/renderer/src/hooks/**",
-        "!apps/desktop/src/renderer/src/screens/calendar/{useCalendarData,useCalendarData.test,useEvents}.ts"
+        "!apps/desktop/src/renderer/src/screens/calendar/{useCalendarData,useCalendarData.test,useCalendarVisibility,useCalendarVisibility.test,useEvents}.ts"
       ],
       "plugins": ["./rules/biome/snapshot-shapes-in-snapshots.grit"]
     },

@@ -1,6 +1,6 @@
 import { SpaceMonogram } from '@renderer/components/app/SpaceMonogram'
 import { catBg, catText, Icon } from '@renderer/components/ui'
-import { type SourceVisibility, visibilityOf } from '@renderer/screens/calendar/visibility'
+import type { CalendarVisibility, SourceVisibility } from '@renderer/screens/calendar/useCalendarVisibility'
 import { queriesInSpace, typesInSpace } from '@renderer/source/source-settings'
 import type { CalendarSource, CalendarSubscription, CategoryHue, Space } from '@renderer/types'
 import { useEffect, useRef } from 'react'
@@ -11,11 +11,8 @@ export interface SourceTreeProps {
   spaces: Space[]
   /** The chosen types and queries of those spaces. */
   sources: CalendarSource[]
-  hidden: ReadonlySet<string>
-  /** Spaces whose types and queries are folded away; their toggle still hides them all. */
-  collapsedSpaces: ReadonlySet<string>
-  onSetShown: (keys: string[], shown: boolean) => void
-  onToggleSpaceCollapsed: (spaceKey: string) => void
+  /** A folded space's toggle still hides all of its sources. */
+  visibility: Pick<CalendarVisibility, 'stateOf' | 'isFolded' | 'toggle' | 'toggleFolded'>
 }
 
 /**
@@ -26,10 +23,7 @@ export interface SourceTreeProps {
 export function SourceTree({
   spaces,
   sources,
-  hidden,
-  collapsedSpaces,
-  onSetShown,
-  onToggleSpaceCollapsed,
+  visibility: { stateOf, isFolded, toggle, toggleFolded },
 }: SourceTreeProps): React.JSX.Element {
   const { t } = useTranslation()
   return (
@@ -38,8 +32,8 @@ export function SourceTree({
         const children = [...typesInSpace(sources, space.key), ...queriesInSpace(sources, space.key)]
         if (children.length === 0) return null
         const keys = children.map(({ key }) => key)
-        const state = visibilityOf(keys, hidden)
-        const folded = collapsedSpaces.has(space.key)
+        const state = stateOf(keys)
+        const folded = isFolded(space.key)
         return (
           <li key={space.key} className="flex flex-col">
             <div className="flex items-center gap-2">
@@ -47,7 +41,7 @@ export function SourceTree({
                 state={state}
                 name={space.name}
                 marker={<SpaceMonogram space={space} />}
-                onToggle={() => onSetShown(keys, state === 'hidden')}
+                onToggle={() => toggle(keys)}
                 strong
               />
               <button
@@ -56,7 +50,7 @@ export function SourceTree({
                 aria-label={t(folded ? 'calendar.sidebar.expandSpace' : 'calendar.sidebar.collapseSpace', {
                   name: space.name,
                 })}
-                onClick={() => onToggleSpaceCollapsed(space.key)}
+                onClick={() => toggleFolded(space.key)}
                 className="flex size-20 shrink-0 items-center justify-center rounded-4 border-0 bg-transparent p-0 text-ink-tertiary hover:bg-surface-hover"
               >
                 <Icon name={folded ? 'chevron-right' : 'chevron-down'} size={14} />
@@ -65,17 +59,16 @@ export function SourceTree({
             {folded ? null : (
               <ul className="m-0 flex list-none flex-col p-0 pl-16">
                 {children.map((source) => {
-                  const sourceState = visibilityOf([source.key], hidden)
                   return (
                     <li key={source.key}>
                       <ToggleRow
-                        state={sourceState}
+                        state={stateOf([source.key])}
                         name={source.label}
                         marker={
                           <Icon name={source.icon} size={16} className={`shrink-0 ${catText[source.category]}`} />
                         }
                         hue={source.category}
-                        onToggle={() => onSetShown([source.key], sourceState === 'hidden')}
+                        onToggle={() => toggle([source.key])}
                       />
                     </li>
                   )
@@ -92,29 +85,25 @@ export function SourceTree({
 export interface FeedListProps {
   /** In the user's order, which Settings changes. */
   feeds: CalendarSubscription[]
-  hidden: ReadonlySet<string>
-  onSetShown: (keys: string[], shown: boolean) => void
+  visibility: Pick<CalendarVisibility, 'stateOf' | 'toggle'>
 }
 
 /** The subscribed calendars, each with a toggle for whether its events are drawn. */
-export function FeedList({ feeds, hidden, onSetShown }: FeedListProps): React.JSX.Element {
+export function FeedList({ feeds, visibility: { stateOf, toggle } }: FeedListProps): React.JSX.Element {
   const { t } = useTranslation()
   return (
     <ul aria-label={t('calendar.sidebar.subscriptions')} className="m-0 flex list-none flex-col p-0">
-      {feeds.map((feed) => {
-        const state = visibilityOf([feed.key], hidden)
-        return (
-          <li key={feed.key}>
-            <ToggleRow
-              state={state}
-              name={feed.name}
-              marker={<Icon name="rss" size={16} className={`shrink-0 ${catText[feed.category]}`} />}
-              hue={feed.category}
-              onToggle={() => onSetShown([feed.key], state === 'hidden')}
-            />
-          </li>
-        )
-      })}
+      {feeds.map((feed) => (
+        <li key={feed.key}>
+          <ToggleRow
+            state={stateOf([feed.key])}
+            name={feed.name}
+            marker={<Icon name="rss" size={16} className={`shrink-0 ${catText[feed.category]}`} />}
+            hue={feed.category}
+            onToggle={() => toggle([feed.key])}
+          />
+        </li>
+      ))}
     </ul>
   )
 }
