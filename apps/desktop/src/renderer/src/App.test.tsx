@@ -199,6 +199,22 @@ describe('App', () => {
       expect(after.reading.span).toBe(before.reading.span)
     })
 
+    it('forgets a removed Subscription on the next toggle, keeping a selected Source', async () => {
+      renderWithI18n(<App />)
+      await showCalendar()
+      await sources.calendarVisibility.answer({
+        hidden: ['sp_1:task', 'feed:removed'],
+        collapsed: false,
+        collapsedSpaces: [],
+      })
+
+      act(() => last().visibility.toggle(['feed:holidays']))
+
+      expect(window.api.calendarVisibility.save).toHaveBeenCalledWith(
+        expect.objectContaining({ hidden: ['sp_1:task', 'feed:holidays'] }),
+      )
+    })
+
     it('still moves the current time on a tick', async () => {
       renderWithI18n(<App />)
       await showCalendar()
