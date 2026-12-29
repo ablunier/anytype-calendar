@@ -127,6 +127,21 @@ Rules worth knowing before adding an import:
 - No package may import from `apps/**` (dependencies point inward only) or from
   `electron`/`react`/`react-dom` (delivery mechanisms belong solely in `apps/desktop`).
 
+## One-way imports in the renderer
+
+```
+App.tsx, main.tsx (the app root)  -> screens/, shared modules
+screens/<screen>                  -> its own screen, shared modules
+shared modules                    -> shared modules
+```
+
+The shared modules are everything else under `apps/desktop/src/renderer/src`. Imports only go
+down: no screen imports another, and nothing imports the app root but `main.tsx`, which mounts
+`App`. What two screens need moves out of `screens/`, or `App.tsx` passes it to them. Each
+folder under `screens/` is a screen, so a new one is covered unedited. (Enforced by:
+dependency-cruiser · `renderer-screens-never-import-each-other`,
+`renderer-shared-never-imports-screens`, `renderer-nothing-imports-the-app-root`.)
+
 ## Wiring by hand: no DI container
 
 The composition root builds every object itself with `new` and passes each one its

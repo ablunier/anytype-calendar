@@ -117,6 +117,42 @@ module.exports = {
       to: { path: '^(?:apps/desktop/src/renderer/src/test/|node_modules/(?:@testing-library/|jsdom/))' }
     },
     {
+      name: 'renderer-screens-never-import-each-other',
+      comment:
+        'A screen imports only itself and the shared modules: move what two screens need out ' +
+        'of screens/, or compose them in App.tsx. Convention: docs/architecture.md',
+      severity: 'error',
+      from: { path: '^apps/desktop/src/renderer/src/screens/([^/]+)' },
+      to: {
+        path: '^apps/desktop/src/renderer/src/screens/',
+        pathNot: '^apps/desktop/src/renderer/src/screens/$1(?:/|$)'
+      }
+    },
+    {
+      name: 'renderer-shared-never-imports-screens',
+      comment:
+        'Everything under the renderer but screens/, App.tsx and main.tsx is shared, and knows no ' +
+        'screen: move what it needs out of screens/. Convention: docs/architecture.md',
+      severity: 'error',
+      from: {
+        path: '^apps/desktop/src/renderer/src/',
+        pathNot: '^apps/desktop/src/renderer/src/(?:screens/|(?:App|main)\\.tsx$)'
+      },
+      to: { path: '^apps/desktop/src/renderer/src/screens/' }
+    },
+    {
+      name: 'renderer-nothing-imports-the-app-root',
+      comment:
+        'The app root, App.tsx and main.tsx, is on top: screens and shared modules take what they ' +
+        'need as props or arguments. Convention: docs/architecture.md',
+      severity: 'error',
+      from: {
+        path: '^apps/desktop/src/renderer/src/',
+        pathNot: '^apps/desktop/src/renderer/src/main\\.tsx$'
+      },
+      to: { path: '^apps/desktop/src/renderer/src/(?:App|main)\\.tsx$' }
+    },
+    {
       name: 'main-no-test-helpers',
       comment:
         'The integration harness composes the app over the fake Anytype and a fake encryption, ' +
