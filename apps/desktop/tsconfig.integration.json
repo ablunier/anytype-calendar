@@ -6,7 +6,7 @@
     "outDir": "dist/tsc-integration",
     "lib": ["ES2023"],
     "types": ["node"],
-    // Both sides' aliases: the tests drive main and read its replies through the renderer's mappers.
+    // Both sides' aliases: the tests drive main and read its replies through the renderer's snapshots/.
     "paths": {
       "@renderer/*": ["./src/renderer/src/*"],
       "@shared/*": ["./src/shared/*"]

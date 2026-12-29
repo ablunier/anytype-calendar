@@ -1,24 +1,14 @@
-// Convention: AGENTS.md, "pure modules stay translation-free", in lib/, snapshots/ or beside the
-// view that uses them. The *-text.ts modules are the exception docs/desktop-app.md names (sync/sync-text.ts,
+// Convention: AGENTS.md, "pure modules stay translation-free", wherever they sit. The
+// *-text.ts modules are the exception docs/desktop-app.md names (sync/sync-text.ts,
 // screens/calendar/edit-text.ts): they turn a pure module's shape into copy for a component, with the
 // TFunction it passes. biome.json leaves them out, and hooks, the i18n setup and test helpers.
-// i18n/locale is itself pure, so it may be imported; inside i18n/ its neighbours are a relative path away.
 language js
 
 or {
   JsModuleSource() as $source,
   `import($source)`
 } where {
-  or {
-    and {
-      $source <: r"['\"](?:i18next|react-i18next|@renderer/i18n)(?:/.*)?['\"]",
-      not $source <: r"['\"]@renderer/i18n/locale['\"]"
-    },
-    and {
-      $filename <: r".*/renderer/src/i18n/[^/]+",
-      $source <: r"['\"]\./(?:index|options|locales/.*)['\"]"
-    }
-  },
+  $source <: r"['\"](?:i18next|react-i18next|@renderer/i18n)(?:/.*)?['\"]",
   register_diagnostic(
     span=$source,
     message="A pure module stays translation-free: return a shape (a SyncDetail, an Elapsed) and let a component or a *-text.ts module turn it into copy. Convention: AGENTS.md (rules/biome/pure-modules-translation-free.grit)",

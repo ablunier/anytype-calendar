@@ -1,5 +1,5 @@
 import i18n from '@renderer/i18n'
-import { resolveLocale } from '@renderer/i18n/locale'
+import { resolveLocale } from '@renderer/locale/locale'
 import type { LanguageSnapshot } from '@shared/ipc'
 import { useEffect } from 'react'
 

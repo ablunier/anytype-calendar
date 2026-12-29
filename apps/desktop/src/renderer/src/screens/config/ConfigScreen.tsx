@@ -4,8 +4,8 @@ import { Wordmark } from '@renderer/components/app/Wordmark'
 import { Button, Card, Checkbox, EmptyState, Icon, Select, SyncStatus } from '@renderer/components/ui'
 import type { Preferences } from '@renderer/hooks/usePreferences'
 import { useSourceSelection } from '@renderer/hooks/useSourceSelection'
-import type { Locale } from '@renderer/i18n/locale'
 import { queriesInSpace, typesInSpace, weekdayNames } from '@renderer/lib/calendar'
+import type { Locale } from '@renderer/locale/locale'
 import { syncDetailText } from '@renderer/sync/sync-text'
 import type {
   ApiAccessView,

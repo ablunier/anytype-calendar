@@ -238,7 +238,7 @@ Standard electron-vite three-process layout:
     "System default" in the Select — means "follow the OS", the same shape `ThemeSnapshot`
     uses for the OS theme. Unlike the theme, which reads `prefers-color-scheme` in CSS,
     resolving `null` to an actual locale needs a JS-visible value, so it happens in the
-    renderer: `resolveLocale` (`i18n/locale.ts`) matches `navigator.languages` against the three
+    renderer: `resolveLocale` (`locale/locale.ts`) matches `navigator.languages` against the three
     shipped locales, and `useLocale` feeds the result to `i18next.changeLanguage` and to the page's `<html lang>`, so screen
     readers pronounce the copy right. Components read translations with
     `react-i18next`'s own `useTranslation`, not a bespoke context. Pure modules
@@ -258,10 +258,11 @@ Standard electron-vite three-process layout:
     with `syncDetailText` (`sync/sync-text.ts`). `Wordmark`'s brand text and the literal Anytype
     menu breadcrumb in `SessionSection`'s revoke instructions are deliberately left
     untranslated — a product name and another app's own UI labels, not this app's copy.
-  - `snapshots/` holds the modules that turn what main pushes into view models, the only ones
-    that read the shape of those four (session, schema and its selection, events, feeds) (enforced by: Biome · `rules/biome/snapshot-shapes-in-snapshots.grit`;
-    the hooks that carry a snapshot to them are exempt). `snapshots/session.ts` is the only renderer module that reads a `SessionSnapshot`'s shape;
-    components receive the UI-local `AuthView` instead. `snapshots/schema.ts` does the same for a
+  - `snapshots/` holds the only renderer modules that read the session, schema, schema selection,
+    events and feeds snapshots main pushes, and turns them into view models (enforced by: Biome ·
+    `rules/biome/snapshot-shapes-in-snapshots.grit`; the hooks that carry a snapshot to them are
+    exempt). `snapshots/session.ts` turns a `SessionSnapshot` into the UI-local `AuthView` that
+    components receive. `snapshots/schema.ts` does the same for a
     `SchemaSnapshot` (`hooks/useSchemaSync.ts`) and a `SchemaSelectionSnapshot`
     (`hooks/useSchemaSelection.ts`): it turns them into `Space[]`, `CalendarSource[]`, a
     `SyncView` and `CalendarSelection`, and turns the Selection back into the `SchemaSelection` to save.
@@ -287,7 +288,7 @@ Standard electron-vite three-process layout:
     Event detail), `sidebar/`, `create/`, `drag/` and `event/` (what several views draw an Event
     with). The screen, its main area, top bar, navigator, visibility, selection, edits and data hooks stay at its
     top level, as does `MiniMonth`, which both the sidebar and the date picker use. `lib/`, `snapshots/`,
-    `hooks/` and the folders named for a subject (`sync/`, `anytype/`, `i18n/`) keep what is
+    `hooks/` and the folders named for a subject (`sync/`, `anytype/`, `locale/`, `i18n/`) keep what is
     shared, and import nothing from a screen. `CalendarScreen`
     lays out the chrome, over a hook each for the selection (`useCalendarSelection`) and the edits
     (`useCalendarEdits`), and takes its props in groups (`reading`, `contents`,
