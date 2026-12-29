@@ -1,12 +1,12 @@
 import { FEEDS_COLOURS, type FeedsColour, isFeedsColour, nextFeedsColour } from '@anytype-calendar/feeds/domain'
 import { Button, Card, catBg, Icon, IconButton, Input } from '@renderer/components/ui'
-import { feedFailureText, feedStatusText } from '@renderer/lib/feed-text'
-import { inOrder, movedOrder } from '@renderer/lib/feeds'
-import { hueOf } from '@renderer/lib/schema'
+import { inOrder, movedOrder } from '@renderer/snapshots/feeds'
+import { hueOf } from '@renderer/snapshots/schema'
 import type { CalendarSubscription } from '@renderer/types'
 import type { FeedsAddResult, FeedsEditRequest, FeedsEditResult } from '@shared/ipc'
 import { type DragEvent, useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { feedFailureText, feedStatusText } from './feed-text'
 
 export interface CalendarsSectionProps {
   /** In the user's order: the sidebar's, and the order events sharing a slot are drawn in. */

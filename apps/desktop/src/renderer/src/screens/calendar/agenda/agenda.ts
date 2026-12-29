@@ -3,7 +3,7 @@
 
 import type { EventsSpan } from '@anytype-calendar/events/domain'
 import { addDays, daysBetween, endsAtMidnight, eventsOnDay, lastDayOf, minutesOf } from '@renderer/lib/calendar'
-import { spanDays } from '@renderer/lib/events'
+import { spanDays } from '@renderer/snapshots/events'
 import type { CalendarEvent } from '@renderer/types'
 
 /** What a row's time column says. Times are `HH:MM`. */

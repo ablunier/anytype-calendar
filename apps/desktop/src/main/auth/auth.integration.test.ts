@@ -1,4 +1,4 @@
-import { apiAccessFor, apiKeyFor, authViewFor } from '@renderer/lib/session'
+import { apiAccessFor, apiKeyFor, authViewFor } from '@renderer/snapshots/session'
 import { IpcChannel, type SessionSnapshot } from '@shared/ipc'
 import { describe, expect, test } from 'vitest'
 import { signInWithFakeCode } from '../test/calendar-fixtures'

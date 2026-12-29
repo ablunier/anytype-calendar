@@ -12,20 +12,7 @@ import { useSession } from './hooks/useSession'
 import { useTheme } from './hooks/useTheme'
 import { useUpdate } from './hooks/useUpdate'
 import { minutesOf } from './lib/calendar'
-import { localDate, localTime, shiftSpan, spanFor, switchDateFor } from './lib/events'
-import { feedsFor } from './lib/feeds'
-import { reloadWindow } from './lib/reload-window'
-import {
-  hasNotGrantedSpaces,
-  isOnboarded,
-  schemaSelectionFor,
-  selectedSourceKeys,
-  selectionFor,
-  spacesFor,
-  syncViewFor,
-  typesFor,
-} from './lib/schema'
-import { apiAccessFor, apiKeyFor, authViewFor, editAccessFor } from './lib/session'
+import { reloadWindow } from './reload-window'
 import { AuthScreen } from './screens/auth/AuthScreen'
 import { CalendarScreen } from './screens/calendar/CalendarScreen'
 import { TimeFormatContext } from './screens/calendar/TimeFormatContext'
@@ -35,6 +22,19 @@ import { useEvents } from './screens/calendar/useEvents'
 import { prunedHidden, withVisibility } from './screens/calendar/visibility'
 import { ConfigScreen } from './screens/config/ConfigScreen'
 import { OnboardingScreen } from './screens/onboarding/OnboardingScreen'
+import { localDate, localTime, shiftSpan, spanFor, switchDateFor } from './snapshots/events'
+import { feedsFor } from './snapshots/feeds'
+import {
+  hasNotGrantedSpaces,
+  isOnboarded,
+  schemaSelectionFor,
+  selectedSourceKeys,
+  selectionFor,
+  spacesFor,
+  syncViewFor,
+  typesFor,
+} from './snapshots/schema'
+import { apiAccessFor, apiKeyFor, authViewFor, editAccessFor } from './snapshots/session'
 import type { AuthView, CalendarView, ConnectedScreen } from './types'
 
 /** Often enough for "synced 3 min ago" to stay true, and for today to move soon after midnight. */

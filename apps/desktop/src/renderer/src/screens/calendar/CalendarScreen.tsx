@@ -9,12 +9,12 @@ import {
   rangeLabel,
   spacesByKeys,
 } from '@renderer/lib/calendar'
-import { anchorOf, spanDays } from '@renderer/lib/events'
 import { buildAgenda } from '@renderer/screens/calendar/agenda/agenda'
 import { CreateEventDialog } from '@renderer/screens/calendar/create/CreateEventDialog'
 import { useCalendarDrag } from '@renderer/screens/calendar/drag/useCalendarDrag'
 import { DetailPanel } from '@renderer/screens/calendar/panel/DetailPanel'
 import { CalendarSidebar } from '@renderer/screens/calendar/sidebar/CalendarSidebar'
+import { anchorOf, spanDays } from '@renderer/snapshots/events'
 import type {
   CalendarEvent,
   CalendarSlot,

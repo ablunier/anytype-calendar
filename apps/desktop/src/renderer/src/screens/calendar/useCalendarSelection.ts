@@ -1,5 +1,5 @@
 import type { EventsSpan } from '@anytype-calendar/events/domain'
-import { anchorOf, spanCovers } from '@renderer/lib/events'
+import { anchorOf, spanCovers } from '@renderer/snapshots/events'
 import type { CalendarEvent, CalendarSlot, DetailTarget } from '@renderer/types'
 import { useState } from 'react'
 import { isDetailHidden, latestDetail } from './open-detail'

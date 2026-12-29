@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest'
 import { lintWithPlugin } from '../support/biome'
 
-const plugin = 'snapshot-shapes-in-lib'
+const plugin = 'snapshot-shapes-in-snapshots'
 const renderer = 'apps/desktop/src/renderer/src'
 
-test('reports a renderer module outside the mappers that imports a snapshot shape', () => {
+test('reports a renderer module outside the snapshot readers that imports a snapshot shape', () => {
   const { reported } = lintWithPlugin(plugin, {
     [`${renderer}/screens/calendar/A.tsx`]:
       "import type { EventsSnapshot } from '@shared/ipc'\nexport type A = EventsSnapshot\n",
@@ -20,12 +20,12 @@ test('reports a renderer module outside the mappers that imports a snapshot shap
   ])
 })
 
-test('passes the mappers, their tests, the hooks, other IPC types and main', () => {
+test('passes the snapshot readers, their tests, the hooks, other IPC types and main', () => {
   const imports =
     "import type { EventsSnapshot, FeedsSnapshot, SessionSnapshot } from '@shared/ipc'\nexport type A = [EventsSnapshot, FeedsSnapshot, SessionSnapshot]\n"
   const { reported } = lintWithPlugin(plugin, {
-    [`${renderer}/lib/events.ts`]: imports,
-    [`${renderer}/lib/schema.test.ts`]: imports,
+    [`${renderer}/snapshots/events.ts`]: imports,
+    [`${renderer}/snapshots/schema.test.ts`]: imports,
     [`${renderer}/hooks/useFeeds.ts`]: imports,
     [`${renderer}/screens/calendar/useCalendarData.ts`]: imports,
     [`${renderer}/screens/calendar/useEvents.ts`]: imports,

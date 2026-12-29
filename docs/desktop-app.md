@@ -67,7 +67,7 @@ Standard electron-vite three-process layout:
   write drops it. `events-ipc.ts` validates each request (`events/edit-requests.ts`) and
   answers `not-granted` without writing unless `authAccessCanWrite(session.access)`: a
   read/write grant, or no grant of its own. The renderer reads the same rule as an
-  `EditAccess` (`editAccessFor`, `lib/session.ts`), which turns dragging off and has a
+  `EditAccess` (`editAccessFor`, `snapshots/session.ts`), which turns dragging off and has a
   double-click say why; every failed edit is a toast (`useCalendarEdits`, worded by
   `screens/calendar/edit-text.ts`), and
   a create's names its object, since cancelling the dialog does not stop the create. A move is
@@ -106,7 +106,7 @@ Standard electron-vite three-process layout:
   the scheme and a default port, and ignores the host's case but not the path's or query's).
   It is checked before the read, to spare it, and again inside the save, which is what holds
   when another change took the address meanwhile; duplicates saved before stay. The renderer merges the feeds' events into the
-  span's (`lib/feeds.ts`, keyed by `subscriptionKey`), and they are never dragged, created or
+  span's (`snapshots/feeds.ts`, keyed by `subscriptionKey`), and they are never dragged, created or
   ticked; their panel opens a `URL` through `shell.openLink`, and the parser keeps only an
   `http(s)` one. The sidebar's plus beside Calendars opens Settings at the form that adds one.
   Before any load it opens on `defaultEventsSpan` (`events/default-span.ts`), built
@@ -155,7 +155,7 @@ Standard electron-vite three-process layout:
     is rejected; a push arriving later lets it carry on. Before main first answers the window stays blank, with no
     recovery flash. A failed first read of a preference keeps its default and blocks nothing.
   - `App.tsx` is the renderer root: screen switching and theme. **Screens derive from the session**: until it is
-    connected, the auth card shown is `authViewFor(session)` (`lib/session.ts`) of the
+    connected, the auth card shown is `authViewFor(session)` (`snapshots/session.ts`) of the
     snapshot main pushes (`hooks/useSession.ts`, over the generic `usePushedRead`), and
     auth buttons only send intents over `window.api`. Once connected, navigation between success / onboarding / config / calendar
     is local `useState`, not a router — four fixed screens, no URLs. Entering `connected`
@@ -238,10 +238,10 @@ Standard electron-vite three-process layout:
     "System default" in the Select — means "follow the OS", the same shape `ThemeSnapshot`
     uses for the OS theme. Unlike the theme, which reads `prefers-color-scheme` in CSS,
     resolving `null` to an actual locale needs a JS-visible value, so it happens in the
-    renderer: `resolveLocale` (`lib/locale.ts`) matches `navigator.languages` against the three
+    renderer: `resolveLocale` (`i18n/locale.ts`) matches `navigator.languages` against the three
     shipped locales, and `useLocale` feeds the result to `i18next.changeLanguage` and to the page's `<html lang>`, so screen
     readers pronounce the copy right. Components read translations with
-    `react-i18next`'s own `useTranslation`, not a bespoke context. Pure modules, in `lib/` or beside a
+    `react-i18next`'s own `useTranslation`, not a bespoke context. Pure modules, in `lib/`, `snapshots/` or beside a
     view (`calendar.ts`, `schema.ts`, `agenda.ts`), have no hook access, so they stay
     translation-free: `lib/calendar.ts`'s date/weekday/time formatting takes a `locale`
     argument and calls `Intl.DateTimeFormat` directly instead of a hardcoded English table.
@@ -253,21 +253,23 @@ Standard electron-vite three-process layout:
     `gl` (which, confusingly, *does* carry it) so the wording matches what real `Intl` would
     produce; `calendar-gl-fallback.test.ts` forces the fallback path by mocking
     `supportedLocalesOf`, since a plain test run — under Node — never takes it otherwise. And
-    `lib/schema.ts`/`lib/events.ts`'s sync-status text (`elapsedSince`, `syncViewFor`,
+    `snapshots/schema.ts`/`snapshots/events.ts`'s sync-status text (`elapsedSince`, `syncViewFor`,
     `spanStatusFor`) returns a `SyncDetail`/`Elapsed` shape that a component resolves to text
-    with `syncDetailText` (`lib/sync-text.ts`). `Wordmark`'s brand text and the literal Anytype
+    with `syncDetailText` (`sync/sync-text.ts`). `Wordmark`'s brand text and the literal Anytype
     menu breadcrumb in `SessionSection`'s revoke instructions are deliberately left
     untranslated — a product name and another app's own UI labels, not this app's copy.
-  - `lib/session.ts` is the only renderer module that reads a `SessionSnapshot`'s shape;
-    components receive the UI-local `AuthView` instead. `lib/schema.ts` does the same for a
+  - `snapshots/` holds the modules that turn what main pushes into view models, the only ones
+    that read a snapshot's shape (enforced by: Biome · `rules/biome/snapshot-shapes-in-snapshots.grit`;
+    the hooks that carry a snapshot to them are exempt). `snapshots/session.ts` is the only renderer module that reads a `SessionSnapshot`'s shape;
+    components receive the UI-local `AuthView` instead. `snapshots/schema.ts` does the same for a
     `SchemaSnapshot` (`hooks/useSchemaSync.ts`) and a `SchemaSelectionSnapshot`
     (`hooks/useSchemaSelection.ts`): it turns them into `Space[]`, `CalendarSource[]`, a
     `SyncView` and `CalendarSelection`, and turns the Selection back into the `SchemaSelection` to save.
     `screens/calendar/useCalendarData.ts` runs those derivations for the calendar screen, each memoized on the
     snapshots it reads, so a clock tick changes only the sync status, today and the current minute.
-    `lib/events.ts` does the same for an `EventsSnapshot` (`screens/calendar/useEvents.ts`): the span
+    `snapshots/events.ts` does the same for an `EventsSnapshot` (`screens/calendar/useEvents.ts`): the span
     on screen, its status, and its objects as `CalendarEvent`s in local `YYYY-MM-DD` dates
-    and `HH:MM` times, keyed to their `CalendarSource` with `lib/schema.ts`'s `typeSourceKey`, or
+    and `HH:MM` times, keyed to their `CalendarSource` with `snapshots/schema.ts`'s `typeSourceKey`, or
     `querySourceKey` for one read through a query: a query is an `CalendarSource` too, with
     `query` set (its views) and its type's hue and dates, so the pickers, the Selection and the
     chips treat both alike. `typesInSpace` and `queriesInSpace` (`lib/calendar.ts`) split them.
@@ -284,8 +286,9 @@ Standard electron-vite three-process layout:
     purpose: `month/`, `time-grid/` (the week and day views), `agenda/`, `panel/` (the Day detail and
     Event detail), `sidebar/`, `create/`, `drag/` and `event/` (what several views draw an Event
     with). The screen, its main area, top bar, navigator, visibility, selection, edits and data hooks stay at its
-    top level, as does `MiniMonth`, which both the sidebar and the date picker use. `lib/` and
-    `hooks/` keep what is shared, and import nothing from a screen. `CalendarScreen`
+    top level, as does `MiniMonth`, which both the sidebar and the date picker use. `lib/`, `snapshots/`,
+    `hooks/` and the folders named for a subject (`sync/`, `anytype/`, `i18n/`) keep what is
+    shared, and import nothing from a screen. `CalendarScreen`
     lays out the chrome, over a hook each for the selection (`useCalendarSelection`) and the edits
     (`useCalendarEdits`), and takes its props in groups (`reading`, `contents`,
     `visibility`, `clock`, `appearance`, `editing`, `navigation`, `update`). `mainAreaFor`
@@ -311,12 +314,12 @@ Standard electron-vite three-process layout:
     barrel-exported from `components/ui/index.ts`. `Combobox` is a Select that can be typed in
     to narrow it; the caller does the matching (`optionsFor`), so it knows nothing of what it
     lists. `CreateEventDialog` uses it for the Collection field, over `collectionChoices` and
-    `collectionPicksFor` (`lib/schema.ts`): None first, names matched ignoring case and accents,
+    `collectionPicksFor` (`snapshots/schema.ts`): None first, names matched ignoring case and accents,
     and same-name collections told apart by the backlinks they do not all share, or else by
     when they were last modified.
   - `components/app/` — app-level chrome shared across screens (`Wordmark`,
     `SpaceMonogram`, `TypeTile`). Only types carry a hue: their Anytype icon colour, one
-    category hue per each of Anytype's ten (`lib/schema.ts`). Anytype gives spaces no
+    category hue per each of Anytype's ten (`snapshots/schema.ts`). Anytype gives spaces no
     colour, so a space is marked by its initial in neutral ink.
   - `lib/calendar.ts` — calendar grid/date math for every view, over local `YYYY-MM-DD`
     dates, which compare in order as strings: `buildMonthGrid`, `buildWeek`, `addDays`, and

@@ -208,7 +208,7 @@ describe('eventsFor', () => {
     expect(eventsFor(loaded([]), SEPTEMBER)).toEqual([])
   })
 
-  test('draws an all-day object on its local date, keyed to its type as lib/schema keys it', () => {
+  test('draws an all-day object on its local date, keyed to its type as snapshots/schema keys it', () => {
     expect(eventsFor(loaded([object({})]), SEPTEMBER)).toEqual([
       {
         id: 'obj_1',
@@ -224,7 +224,7 @@ describe('eventsFor', () => {
     ])
   })
 
-  test('keys an object read through a query to the query, as lib/schema keys it', () => {
+  test('keys an object read through a query to the query, as snapshots/schema keys it', () => {
     const [event] = eventsFor(loaded([object({ source: { kind: 'query', queryId: 'q_open' } })]), SEPTEMBER) ?? []
     expect(event?.type).toBe('sp_1:query:q_open')
   })

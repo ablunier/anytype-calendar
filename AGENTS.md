@@ -40,7 +40,7 @@ Run from the repo root. CI runs lint, typecheck, tests, `lint:arch`, the end-to-
 | Launch, screenshot or click through the running app  | `.agents/skills/run-desktop/SKILL.md` |
 | Contexts, layers, import rules, adding a context     | `docs/architecture.md`                |
 | Test layers, what goes where, and how to run each    | `docs/testing.md`                     |
-| Main process, IPC, renderer, screens, `lib/` modules | `docs/desktop-app.md`                 |
+| Main process, IPC, renderer, screens, shared modules | `docs/desktop-app.md`                 |
 | Anytype API v2 behaviour the adapters rely on        | `docs/anytype-api.md`                 |
 | Anytwo support: decisions, what it waits for, later  | `docs/anytwo.md`                      |
 | Release workflow and update checks                   | `docs/releasing.md`                   |
@@ -74,9 +74,9 @@ Run from the repo root. CI runs lint, typecheck, tests, `lint:arch`, the end-to-
   Enforced by: Biome · `rules/biome/renderer-imports-through-alias.grit` (never `../`)
   Enforced by: Biome · `rules/biome/renderer-same-directory-relative.grit` (same directory stays relative)
 - A new alias must be declared in `electron.vite.config.ts`, `tsconfig.web.json` or `tsconfig.node.json`, and `tsconfig.paths.json`.
-- Only `lib/session.ts`, `lib/schema.ts` and `lib/events.ts` read IPC snapshot shapes; components get view-model types.
-  Enforced by: Biome · `rules/biome/snapshot-shapes-in-lib.grit` (imports of the session, schema, events and feeds snapshots)
-- User-facing copy goes in every locale under `apps/desktop/src/renderer/src/i18n/locales/`; pure modules stay translation-free, in `lib/` or beside their view.
+- Only the renderer's `snapshots/` modules read IPC snapshot shapes; components get view-model types.
+  Enforced by: Biome · `rules/biome/snapshot-shapes-in-snapshots.grit` (imports of the session, schema, events and feeds snapshots)
+- User-facing copy goes in every locale under `apps/desktop/src/renderer/src/i18n/locales/`; pure modules stay translation-free, in `lib/`, `snapshots/` or beside their view.
   Enforced by: Vitest · `rules/repo/locales-share-keys.test.ts` (every locale has every key)
   Enforced by: Biome · `rules/biome/pure-modules-translation-free.grit` (translation-free renderer `*.ts`, but `*-text.ts`, hooks, `i18n/` and `test/`)
 - Declare an object type as an interface; keep `type` for unions and the rest.

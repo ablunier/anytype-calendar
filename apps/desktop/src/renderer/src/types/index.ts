@@ -1,7 +1,7 @@
 /* UI-local types for the renderer.
  *
  * These are deliberately defined here and not in a package's domain layer: the shapes
- * describe what a component needs to draw, not what the calendar means. The lib/ modules map
+ * describe what a component needs to draw, not what the calendar means. The snapshots/ modules map
  * the snapshots main pushes onto them, so they are the view-model boundary.
  */
 
@@ -301,7 +301,7 @@ export type Elapsed =
   | { key: 'hoursAgo'; count: number }
   | { key: 'daysAgo'; count: number }
 
-/** Untranslated: a component resolves this to text with `syncDetailText` (`lib/sync-text.ts`). */
+/** Untranslated: a component resolves this to text with `syncDetailText` (`sync/sync-text.ts`). */
 export type SyncDetail =
   { kind: 'elapsed'; elapsed: Elapsed } | { kind: 'unauthorized' } | { kind: 'unreachable' } | { kind: 'outdated' }
 

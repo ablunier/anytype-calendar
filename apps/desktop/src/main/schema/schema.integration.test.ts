@@ -1,4 +1,4 @@
-import { selectionFor, spacesFor, syncViewFor, tracksAnyType, typesFor } from '@renderer/lib/schema'
+import { selectionFor, spacesFor, syncViewFor, tracksAnyType, typesFor } from '@renderer/snapshots/schema'
 import { IpcChannel, type SchemaSelectionSnapshot, type SchemaSnapshot } from '@shared/ipc'
 import { describe, expect, test } from 'vitest'
 import { latestBroadcast, PERSONAL_MEETINGS_AND_TASKS, signInWithFakeCode } from '../test/calendar-fixtures'

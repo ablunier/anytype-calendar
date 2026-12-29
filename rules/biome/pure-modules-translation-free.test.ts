@@ -19,9 +19,10 @@ test('reports a pure module that reaches for translations, in lib/ or beside a v
 test('passes the *-text.ts modules, tests, hooks, components and the i18n and test setup', () => {
   const translating = "import type { TFunction } from 'i18next'\nexport type A = TFunction\n"
   const { reported } = lintWithPlugin(plugin, {
-    [`${lib}/sync-text.ts`]: translating,
+    [`${renderer}/sync/sync-text.ts`]: translating,
     [`${month}/label-text.ts`]: translating,
-    [`${lib}/feed-text.test.ts`]: "import { createInstance } from 'i18next'\nexport const a = createInstance\n",
+    [`${renderer}/screens/config/feed-text.test.ts`]:
+      "import { createInstance } from 'i18next'\nexport const a = createInstance\n",
     [`${renderer}/hooks/useA.ts`]: translating,
     [`${month}/useB.ts`]: translating,
     [`${renderer}/i18n/options.ts`]: translating,

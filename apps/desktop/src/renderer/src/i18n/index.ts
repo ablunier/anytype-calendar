@@ -1,6 +1,6 @@
-import { resolveLocale } from '@renderer/lib/locale'
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
+import { resolveLocale } from './locale'
 import { i18nOptions } from './options'
 
 // Computed synchronously, ahead of the persisted preference `useLocale` later corrects (a

@@ -1,7 +1,7 @@
 import type { EventsAgendaDays, EventsSpan } from '@anytype-calendar/events/domain'
 import { withDates } from '@renderer/lib/calendar'
-import { eventsFor, localDate, shownSpanFor, spanStatusFor } from '@renderer/lib/events'
-import { feedEventsFor, mergedEvents } from '@renderer/lib/feeds'
+import { eventsFor, localDate, shownSpanFor, spanStatusFor } from '@renderer/snapshots/events'
+import { feedEventsFor, mergedEvents } from '@renderer/snapshots/feeds'
 import {
   collectionsBySpaceFor,
   creatableTypesFor,
@@ -9,7 +9,7 @@ import {
   spacesFor,
   tracksAnyType,
   typesFor,
-} from '@renderer/lib/schema'
+} from '@renderer/snapshots/schema'
 import type {
   CalendarEvent,
   CalendarSelection,

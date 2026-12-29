@@ -12,6 +12,7 @@ import {
   type SchemaType,
   type SchemaTypeSource,
 } from '@anytype-calendar/schema/domain'
+import { mappingIn, offeredMapping } from '@renderer/lib/calendar'
 import type {
   CalendarSelection,
   CalendarSource,
@@ -27,7 +28,6 @@ import type {
   SyncView,
 } from '@renderer/types'
 import type { SchemaSelectionSnapshot, SchemaSnapshot } from '@shared/ipc'
-import { mappingIn, offeredMapping } from './calendar'
 
 /**
  * Anytype's ten colours — of type icons and select options alike — one hue each, so what
@@ -394,7 +394,7 @@ function defaultMapping(type: SchemaType): Omit<DateMapping, 'view'> {
   }
 }
 
-/** Both epoch milliseconds. Untranslated: resolved to text by `syncDetailText` (`lib/sync-text.ts`). */
+/** Both epoch milliseconds. Untranslated: resolved to text by `syncDetailText` (`sync/sync-text.ts`). */
 export function elapsedSince(at: number, now: number): Elapsed {
   const elapsed = Math.max(0, now - at)
   if (elapsed < MINUTE_MS) return { key: 'justNow' }

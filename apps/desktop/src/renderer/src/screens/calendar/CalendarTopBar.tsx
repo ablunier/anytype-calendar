@@ -1,6 +1,6 @@
 import { Wordmark } from '@renderer/components/app/Wordmark'
 import { Button, IconButton, SyncStatus } from '@renderer/components/ui'
-import { syncDetailText } from '@renderer/lib/sync-text'
+import { syncDetailText } from '@renderer/sync/sync-text'
 import type { SyncView } from '@renderer/types'
 import { useTranslation } from 'react-i18next'
 
