@@ -182,18 +182,23 @@ Standard electron-vite three-process layout:
     another on the 1st.
     The calendar's sidebar (`screens/calendar/sidebar/CalendarSidebar`) holds a mini month and the sources the
     calendar holds: the chosen spaces, each with its chosen types and then queries (`SourceTree`),
-    then the subscribed calendars in their saved order (`FeedList`), every one with a toggle. Hiding is renderer-only: a hidden source is still read, and
-    `visibleEvents` (`screens/calendar/visibility.ts`) drops its events before anything draws, so a toggle needs no
-    request. An object two sources bring arrives as two events (`CalendarEvent.rank`, the source's
-    position in the selection, types first) and only the lowest-ranked visible one is drawn, so a type
-    hidden leaves an object a visible query brings drawn as the query places it. Hidden types are not
-    offered by `CreateEventDialog`, and an open panel for a hidden object closes. The hidden keys
+    then the subscribed calendars in their saved order (`FeedList`), every one with a toggle. Hiding is renderer-only: a Hidden source is still read, and only
+    not drawn, so a toggle needs no request. One module, `screens/calendar/useCalendarVisibility.ts`, owns the
+    saved visibility: what is Hidden, which spaces are folded and whether the sidebar is collapsed. The app root
+    tells it the saved Selection and the feeds read so far and hands what it returns to the screen, which asks
+    questions (`stateOf`, `drawn`, `isFolded`) and sends intents (`toggle`, `showAll`, `toggleFolded`,
+    `toggleSidebar`) rather than reading lists of keys. `toggle` shows the sources when every one is Hidden and
+    otherwise hides them all. An object two sources bring arrives as two events (`CalendarEvent.rank`, the
+    source's position in the selection, types first) and `drawn` keeps only the lowest-ranked shown one, so a
+    type hidden leaves an object a shown query brings drawn as the query places it. Hidden types are not
+    offered by `CreateEventDialog`, and an open panel for a Hidden object closes. The Hidden keys
     (`typeSourceKey` / `querySourceKey` / `subscriptionKey`, never spaces) and whether the sidebar is collapsed are saved in
     the `calendarVisibility` section (`main/preferences/calendar-visibility.ts`), as are the spaces folded in the tree
-    (`collapsedSpaces`; folding only hides the rows, never the sources). The next save drops the keys of a removed
+    (`collapsedSpaces`; folding only hides the rows, never the sources). The next `toggle` forgets the keys of a removed
     subscription, and of a source the saved selection no longer holds in a chosen space. It reads the selection
-    (`selectedSourceKeys`), not the synced sources, so nothing is forgotten before a schema sync.
-    "Show all" clears every hidden key, those of sources not read yet included.
+    (`selectedSourceKeys`), not the synced sources, so nothing is forgotten before a schema sync, and nothing is
+    until both the saved selection and the feeds have been read.
+    "Show all" clears every Hidden key, those of sources not read yet included.
     Every preference is held by `usePendingPushedState`: a change shows at once and is
     worked out from the latest value saved, so two toggles in a row both count whatever renders between them;
     a value main pushes replaces it, unless a save is still in flight (then it is the echo of an earlier one and the

@@ -1,4 +1,5 @@
 import type { EventsSpan } from '@anytype-calendar/events/domain'
+import { fakeVisibility } from '@renderer/screens/calendar/fake-visibility'
 import { renderWithI18n } from '@renderer/test/render'
 import { screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
@@ -13,15 +14,10 @@ function renderSidebar(span: EventsSpan) {
       weekStart={0}
       showWeekNumbers={false}
       onSelectDate={onSelectDate}
-      collapsed={false}
       spaces={[]}
       sources={[]}
       feeds={[]}
-      hidden={new Set()}
-      collapsedSpaces={new Set()}
-      onToggleSpaceCollapsed={vi.fn()}
-      onSetShown={vi.fn()}
-      onToggleCollapsed={vi.fn()}
+      visibility={fakeVisibility()}
       onAddCalendar={vi.fn()}
     />
   )

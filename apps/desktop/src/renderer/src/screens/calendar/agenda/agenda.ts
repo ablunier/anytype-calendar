@@ -43,7 +43,7 @@ export type AgendaSpan = Extract<EventsSpan, { kind: 'agenda' }>
  * reader can tell where today is. An object that covers several days is a row on each of them.
  * `nowMinute` is minutes from midnight of `today`.
  *
- * `events` are those to draw, each object once: `visibleEvents` has already picked them.
+ * `events` are those to draw, each object once: `CalendarVisibility.drawn` has already picked them.
  */
 export function buildAgenda(events: CalendarEvent[], span: AgendaSpan, today: string, nowMinute: number): AgendaDay[] {
   const { first, last } = spanDays(span)

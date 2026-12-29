@@ -1,7 +1,7 @@
 import type { EventsSpan } from '@anytype-calendar/events/domain'
 import { EMPTY_SCHEMA_SELECTION } from '@anytype-calendar/schema/domain'
 import { minutesOf } from '@renderer/dates/dates'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { RecoveryScreen } from './components/app/RecoveryScreen'
 import { useFeeds } from './hooks/useFeeds'
 import { useLocale } from './hooks/useLocale'
@@ -19,7 +19,6 @@ import { TimeFormatContext } from './screens/calendar/TimeFormatContext'
 import { useCalendarData } from './screens/calendar/useCalendarData'
 import { useCalendarVisibility } from './screens/calendar/useCalendarVisibility'
 import { useEvents } from './screens/calendar/useEvents'
-import { prunedHidden, withVisibility } from './screens/calendar/visibility'
 import { ConfigScreen } from './screens/config/ConfigScreen'
 import { OnboardingScreen } from './screens/onboarding/OnboardingScreen'
 import { localDate, localTime, shiftSpan, spanFor, switchDateFor } from './snapshots/events'
@@ -28,7 +27,6 @@ import {
   hasNotGrantedSpaces,
   isOnboarded,
   schemaSelectionFor,
-  selectedSourceKeys,
   selectionFor,
   spacesFor,
   syncViewFor,
@@ -59,9 +57,6 @@ function App(): React.JSX.Element | null {
   useLocale(preferences.language.value)
   const weekStart = preferences.weekStart.value
   const agendaDays = preferences.agendaDays.value
-  const [visibility, updateVisibility] = useCalendarVisibility()
-  const hiddenSources = useMemo(() => new Set(visibility.hidden), [visibility.hidden])
-  const collapsedSpaces = useMemo(() => new Set(visibility.collapsedSpaces), [visibility.collapsedSpaces])
   const sessionRead = useSession()
   const schemaRead = useSchemaSync()
   const selectionRead = useSchemaSelection()
@@ -72,6 +67,7 @@ function App(): React.JSX.Element | null {
   const { value: selection } = selectionRead
   const { value: events } = eventsRead
   const { value: feeds } = feedsRead
+  const visibility = useCalendarVisibility({ selection, feeds })
   const update = useUpdate()
   const now = useNow(SYNC_AGE_TICK_MS)
   const today = localDate(now)
@@ -188,24 +184,6 @@ function App(): React.JSX.Element | null {
     showSpan(spanFor(view, switchDateFor(span, localDate(now)), weekStart, agendaDays))
   }
   const subscriptions = feedsFor(feeds, now)
-  /* Pruned against the saved Selection, not the synced sources: before a sync has been read
-   * there are none, and every Hidden key would be forgotten. */
-  const setSourcesShown = (keys: string[], shown: boolean): void =>
-    updateVisibility(({ hidden, ...rest }) => ({
-      ...rest,
-      hidden: prunedHidden(withVisibility(new Set(hidden), keys, shown), [
-        ...selectedSourceKeys(selection),
-        ...subscriptions.map(({ key }) => key),
-      ]),
-    }))
-  const showAllSources = (): void => updateVisibility((current) => ({ ...current, hidden: [] }))
-  const toggleSpaceCollapsed = (spaceKey: string): void =>
-    updateVisibility((current) => ({
-      ...current,
-      collapsedSpaces: current.collapsedSpaces.includes(spaceKey)
-        ? current.collapsedSpaces.filter((key) => key !== spaceKey)
-        : [...current.collapsedSpaces, spaceKey],
-    }))
   return (
     <TimeFormatContext value={preferences.timeFormat.value}>
       <CalendarScreen
@@ -227,15 +205,7 @@ function App(): React.JSX.Element | null {
           feeds: subscriptions,
           tracksAnything: calendar.tracksAnyType || subscriptions.length > 0,
         }}
-        visibility={{
-          hiddenSources,
-          sidebarCollapsed: visibility.collapsed,
-          collapsedSpaces,
-          onSetSourcesShown: setSourcesShown,
-          onShowAllSources: showAllSources,
-          onToggleSidebar: () => updateVisibility((current) => ({ ...current, collapsed: !current.collapsed })),
-          onToggleSpaceCollapsed: toggleSpaceCollapsed,
-        }}
+        visibility={visibility}
         clock={{ today, nowMinute: minutesOf(localTime(now)) }}
         appearance={{ theme, showWeekNumbers: preferences.weekNumbers.value, weekStart, onToggleTheme: toggleTheme }}
         editing={{

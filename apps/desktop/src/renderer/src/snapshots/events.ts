@@ -116,7 +116,7 @@ export function shiftSpan(span: EventsSpan, delta: number): EventsSpan {
 /**
  * The span's events, or null while it has not been read. A result kept from another span
  * does not count, so the grid never draws one span's events on another. An object brought by
- * several sources is several events here: `visibleEvents` picks the one to draw.
+ * several sources is several events here: `CalendarVisibility.drawn` picks the one to draw.
  */
 export function eventsFor(snapshot: EventsSnapshot, span: EventsSpan): CalendarEvent[] | null {
   return resultFor(snapshot, span)?.objects.map(calendarEventFor) ?? null

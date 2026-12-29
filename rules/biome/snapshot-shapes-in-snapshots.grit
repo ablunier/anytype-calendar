@@ -1,6 +1,6 @@
 // Convention: AGENTS.md, "Only the renderer's snapshots/ modules read the session, schema, events and
 // feeds IPC snapshot shapes". biome.json leaves those modules, their tests and the hooks that carry a
-// snapshot out (hooks/, and the calendar's useCalendarData and useEvents): a hook only carries the
+// snapshot out (hooks/, and the calendar's useCalendarData, useCalendarVisibility and useEvents): a hook only carries the
 // snapshot main pushes to the snapshots/ module that reads it.
 language js
 

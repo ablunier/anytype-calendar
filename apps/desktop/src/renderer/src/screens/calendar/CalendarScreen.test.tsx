@@ -7,6 +7,8 @@ import type { EventsEditResult } from '@shared/ipc'
 import { act, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { CalendarScreen, type CalendarScreenProps } from './CalendarScreen'
+import { fakeVisibility } from './fake-visibility'
+import { hiddenAnswers } from './useCalendarVisibility'
 
 const edit = en.calendar.edit
 
@@ -78,9 +80,7 @@ function renderCalendar(overrides: Partial<FlatProps> = {}) {
     trackedSpaceKeys: ['work'],
     sources: [task, note],
     feeds: [],
-    hiddenSources: new Set(),
-    sidebarCollapsed: false,
-    collapsedSpaces: new Set(),
+    ...fakeVisibility(),
     tracksAnything: true,
     today: '2026-11-03',
     nowMinute: 600,
@@ -93,10 +93,6 @@ function renderCalendar(overrides: Partial<FlatProps> = {}) {
     onReschedule: edited({ ok: true }),
     onCreate: edited({ ok: true }),
     onSetDone: edited({ ok: true }),
-    onSetSourcesShown: vi.fn(),
-    onShowAllSources: vi.fn(),
-    onToggleSidebar: vi.fn(),
-    onToggleSpaceCollapsed: vi.fn(),
     onSelectDate: vi.fn(),
     onToggleTheme: vi.fn(),
     onOpenSettings: vi.fn(),
@@ -168,7 +164,7 @@ describe('CalendarScreen edit results', () => {
       events: [report, viaQuery],
       types: [task, openTasks, note],
       sources: [task, openTasks, note],
-      hiddenSources: new Set([task.key]),
+      ...hiddenAnswers([task.key]),
     })
     await user.click(screen.getByRole('button', { name: 'Write the report' }))
     await user.click(screen.getByRole('switch', { name: 'Done' }))
@@ -245,7 +241,7 @@ describe('CalendarScreen creating', () => {
   })
 
   it('with every type to create hidden, says to show one', async () => {
-    const { user } = renderCalendar({ creatableTypes: [task], hiddenSources: new Set([task.key]) })
+    const { user } = renderCalendar({ creatableTypes: [task], ...hiddenAnswers([task.key]) })
     await user.dblClick(day(20))
     expect(screen.getByRole('alert')).toHaveTextContent(edit.typesHidden)
     expect(createDialog()).not.toBeInTheDocument()
@@ -325,7 +321,7 @@ describe('CalendarScreen detail panel', () => {
     const { user, update } = renderCalendar()
     await user.click(screen.getByRole('button', { name: 'Write the report' }))
     expect(eventPanel()).toBeInTheDocument()
-    update({ hiddenSources: new Set([task.key]) })
+    update(hiddenAnswers([task.key]))
     expect(eventPanel()).not.toBeInTheDocument()
   })
 
@@ -333,7 +329,7 @@ describe('CalendarScreen detail panel', () => {
     const { user, update } = renderCalendar()
     await user.click(screen.getByRole('button', { name: 'Write the report' }))
     const renamed = { ...report, title: 'Write the final report' }
-    update({ events: [renamed, minutes], hiddenSources: new Set([task.key]) })
+    update({ events: [renamed, minutes], ...hiddenAnswers([task.key]) })
     expect(eventPanel()).not.toBeInTheDocument()
     update({ events: [renamed, minutes] })
     expect(
@@ -442,11 +438,11 @@ describe('CalendarScreen empty states', () => {
   })
 
   it('with everything hidden, offers to show it all', async () => {
-    const { user, props } = renderCalendar({ hiddenSources: new Set([task.key, note.key]) })
+    const { user, props } = renderCalendar(hiddenAnswers([task.key, note.key]))
     expect(screen.getByText('Everything is hidden')).toBeInTheDocument()
     expect(screen.queryByRole('grid', { name: 'Month' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Show all' }))
-    expect(props.onShowAllSources).toHaveBeenCalledOnce()
+    expect(props.showAll).toHaveBeenCalledOnce()
   })
 
   it('with the span not read, says so and offers to read it again', async () => {

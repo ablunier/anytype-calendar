@@ -26,6 +26,10 @@ export function feedsFor(snapshot: FeedsSnapshot, now: number): CalendarSubscrip
   }))
 }
 
+export function subscriptionKeysFor(snapshot: FeedsSnapshot): string[] {
+  return snapshot.subscriptions.map(({ id }) => subscriptionKey(id))
+}
+
 /**
  * The events of the window main last expanded the feeds over. That may still be the span the
  * calendar showed before: each event lands on its own day all the same, and the next push

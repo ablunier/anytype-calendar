@@ -1,6 +1,7 @@
 import type { EventsSpan } from '@anytype-calendar/events/domain'
 import { IconButton } from '@renderer/components/ui'
 import { MiniMonth } from '@renderer/screens/calendar/MiniMonth'
+import type { CalendarVisibility } from '@renderer/screens/calendar/useCalendarVisibility'
 import { anchorOf, spanDays } from '@renderer/snapshots/events'
 import type { CalendarSource, CalendarSubscription, Space } from '@renderer/types'
 import { useTranslation } from 'react-i18next'
@@ -18,16 +19,11 @@ export interface CalendarSidebarProps {
   showWeekNumbers: boolean
   /** `date` is `YYYY-MM-DD`. */
   onSelectDate: (date: string) => void
-  collapsed: boolean
   spaces: Space[]
   sources: CalendarSource[]
   /** The subscribed calendars, in the user's order. */
   feeds: CalendarSubscription[]
-  hidden: ReadonlySet<string>
-  collapsedSpaces: ReadonlySet<string>
-  onToggleSpaceCollapsed: (spaceKey: string) => void
-  onSetShown: (keys: string[], shown: boolean) => void
-  onToggleCollapsed: () => void
+  visibility: CalendarVisibility
   /** Opens Settings at the subscribed calendars, to add one. */
   onAddCalendar: () => void
 }
@@ -37,27 +33,22 @@ export interface CalendarSidebarProps {
  * then the subscribed calendars — each of which can be hidden. Collapsed, only the button that opens it again remains.
  */
 export function CalendarSidebar({
-  collapsed,
   spaces,
   sources,
   feeds,
-  hidden,
-  collapsedSpaces,
-  onToggleSpaceCollapsed,
-  onSetShown,
-  onToggleCollapsed,
+  visibility,
   onAddCalendar,
   span,
   ...miniMonth
 }: CalendarSidebarProps): React.JSX.Element {
   const { t } = useTranslation()
-  if (collapsed) {
+  if (visibility.sidebarCollapsed) {
     return (
       <aside
         aria-label={t('calendar.sidebar.label')}
         className="flex w-40 shrink-0 flex-col items-center border-r border-line-subtle bg-surface-card py-8"
       >
-        <IconButton icon="panel-left-open" label={t('calendar.sidebar.expand')} onClick={onToggleCollapsed} />
+        <IconButton icon="panel-left-open" label={t('calendar.sidebar.expand')} onClick={visibility.toggleSidebar} />
       </aside>
     )
   }
@@ -71,7 +62,7 @@ export function CalendarSidebar({
           size="sm"
           icon="panel-left-close"
           label={t('calendar.sidebar.collapse')}
-          onClick={onToggleCollapsed}
+          onClick={visibility.toggleSidebar}
         />
       </div>
       <MiniMonth
@@ -90,21 +81,14 @@ export function CalendarSidebar({
           <h3 id="sidebar-group-anytype" className="m-0 px-4 type-ui text-small text-ink-secondary">
             Anytype
           </h3>
-          <SourceTree
-            spaces={spaces}
-            sources={sources}
-            hidden={hidden}
-            collapsedSpaces={collapsedSpaces}
-            onSetShown={onSetShown}
-            onToggleSpaceCollapsed={onToggleSpaceCollapsed}
-          />
+          <SourceTree spaces={spaces} sources={sources} visibility={visibility} />
         </section>
         {feeds.length > 0 ? (
           <section aria-labelledby="sidebar-group-feeds" className="flex shrink-0 flex-col gap-4">
             <h3 id="sidebar-group-feeds" className="m-0 px-4 type-ui text-small text-ink-secondary">
               {t('calendar.sidebar.subscriptions')}
             </h3>
-            <FeedList feeds={feeds} hidden={hidden} onSetShown={onSetShown} />
+            <FeedList feeds={feeds} visibility={visibility} />
           </section>
         ) : null}
       </div>
