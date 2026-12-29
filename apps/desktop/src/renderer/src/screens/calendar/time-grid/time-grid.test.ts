@@ -1,4 +1,4 @@
-import { MINUTES_PER_DAY } from '@renderer/lib/calendar'
+import { MINUTES_PER_DAY } from '@renderer/dates/dates'
 import type { CalendarEvent } from '@renderer/types'
 import { describe, expect, test } from 'vitest'
 import {

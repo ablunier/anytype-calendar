@@ -2,10 +2,11 @@ import { EVENTS_AGENDA_LENGTHS } from '@anytype-calendar/events/domain'
 import { NotGrantedSpacesHint } from '@renderer/components/app/NotGrantedSpacesHint'
 import { Wordmark } from '@renderer/components/app/Wordmark'
 import { Button, Card, Checkbox, EmptyState, Icon, Select, SyncStatus } from '@renderer/components/ui'
+import { weekdayNames } from '@renderer/dates/dates'
 import type { Preferences } from '@renderer/hooks/usePreferences'
 import { useSourceSelection } from '@renderer/hooks/useSourceSelection'
-import { queriesInSpace, typesInSpace, weekdayNames } from '@renderer/lib/calendar'
 import type { Locale } from '@renderer/locale/locale'
+import { queriesInSpace, typesInSpace } from '@renderer/source/source-settings'
 import { syncDetailText } from '@renderer/sync/sync-text'
 import type {
   ApiAccessView,

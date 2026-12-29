@@ -1,4 +1,4 @@
-import { buildMonthGrid, isoDate } from '@renderer/lib/calendar'
+import { buildMonthGrid, isoDate } from '@renderer/dates/dates'
 import { renderWithI18n } from '@renderer/test/render'
 import type { CalendarEvent } from '@renderer/types'
 import { fireEvent, screen, within } from '@testing-library/react'

@@ -8,7 +8,7 @@ or {
   $source <: r"['\"]\.\./.*['\"]",
   register_diagnostic(
     span=$source,
-    message="Import from outside this file's directory through the @renderer/* alias (@renderer/lib/calendar), never ../. Convention: AGENTS.md (rules/biome/renderer-imports-through-alias.grit)",
+    message="Import from outside this file's directory through the @renderer/* alias (@renderer/dates/dates), never ../. Convention: AGENTS.md (rules/biome/renderer-imports-through-alias.grit)",
     severity="error"
   )
 }

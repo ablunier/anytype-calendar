@@ -1,5 +1,4 @@
 import type { EventsAgendaDays, EventsSpan } from '@anytype-calendar/events/domain'
-import { withDates } from '@renderer/lib/calendar'
 import { eventsFor, localDate, shownSpanFor, spanStatusFor } from '@renderer/snapshots/events'
 import { feedEventsFor, mergedEvents } from '@renderer/snapshots/feeds'
 import {
@@ -10,6 +9,7 @@ import {
   tracksAnyType,
   typesFor,
 } from '@renderer/snapshots/schema'
+import { sourcesOnCalendar, withDates } from '@renderer/source/source-settings'
 import type {
   CalendarEvent,
   CalendarSelection,
@@ -21,7 +21,6 @@ import type {
 } from '@renderer/types'
 import type { EventsSnapshot, FeedsSnapshot, SchemaSelectionSnapshot, SchemaSnapshot } from '@shared/ipc'
 import { useMemo } from 'react'
-import { sourcesOnCalendar } from './visibility'
 
 export interface CalendarData {
   span: EventsSpan

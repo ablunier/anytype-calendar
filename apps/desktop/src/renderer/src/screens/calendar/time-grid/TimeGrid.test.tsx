@@ -1,4 +1,4 @@
-import { buildWeek } from '@renderer/lib/calendar'
+import { buildWeek } from '@renderer/dates/dates'
 import { renderWithI18n } from '@renderer/test/render'
 import { emptyDay } from '@renderer/test/time-grid'
 import type { CalendarEvent, CalendarSlot } from '@renderer/types'

@@ -1,4 +1,4 @@
-import { chunkWeeks, isWeekendColumn, weekdaysFrom, weekNumberOf } from '@renderer/lib/calendar'
+import { chunkWeeks, isWeekendColumn, weekdaysFrom, weekNumberOf } from '@renderer/dates/dates'
 import { useDoubleClickSlot } from '@renderer/screens/calendar/create/useDoubleClickSlot'
 import type { CalendarDrag } from '@renderer/screens/calendar/drag/useCalendarDrag'
 import { layOutWeek } from '@renderer/screens/calendar/event/month-layout'

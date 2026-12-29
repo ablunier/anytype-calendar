@@ -3,14 +3,9 @@
  * the sidebar, over source keys (`CalendarSource.key` and `CalendarSubscription.key`, which
  * `CalendarEvent.type` carries too). */
 
-import type { CalendarEvent, CalendarSelection, CalendarSource } from '@renderer/types'
+import type { CalendarEvent } from '@renderer/types'
 
 export type SourceVisibility = 'shown' | 'hidden' | 'mixed'
-
-/** The chosen types and queries of the chosen spaces: what the calendar holds, and so what it can hide. */
-export function sourcesOnCalendar(types: CalendarSource[], selected: CalendarSelection): CalendarSource[] {
-  return types.filter((type) => selected.typeKeys.includes(type.key) && selected.spaceKeys.includes(type.space))
-}
 
 /**
  * Of the events of sources not hidden, each object once, as its lowest-ranked source places

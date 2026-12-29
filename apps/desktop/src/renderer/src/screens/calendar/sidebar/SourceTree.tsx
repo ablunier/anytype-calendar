@@ -1,7 +1,7 @@
 import { SpaceMonogram } from '@renderer/components/app/SpaceMonogram'
 import { catBg, catText, Icon } from '@renderer/components/ui'
-import { queriesInSpace, typesInSpace } from '@renderer/lib/calendar'
 import { type SourceVisibility, visibilityOf } from '@renderer/screens/calendar/visibility'
+import { queriesInSpace, typesInSpace } from '@renderer/source/source-settings'
 import type { CalendarSource, CalendarSubscription, CategoryHue, Space } from '@renderer/types'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'

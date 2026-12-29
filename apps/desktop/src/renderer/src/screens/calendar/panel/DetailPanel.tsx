@@ -1,5 +1,5 @@
 import { IconButton } from '@renderer/components/ui'
-import { eventsOnDay, lastDayOf } from '@renderer/lib/calendar'
+import { eventsOnDay, lastDayOf } from '@renderer/dates/dates'
 import { objectKey } from '@renderer/screens/calendar/visibility'
 import type { CalendarEvent, CalendarSource, DetailTarget, Space } from '@renderer/types'
 import type { EventsRescheduleRequest } from '@shared/ipc'

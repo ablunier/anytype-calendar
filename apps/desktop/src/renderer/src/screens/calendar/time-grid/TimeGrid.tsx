@@ -1,15 +1,15 @@
 import {
   dayLabel,
-  eventHue,
   isWeekendColumn,
   MINUTES_PER_DAY,
   timeOfMinute,
   weekdayAt,
   weekdayNames,
-} from '@renderer/lib/calendar'
+} from '@renderer/dates/dates'
 import { useDoubleClickSlot } from '@renderer/screens/calendar/create/useDoubleClickSlot'
 import { timedLanding } from '@renderer/screens/calendar/drag/calendar-drag'
 import type { CalendarDrag } from '@renderer/screens/calendar/drag/useCalendarDrag'
+import { eventHue } from '@renderer/source/source-settings'
 import type { CalendarEvent, CalendarSlot, CalendarSource, DayColumn } from '@renderer/types'
 import {
   type CSSProperties,

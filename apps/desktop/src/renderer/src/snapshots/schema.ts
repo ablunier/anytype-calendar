@@ -12,7 +12,7 @@ import {
   type SchemaType,
   type SchemaTypeSource,
 } from '@anytype-calendar/schema/domain'
-import { mappingIn, offeredMapping } from '@renderer/lib/calendar'
+import { mappingIn, offeredMapping, sourcesOnCalendar } from '@renderer/source/source-settings'
 import type {
   CalendarSelection,
   CalendarSource,
@@ -216,11 +216,12 @@ export function isOnboarded(selection: SchemaSelectionSnapshot): boolean {
 export function selectedSourceKeys(selection: SchemaSelectionSnapshot): string[] {
   if (selection.phase === 'unset') return []
   const { spaceIds, types, queries } = selection.selection
-  const held = ({ spaceId }: { spaceId: string }): boolean => spaceIds.includes(spaceId)
-  return [
-    ...types.filter(held).map(({ spaceId, typeKey }) => typeSourceKey(spaceId, typeKey)),
-    ...queries.filter(held).map(({ spaceId, queryId }) => querySourceKey(spaceId, queryId)),
+  const chosen = [
+    ...types.map(({ spaceId, typeKey }) => ({ key: typeSourceKey(spaceId, typeKey), space: spaceId })),
+    ...queries.map(({ spaceId, queryId }) => ({ key: querySourceKey(spaceId, queryId), space: spaceId })),
   ]
+  const typeKeys = chosen.map(({ key }) => key)
+  return sourcesOnCalendar(chosen, { spaceKeys: spaceIds, typeKeys }).map(({ key }) => key)
 }
 
 export function tracksAnyType(selection: SchemaSelectionSnapshot): boolean {
@@ -331,10 +332,7 @@ export function anytypeTypeKeyOf(type: CalendarSource): string {
  * whose objects are those of a type, created as that type.
  */
 export function creatableTypesFor(types: CalendarSource[], selected: CalendarSelection): CalendarSource[] {
-  return types.filter(
-    (type) =>
-      type.query === undefined && selected.typeKeys.includes(type.key) && selected.spaceKeys.includes(type.space),
-  )
+  return sourcesOnCalendar(types, selected).filter((type) => type.query === undefined)
 }
 
 /**

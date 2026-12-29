@@ -1,6 +1,6 @@
 import { SpaceMonogram } from '@renderer/components/app/SpaceMonogram'
 import { Button, Icon, Tag } from '@renderer/components/ui'
-import { dateLabel, formatTime, shortDate } from '@renderer/lib/calendar'
+import { formatTime, shortDate } from '@renderer/dates/dates'
 import { useTimeFormatValue } from '@renderer/screens/calendar/TimeFormatContext'
 import {
   addEndRequestFor,
@@ -9,6 +9,7 @@ import {
   hasOwnEnd,
   startRequestFor,
 } from '@renderer/snapshots/events'
+import { dateLabel } from '@renderer/source/source-settings'
 import type { CalendarEvent, CalendarSource, FeedEventDetails, Space } from '@renderer/types'
 import type { EventsRescheduleRequest } from '@shared/ipc'
 import { useTranslation } from 'react-i18next'

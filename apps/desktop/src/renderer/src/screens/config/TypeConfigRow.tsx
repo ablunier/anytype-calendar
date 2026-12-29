@@ -1,6 +1,6 @@
 import { TypeTile } from '@renderer/components/app/TypeTile'
 import { Button, Checkbox } from '@renderer/components/ui'
-import { dateLabel } from '@renderer/lib/calendar'
+import { dateLabel, viewOf } from '@renderer/source/source-settings'
 import type { CalendarSource, DateMapping, SourceChange } from '@renderer/types'
 import type { TFunction } from 'i18next'
 import { useState } from 'react'
@@ -87,10 +87,8 @@ function summaryOf(type: CalendarSource, mapping: DateMapping, t: TFunction): st
       : t('config.summaryRange', { from: dateLabel(type, from), to: dateLabel(type, to) }),
     includesTime ? t('config.summaryTimed') : t('config.summaryAllDay'),
   ]
-  if (type.query) {
-    const viewLabel = type.query.views.find(({ key }) => key === view)?.label ?? type.query.views[0]?.label
-    if (viewLabel) parts.push(t('config.summaryView', { view: viewLabel }))
-  }
+  const viewLabel = viewOf(type, view)?.label
+  if (viewLabel) parts.push(t('config.summaryView', { view: viewLabel }))
   const colour = type.selects.find(({ key }) => key === colourBy)?.label
   if (colour) parts.push(t('config.summaryColour', { property: colour }))
   if (panel.length > 0) parts.push(t('config.summaryPanel', { count: panel.length }))

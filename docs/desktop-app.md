@@ -220,7 +220,7 @@ Standard electron-vite three-process layout:
     week number is that of its Thursday.
     The time format (Settings → Calendar, 24-hour by default) is saved likewise, in the `timeFormat`
     section (`main/preferences/time-format.ts`) as `'24h'` or `'12h'`. Times stay `HH:MM` in the view model;
-    `formatTime` (`lib/calendar.ts`) draws them, reading the format from `TimeFormatContext`
+    `formatTime` (`dates/dates.ts`) draws them, reading the format from `TimeFormatContext`
     (`screens/calendar/TimeFormatContext.ts`).
     The view a launch opens on (Settings → Calendar, the month by default) is saved the same
     way, in the `calendarView` section (`main/preferences/calendar-view.ts`) as `'month' | 'week' | 'day' | 'agenda'` —
@@ -242,16 +242,16 @@ Standard electron-vite three-process layout:
     shipped locales, and `useLocale` feeds the result to `i18next.changeLanguage` and to the page's `<html lang>`, so screen
     readers pronounce the copy right. Components read translations with
     `react-i18next`'s own `useTranslation`, not a bespoke context. Pure modules
-    (`calendar.ts`, `schema.ts`, `agenda.ts`) have no hook access, so they stay
-    translation-free: `lib/calendar.ts`'s date/weekday/time formatting takes a `locale`
+    (`dates.ts`, `schema.ts`, `agenda.ts`) have no hook access, so they stay
+    translation-free: `dates/dates.ts`'s date/weekday/time formatting takes a `locale`
     argument and calls `Intl.DateTimeFormat` directly instead of a hardcoded English table.
     Electron bundles Chromium's own ICU data, not Node's, and unlike `es`, Chromium's copy
     carries no `gl` data at all (`Intl.DateTimeFormat.supportedLocalesOf` comes back empty for
     it) — every `Intl` call for Galician would otherwise silently draw in Chromium's default
-    locale instead. `lib/calendar.ts` detects this (`supportsLocale`) and falls back to a
+    locale instead. `dates/dates.ts` detects this (`supportsLocale`) and falls back to a
     small hardcoded Galician vocabulary table, checked against Node's own `Intl` output for
     `gl` (which, confusingly, *does* carry it) so the wording matches what real `Intl` would
-    produce; `calendar-gl-fallback.test.ts` forces the fallback path by mocking
+    produce; `dates-gl-fallback.test.ts` forces the fallback path by mocking
     `supportedLocalesOf`, since a plain test run — under Node — never takes it otherwise. And
     `snapshots/schema.ts`/`snapshots/events.ts`'s sync-status text (`elapsedSince`, `syncViewFor`,
     `spanStatusFor`) returns a `SyncDetail`/`Elapsed` shape that a component resolves to text
@@ -273,7 +273,7 @@ Standard electron-vite three-process layout:
     and `HH:MM` times, keyed to their `CalendarSource` with `snapshots/schema.ts`'s `typeSourceKey`, or
     `querySourceKey` for one read through a query: a query is an `CalendarSource` too, with
     `query` set (its views) and its type's hue and dates, so the pickers, the Selection and the
-    chips treat both alike. `typesInSpace` and `queriesInSpace` (`lib/calendar.ts`) split them.
+    chips treat both alike. `typesInSpace` and `queriesInSpace` (`source/source-settings.ts`) split them.
     A result kept from another span is never drawn on this one. It also owns the span algebra
     the renderer needs: `spanFor` (the span a view wants around a date), `anchorOf` (the date
     a span is anchored on — the first of a month, the first day of a week or an agenda, the day itself),
@@ -287,7 +287,7 @@ Standard electron-vite three-process layout:
     purpose: `month/`, `time-grid/` (the week and day views), `agenda/`, `panel/` (the Day detail and
     Event detail), `sidebar/`, `create/`, `drag/` and `event/` (what several views draw an Event
     with). The screen, its main area, top bar, navigator, visibility, selection, edits and data hooks stay at its
-    top level, as does `MiniMonth`, which both the sidebar and the date picker use. `lib/`, `snapshots/`,
+    top level, as does `MiniMonth`, which both the sidebar and the date picker use. `dates/`, `source/`, `snapshots/`,
     `hooks/` and the folders named for a subject (`sync/`, `anytype/`, `locale/`, `i18n/`) keep what is
     shared, and import nothing from a screen. `CalendarScreen`
     lays out the chrome, over a hook each for the selection (`useCalendarSelection`) and the edits
@@ -322,7 +322,12 @@ Standard electron-vite three-process layout:
     `SpaceMonogram`, `TypeTile`). Only types carry a hue: their Anytype icon colour, one
     category hue per each of Anytype's ten (`snapshots/schema.ts`). Anytype gives spaces no
     colour, so a space is marked by its initial in neutral ink.
-  - `lib/calendar.ts` — calendar grid/date math for every view, over local `YYYY-MM-DD`
+  - `source/source-settings.ts` — how a Source is drawn, asked by Settings, onboarding and
+    the calendar alike: its own From and To and what it can still offer (`mappingIn`,
+    `offeredMapping`), the options of each setting (`settingOptions`), a To that differs from
+    From (`changedMapping`), a Query's first view until another is picked (`viewOf`) and
+    whether it is on the calendar, chosen along with its space (`isOnCalendar`).
+  - `dates/dates.ts` — calendar grid/date math for every view, and date and time labels, over local `YYYY-MM-DD`
     dates, which compare in order as strings: `buildMonthGrid`, `buildWeek`, `addDays`, and
     the `monthLabel`/`rangeLabel`/`dayLabel` formatters. `rangeLabel`, for a week or an agenda, uses
     `Intl.DateTimeFormat`'s `formatRange`, which says only what changes between the two dates
@@ -361,7 +366,7 @@ Standard electron-vite three-process layout:
     and takes nothing of the screen's chrome, so another window could reuse it. A list has no
     slots, so nothing is dragged onto or created from it; objects are edited in their panel.
   - A timed range that ends at `00:00` takes up nothing of its `until` day, in every view
-    (`lastDayOf` in `lib/calendar.ts`); an evening ending then is a one-day object whose box
+    (`lastDayOf` in `dates/dates.ts`); an evening ending then is a one-day object whose box
     runs to the bottom of the hour grid. The stored dates are untouched.
   - `screens/calendar/time-grid/time-grid.ts` — where the week and day views put a day's timed objects.
     `splitDayEvents` first sends everything an hour grid cannot place to the all-day band:
@@ -392,7 +397,7 @@ Standard electron-vite three-process layout:
     jsdom lacks, per test), and feed pushed state from `fakePushedSource`
     (`test/pushed-source.ts`), whose `get()` waits until the test answers.
   - Import convention: anything outside the importing file's own directory is reached
-    through the `@renderer/*` alias (`@renderer/lib/calendar`), never `../..`;
+    through the `@renderer/*` alias (`@renderer/dates/dates`), never `../..`;
     same-directory imports stay relative (`./EventChip`). (Enforced by: Biome · `rules/biome/renderer-imports-through-alias.grit`, for `../`, and `rules/biome/renderer-same-directory-relative.grit`, for the same directory.) The IPC contract is reached as
     `@shared/ipc` from every process. Each alias is declared in several places that must
     agree — `resolve.alias` in `electron.vite.config.ts` (used by `dev`/`build`), `paths`

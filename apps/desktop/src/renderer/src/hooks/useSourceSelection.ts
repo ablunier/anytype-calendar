@@ -1,11 +1,11 @@
-import { indexBy, mappingIn, offeredMapping } from '@renderer/lib/calendar'
+import { changedMapping, mappingIn, offeredMapping, sourcesOnCalendar } from '@renderer/source/source-settings'
 import type { CalendarSelection, CalendarSource, DateMapping, SourceChange } from '@renderer/types'
 import { useMemo, useState } from 'react'
 
 export interface SourceSelection {
   spaceKeys: string[]
   typeKeys: string[]
-  /** Types that are both selected and inside a selected space. */
+  /** The types and queries on the calendar. */
   activeTypes: CalendarSource[]
   /** The Selection as it stands, e.g. to save it. The same object until it changes. */
   selected: CalendarSelection
@@ -39,18 +39,13 @@ export function useSourceSelection(types: CalendarSource[], initial: CalendarSel
     setSelected((current) => withOfferedDates(current, types))
   }
 
-  const activeTypes = useMemo(
-    () => types.filter((type) => spaceKeys.includes(type.space) && typeKeys.includes(type.key)),
-    [types, spaceKeys, typeKeys],
-  )
+  const activeTypes = useMemo(() => sourcesOnCalendar(types, { spaceKeys, typeKeys }), [types, spaceKeys, typeKeys])
 
   const changeSource = (key: string, change: SourceChange): void => {
     const type = types.find((candidate) => candidate.key === key)
     if (!type) return
     setSelected((current) => {
-      const mapping = { ...mappingIn(current.dates, type), ...change }
-      // A range from a date to itself is not a selection main accepts, so it becomes one date.
-      if (mapping.to === mapping.from) mapping.to = null
+      const mapping = changedMapping(mappingIn(current.dates, type), change)
       return { ...current, dates: { ...current.dates, [key]: mapping } }
     })
   }
@@ -72,7 +67,7 @@ export function useSourceSelection(types: CalendarSource[], initial: CalendarSel
  * missing from `types` are kept, for when the type comes back.
  */
 function withOfferedDates(selected: CalendarSelection, types: CalendarSource[]): CalendarSelection {
-  const byKey = indexBy(types)
+  const byKey = new Map(types.map((type) => [type.key, type]))
   let changed = false
   const offered = Object.entries(selected.dates).flatMap(([key, mapping]): [string, DateMapping][] => {
     const type = byKey.get(key)

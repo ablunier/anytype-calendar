@@ -4,7 +4,7 @@
  * Pure helpers over local `YYYY-MM-DD` dates, which compare in order as strings.
  */
 
-import { lastDayOf } from '@renderer/lib/calendar'
+import { lastDayOf } from '@renderer/dates/dates'
 import type { CalendarEvent, DayColumn } from '@renderer/types'
 
 /** Past this many lanes a week's segments are dropped and counted as `hidden` instead. */

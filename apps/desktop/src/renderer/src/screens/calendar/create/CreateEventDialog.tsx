@@ -1,5 +1,5 @@
 import { Button, Combobox, type ComboboxOption, Dialog, Input, Select } from '@renderer/components/ui'
-import { longDate, parseMinutes, timeOfMinute } from '@renderer/lib/calendar'
+import { longDate, parseMinutes, timeOfMinute } from '@renderer/dates/dates'
 import { localDate } from '@renderer/snapshots/events'
 import { collectionChoices, collectionPicksFor } from '@renderer/snapshots/schema'
 import type { CalendarSlot, CalendarSource, Collection, CollectionHint, Space } from '@renderer/types'

@@ -1,5 +1,5 @@
 import { catBg, Icon } from '@renderer/components/ui'
-import { formatTime } from '@renderer/lib/calendar'
+import { formatTime } from '@renderer/dates/dates'
 import type { AgendaTime } from '@renderer/screens/calendar/agenda/agenda'
 import { useTimeFormatValue } from '@renderer/screens/calendar/TimeFormatContext'
 import type { CategoryHue } from '@renderer/types'

@@ -6,7 +6,7 @@
  * to the all-day band, which `month-layout.ts` lays out instead.
  */
 
-import { endsAtMidnight, lastDayOf, MINUTES_PER_DAY, minutesOf } from '@renderer/lib/calendar'
+import { endsAtMidnight, lastDayOf, MINUTES_PER_DAY, minutesOf } from '@renderer/dates/dates'
 import type { CalendarEvent } from '@renderer/types'
 
 /** Below this a box would be too flat to read or to click, so it is drawn this tall anyway. */

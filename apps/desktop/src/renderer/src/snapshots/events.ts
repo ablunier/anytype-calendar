@@ -16,7 +16,7 @@ import {
   sameEventsSpan,
   shownEventsSpan,
 } from '@anytype-calendar/events/domain'
-import { addDays, buildWeek, isoDate, MINUTES_PER_DAY, minutesOf } from '@renderer/lib/calendar'
+import { addDays, buildWeek, isoDate, MINUTES_PER_DAY, minutesOf } from '@renderer/dates/dates'
 import type {
   CalendarEvent,
   CalendarMonth,
