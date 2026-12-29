@@ -1,4 +1,4 @@
-import { formatTime, parseTime } from '@renderer/lib/calendar'
+import { formatTime, parseTime } from '@renderer/dates/dates'
 import { useTimeFormatValue } from '@renderer/screens/calendar/TimeFormatContext'
 import { useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'

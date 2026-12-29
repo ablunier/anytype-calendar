@@ -3,7 +3,7 @@ import { SpaceMonogram } from '@renderer/components/app/SpaceMonogram'
 import { Wordmark } from '@renderer/components/app/Wordmark'
 import { Button, EmptyState, Icon } from '@renderer/components/ui'
 import { useSourceSelection } from '@renderer/hooks/useSourceSelection'
-import { queriesInSpace, typesInSpace } from '@renderer/lib/calendar'
+import { queriesInSpace, spacesByKeys, typesInSpace } from '@renderer/source/source-settings'
 import { syncDetailText } from '@renderer/sync/sync-text'
 import type { CalendarSelection, CalendarSource, Space, SyncView } from '@renderer/types'
 import { useState } from 'react'
@@ -115,7 +115,7 @@ interface PickerProps {
 function Picker({ spaces, hasNotGrantedSpaces, types, initial, onContinue, onSkip }: PickerProps): React.JSX.Element {
   const { t } = useTranslation()
   const selection = useSourceSelection(types, initial)
-  const chosenSpaces = spaces.filter((space) => selection.spaceKeys.includes(space.key))
+  const chosenSpaces = spacesByKeys(spaces, selection.spaceKeys)
   const chosenQueries = selection.activeTypes.filter((type) => type.query !== undefined).length
   const card = (type: CalendarSource): React.JSX.Element => (
     <TypeCard

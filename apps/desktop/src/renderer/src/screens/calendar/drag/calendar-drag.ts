@@ -2,7 +2,7 @@
  * so `useCalendarDrag` is left with the browser's drag and drop and reading the pointer.
  */
 
-import { addDays, daysBetween, endsAtMidnight } from '@renderer/lib/calendar'
+import { addDays, daysBetween, endsAtMidnight } from '@renderer/dates/dates'
 import { movedPlacement, resizedPlacement, type TimedPlacement } from '@renderer/screens/calendar/time-grid/time-grid'
 import type { CalendarEvent, CalendarSlot } from '@renderer/types'
 

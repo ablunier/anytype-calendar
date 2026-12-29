@@ -1,5 +1,5 @@
 import { Button, Checkbox, Dialog, Select } from '@renderer/components/ui'
-import { colourOptions, dateOptions, doneOptions, locationOptions, viewOptions } from '@renderer/lib/calendar'
+import { settingOptions, viewOf } from '@renderer/source/source-settings'
 import type { CalendarSource, DateMapping, SourceChange } from '@renderer/types'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -25,7 +25,7 @@ export function TypeSettingsDialog({
   /** An empty value can never be a property key. */
   const none = { value: '', label: t('common.none') }
   const typeColour = { value: '', label: t('config.typeColour') }
-  const selects = colourOptions(type)
+  const options = settingOptions(type, { from })
 
   return (
     <Dialog
@@ -45,13 +45,13 @@ export function TypeSettingsDialog({
           <div className="grid grid-cols-2 gap-12">
             <Select
               label={t('common.fromDate')}
-              options={dateOptions(type)}
+              options={options.from}
               value={from}
               onChange={(from) => onChange({ from })}
             />
             <Select
               label={t('common.toDateOptional')}
-              options={[none, ...dateOptions(type).filter((option) => option.value !== from)]}
+              options={[none, ...options.to]}
               value={to ?? none.value}
               onChange={(value) => onChange({ to: value === none.value ? null : value })}
             />
@@ -67,23 +67,22 @@ export function TypeSettingsDialog({
         <Section title={t('config.appearanceSection')}>
           <div className="grid grid-cols-2 gap-12">
             {type.query ? (
-              // Until one is picked, Anytype reads the first.
               <Select
                 label={t('common.view')}
-                options={viewOptions(type)}
-                value={view ?? type.query.views[0]?.key ?? ''}
+                options={options.view}
+                value={viewOf(type, view)?.key ?? ''}
                 onChange={(view) => onChange({ view })}
               />
             ) : null}
             <Select
               label={t('config.colour')}
-              options={[typeColour, ...selects]}
+              options={[typeColour, ...options.colourBy]}
               value={colourBy ?? typeColour.value}
-              disabled={selects.length === 0}
+              disabled={options.colourBy.length === 0}
               onChange={(value) => onChange({ colourBy: value === typeColour.value ? null : value })}
             />
           </div>
-          {selects.length === 0 ? (
+          {options.colourBy.length === 0 ? (
             <p className="type-caption text-tiny text-ink-tertiary">{t('config.noColourProperty')}</p>
           ) : null}
         </Section>
@@ -92,13 +91,13 @@ export function TypeSettingsDialog({
           <div className="grid grid-cols-2 gap-12">
             <Select
               label={t('config.done')}
-              options={[none, ...doneOptions(type)]}
+              options={[none, ...options.done]}
               value={done ?? none.value}
               onChange={(value) => onChange({ done: value === none.value ? null : value })}
             />
             <Select
               label={t('config.location')}
-              options={[none, ...locationOptions(type)]}
+              options={[none, ...options.location]}
               value={location ?? none.value}
               onChange={(value) => onChange({ location: value === none.value ? null : value })}
             />

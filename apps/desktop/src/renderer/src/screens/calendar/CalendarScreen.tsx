@@ -1,20 +1,13 @@
 import type { EventsSpan } from '@anytype-calendar/events/domain'
 import { Toast } from '@renderer/components/ui'
-import {
-  buildMonthGrid,
-  buildWeek,
-  dayLabel,
-  indexBy,
-  monthLabel,
-  rangeLabel,
-  spacesByKeys,
-} from '@renderer/lib/calendar'
+import { buildMonthGrid, buildWeek, dayLabel, monthLabel, rangeLabel } from '@renderer/dates/dates'
 import { buildAgenda } from '@renderer/screens/calendar/agenda/agenda'
 import { CreateEventDialog } from '@renderer/screens/calendar/create/CreateEventDialog'
 import { useCalendarDrag } from '@renderer/screens/calendar/drag/useCalendarDrag'
 import { DetailPanel } from '@renderer/screens/calendar/panel/DetailPanel'
 import { CalendarSidebar } from '@renderer/screens/calendar/sidebar/CalendarSidebar'
 import { anchorOf, spanDays } from '@renderer/snapshots/events'
+import { spacesByKeys } from '@renderer/source/source-settings'
 import type {
   CalendarEvent,
   CalendarSlot,
@@ -151,8 +144,8 @@ export function CalendarScreen({
   onAddCalendar,
 }: CalendarScreenProps): React.JSX.Element {
   const { t, i18n } = useTranslation()
-  const typesByKey = useMemo(() => indexBy(types), [types])
-  const spacesByKey = useMemo(() => indexBy(spaces), [spaces])
+  const typesByKey = useMemo(() => new Map(types.map((type) => [type.key, type])), [types])
+  const spacesByKey = useMemo(() => new Map(spaces.map((space) => [space.key, space])), [spaces])
   const anchor = anchorOf(span)
   const events = useMemo(
     () => (loadedEvents === null ? null : visibleEvents(loadedEvents, hiddenSources)),

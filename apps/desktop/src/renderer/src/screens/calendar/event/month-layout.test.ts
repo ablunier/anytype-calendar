@@ -1,4 +1,4 @@
-import { buildMonthGrid, chunkWeeks } from '@renderer/lib/calendar'
+import { buildMonthGrid, chunkWeeks } from '@renderer/dates/dates'
 import type { CalendarEvent } from '@renderer/types'
 import { describe, expect, test } from 'vitest'
 import { type EventSegment, layOutWeek, MAX_LANES } from './month-layout'

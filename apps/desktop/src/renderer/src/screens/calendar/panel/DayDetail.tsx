@@ -1,6 +1,7 @@
-import { eventHue, longDate } from '@renderer/lib/calendar'
+import { longDate } from '@renderer/dates/dates'
 import { compareOnDate, timeOn } from '@renderer/screens/calendar/agenda/agenda'
 import { EventRow } from '@renderer/screens/calendar/event/EventRow'
+import { eventHue } from '@renderer/source/source-settings'
 import type { CalendarEvent, CalendarSource } from '@renderer/types'
 import { useTranslation } from 'react-i18next'
 

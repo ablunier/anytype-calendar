@@ -1,6 +1,6 @@
 import { TypeTile } from '@renderer/components/app/TypeTile'
 import { Checkbox, Select } from '@renderer/components/ui'
-import { dateOptions, viewOptions } from '@renderer/lib/calendar'
+import { settingOptions, viewOf } from '@renderer/source/source-settings'
 import type { CalendarSource, DateMapping, SourceChange } from '@renderer/types'
 import { useTranslation } from 'react-i18next'
 
@@ -27,6 +27,7 @@ export function TypeCard({
   const { t } = useTranslation()
   /** An empty value can never be a property key. */
   const none = { value: '', label: t('common.none') }
+  const options = settingOptions(type, { from })
   return (
     <div
       className={[
@@ -53,12 +54,11 @@ export function TypeCard({
       {checked ? (
         <div className="flex flex-col gap-8 px-12 pb-12">
           {type.query ? (
-            // Until one is picked, Anytype reads the first.
             <Select
               size="sm"
               label={t('common.view')}
-              options={viewOptions(type)}
-              value={view ?? type.query.views[0]?.key ?? ''}
+              options={options.view}
+              value={viewOf(type, view)?.key ?? ''}
               onChange={(view) => onChange({ view })}
             />
           ) : null}
@@ -66,14 +66,14 @@ export function TypeCard({
             <Select
               size="sm"
               label={t('common.fromDate')}
-              options={dateOptions(type)}
+              options={options.from}
               value={from}
               onChange={(from) => onChange({ from })}
             />
             <Select
               size="sm"
               label={t('common.toDateOptional')}
-              options={[none, ...dateOptions(type).filter((option) => option.value !== from)]}
+              options={[none, ...options.to]}
               value={to ?? none.value}
               onChange={(value) => onChange({ to: value === none.value ? null : value })}
             />

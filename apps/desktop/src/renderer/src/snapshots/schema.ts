@@ -12,7 +12,7 @@ import {
   type SchemaType,
   type SchemaTypeSource,
 } from '@anytype-calendar/schema/domain'
-import { mappingIn, offeredMapping } from '@renderer/lib/calendar'
+import { mappingIn, offeredMapping, sourcesOnCalendar } from '@renderer/source/source-settings'
 import type {
   CalendarSelection,
   CalendarSource,
@@ -331,10 +331,7 @@ export function anytypeTypeKeyOf(type: CalendarSource): string {
  * whose objects are those of a type, created as that type.
  */
 export function creatableTypesFor(types: CalendarSource[], selected: CalendarSelection): CalendarSource[] {
-  return types.filter(
-    (type) =>
-      type.query === undefined && selected.typeKeys.includes(type.key) && selected.spaceKeys.includes(type.space),
-  )
+  return sourcesOnCalendar(types, selected).filter((type) => type.query === undefined)
 }
 
 /**

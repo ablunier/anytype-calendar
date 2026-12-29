@@ -1,4 +1,4 @@
-import { longDate, shortDate } from '@renderer/lib/calendar'
+import { longDate, shortDate } from '@renderer/dates/dates'
 import { MiniMonth } from '@renderer/screens/calendar/MiniMonth'
 import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'

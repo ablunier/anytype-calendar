@@ -8,14 +8,14 @@ test('reports a renderer module outside the snapshot readers that imports a snap
   const { reported } = lintWithPlugin(plugin, {
     [`${renderer}/screens/calendar/A.tsx`]:
       "import type { EventsSnapshot } from '@shared/ipc'\nexport type A = EventsSnapshot\n",
-    [`${renderer}/lib/calendar.ts`]:
+    [`${renderer}/dates/dates.ts`]:
       "import { type SessionSnapshot } from '@shared/ipc'\nexport type A = SessionSnapshot\n",
     [`${renderer}/components/app/B.tsx`]:
       "import type { CalendarApi, SchemaSelectionSnapshot } from '@shared/ipc'\nexport type A = [CalendarApi, SchemaSelectionSnapshot]\n",
   })
   expect(reported.sort()).toEqual([
     `${renderer}/components/app/B.tsx`,
-    `${renderer}/lib/calendar.ts`,
+    `${renderer}/dates/dates.ts`,
     `${renderer}/screens/calendar/A.tsx`,
   ])
 })

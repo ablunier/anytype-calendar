@@ -1,6 +1,6 @@
 import { SpaceMonogram } from '@renderer/components/app/SpaceMonogram'
 import { Checkbox } from '@renderer/components/ui'
-import { typesInSpace } from '@renderer/lib/calendar'
+import { typesInSpace } from '@renderer/source/source-settings'
 import type { CalendarSource, Space } from '@renderer/types'
 import { useTranslation } from 'react-i18next'
 

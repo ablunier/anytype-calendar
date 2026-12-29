@@ -1,4 +1,4 @@
-import { mappingIn } from '@renderer/lib/calendar'
+import { mappingIn } from '@renderer/source/source-settings'
 import { objectType } from '@renderer/test/fixtures'
 import { renderWithI18n } from '@renderer/test/render'
 import { screen } from '@testing-library/react'

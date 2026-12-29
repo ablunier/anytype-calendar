@@ -1,5 +1,5 @@
 import { catBg, catBgSoft, catText } from '@renderer/components/ui'
-import { formatTime } from '@renderer/lib/calendar'
+import { formatTime } from '@renderer/dates/dates'
 import { useTimeFormatValue } from '@renderer/screens/calendar/TimeFormatContext'
 import type { CategoryHue } from '@renderer/types'
 import type { CSSProperties, DragEvent } from 'react'

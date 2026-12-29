@@ -1,8 +1,9 @@
 import { Icon, Tag } from '@renderer/components/ui'
-import { formatNumber, panelLabel } from '@renderer/lib/calendar'
+import { panelLabel } from '@renderer/source/source-settings'
 import type { CalendarEvent, CalendarSource, EventDetail, IconName } from '@renderer/types'
 import { type ReactNode, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { formatNumber } from './format-number'
 
 const ICONS: Record<EventDetail['kind'], IconName> = {
   text: 'file-text',

@@ -1,4 +1,4 @@
-import { addDays } from '@renderer/lib/calendar'
+import { addDays } from '@renderer/dates/dates'
 import { minuteAt } from '@renderer/screens/calendar/time-grid/time-grid'
 import type { CalendarEvent, CalendarSlot } from '@renderer/types'
 import { type DragEvent, useState } from 'react'

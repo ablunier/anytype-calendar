@@ -7,7 +7,7 @@ import {
   monthLabel,
   weekdaysFrom,
   weekNumberOf,
-} from '@renderer/lib/calendar'
+} from '@renderer/dates/dates'
 import { shiftSpan, spanDays } from '@renderer/snapshots/events'
 import type { CalendarMonth } from '@renderer/types'
 import { useEffect, useRef, useState } from 'react'

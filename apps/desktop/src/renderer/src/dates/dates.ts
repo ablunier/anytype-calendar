@@ -1,18 +1,10 @@
-/* Pure helpers over data the caller already holds. Calendar dates are local `YYYY-MM-DD`
+/* Calendar grid and date math, and the labels of dates and times. Calendar dates are local `YYYY-MM-DD`
  * strings, so they compare in order as strings.
  *
  * Recurrence is deliberately absent; overlap is resolved into lanes by `month-layout.ts`.
  */
 
-import type {
-  CalendarEvent,
-  CalendarSource,
-  CategoryHue,
-  DateMapping,
-  DayColumn,
-  MonthCell,
-  Space,
-} from '@renderer/types'
+import type { CalendarEvent, DayColumn, MonthCell } from '@renderer/types'
 
 const FIRST_WEEKEND_INDEX = 5
 
@@ -48,7 +40,6 @@ const GALICIAN_CALENDAR = {
 }
 
 const localeSupport = new Map<string, boolean>()
-const numberLocaleSupport = new Map<string, boolean>()
 
 function supportsLocale(locale: string): boolean {
   let supported = localeSupport.get(locale)
@@ -250,141 +241,6 @@ export function rangeLabel(start: string, end: string, locale: string): string {
     year: 'numeric',
   })
   return format.formatRange(from, to)
-}
-
-export function indexBy<T extends { key: string }>(items: T[]): Map<string, T> {
-  return new Map(items.map((item) => [item.key, item]))
-}
-
-/** The space's types, leaving out its queries. */
-export function typesInSpace(types: CalendarSource[], spaceKey: string): CalendarSource[] {
-  return types.filter((type) => type.space === spaceKey && type.query === undefined)
-}
-
-export function queriesInSpace(types: CalendarSource[], spaceKey: string): CalendarSource[] {
-  return types.filter((type) => type.space === spaceKey && type.query !== undefined)
-}
-
-export function viewOptions(type: CalendarSource): { value: string; label: string }[] {
-  return (type.query?.views ?? []).map(({ key, label }) => ({ value: key, label }))
-}
-
-/** Its colour-by option's hue, else its type's; neutral for a type no longer read. */
-export function eventHue(event: CalendarEvent, type: CalendarSource | undefined): CategoryHue {
-  return event.category ?? type?.category ?? 'graphite'
-}
-
-/** Falls back to the key for a property the type no longer has. */
-export function dateLabel(type: CalendarSource, key: string): string {
-  return type.props.find((prop) => prop.key === key)?.label ?? key
-}
-
-/** False when the mapping names a date the type does not have, e.g. one a re-read took away. */
-export function offersDates(type: CalendarSource, { from, to }: DateMapping): boolean {
-  const offers = (key: string): boolean => type.props.some((prop) => prop.key === key)
-  return offers(from) && (to === null || offers(to))
-}
-
-/**
- * The mapping as the type can still draw it: null when it names a date the type does not have,
- * colouring by nothing when the property it colours by is gone, a query's first view when the
- * one it names is gone, no Done or Location when the property picked is gone, and a panel
- * without the properties that are — none alone is reason to forget the dates. The mapping
- * itself when the type offers all of it.
- */
-export function offeredMapping(type: CalendarSource, mapping: DateMapping): DateMapping | null {
-  if (!offersDates(type, mapping)) return null
-  const { colourBy, view, panel, done, location } = mapping
-  const has = (properties: readonly { key: string }[], key: string | null): boolean =>
-    key === null || properties.some((property) => property.key === key)
-  const offersColour = has(type.selects, colourBy)
-  // A type has no views, so the one a query names is kept only while the query has it.
-  const offersView = view === null || type.query?.views.some((option) => option.key === view) === true
-  const offersDone = has(type.checkboxes, done)
-  const offersLocation = has(type.texts, location)
-  const offersPanel = panel.every((key) => has(type.panelProps, key))
-  if (offersColour && offersView && offersDone && offersLocation && offersPanel) return mapping
-  return {
-    ...mapping,
-    ...(offersColour ? {} : { colourBy: null }),
-    ...(offersView ? {} : { view: null }),
-    ...(offersDone ? {} : { done: null }),
-    ...(offersLocation ? {} : { location: null }),
-    ...(offersPanel ? {} : { panel: panel.filter((key) => has(type.panelProps, key)) }),
-  }
-}
-
-/**
- * How `type` is drawn: its entry in `dates`, or its own mapping. A query with no entry shows in
- * its panel what its type's entry does, and is ticked done and placed by the same properties.
- */
-export function mappingIn(dates: Record<string, DateMapping>, type: CalendarSource): DateMapping {
-  const own = dates[type.key]
-  if (own) return own
-  const { from, to, includesTime, colourBy, panel, done, location } = type
-  const mapping: DateMapping = { from, to, includesTime, colourBy, panel, done, location, view: null }
-  const ofType = type.query && dates[type.query.typeKey]
-  return ofType ? { ...mapping, panel: ofType.panel, done: ofType.done, location: ofType.location } : mapping
-}
-
-/** Each type with the dates in `dates` where it has an entry, and its own where it has none. */
-export function withDates(types: CalendarSource[], dates: Record<string, DateMapping>): CalendarSource[] {
-  return types.map((type) => {
-    const mapping = dates[type.key]
-    return mapping
-      ? {
-          ...type,
-          from: mapping.from,
-          to: mapping.to,
-          includesTime: mapping.includesTime,
-          colourBy: mapping.colourBy,
-        }
-      : type
-  })
-}
-
-export function dateOptions(type: CalendarSource): { value: string; label: string }[] {
-  return type.props.map(({ key, label }) => ({ value: key, label }))
-}
-
-export function colourOptions(type: CalendarSource): { value: string; label: string }[] {
-  return type.selects.map(({ key, label }) => ({ value: key, label }))
-}
-
-export function doneOptions(type: CalendarSource): { value: string; label: string }[] {
-  return type.checkboxes.map(({ key, label }) => ({ value: key, label }))
-}
-
-export function locationOptions(type: CalendarSource): { value: string; label: string }[] {
-  return type.texts.map(({ key, label }) => ({ value: key, label }))
-}
-
-/** Falls back to the key for a property the type no longer has. */
-export function panelLabel(type: CalendarSource, key: string): string {
-  return type.panelProps.find((prop) => prop.key === key)?.label ?? key
-}
-
-export function spacesByKeys(spaces: Space[], keys: string[]): Space[] {
-  return spaces.filter((space) => keys.includes(space.key))
-}
-
-/**
- * As Galician writes it: `.` between thousands, from four digits up, and `,` before decimals.
- * Chromium carries no Galician number data either, so it is spelled out from English's.
- */
-export function formatNumber(value: number, locale: string): string {
-  if (!usesGalicianNumberFallback(locale)) return new Intl.NumberFormat(locale).format(value)
-  return new Intl.NumberFormat('en').format(value).replace(/[,.]/g, (mark) => (mark === ',' ? '.' : ','))
-}
-
-function usesGalicianNumberFallback(locale: string): boolean {
-  if (locale !== 'gl') return false
-  let supported = numberLocaleSupport.get(locale)
-  if (supported === undefined) {
-    supported = Intl.NumberFormat.supportedLocalesOf([locale]).length > 0
-    numberLocaleSupport.set(locale, supported)
-  }
-  return !supported
 }
 
 /** `HH:MM` in local time, drawn the way the user chose to read the clock. */
