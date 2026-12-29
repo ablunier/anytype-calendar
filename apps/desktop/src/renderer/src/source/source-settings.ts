@@ -1,5 +1,5 @@
-/* How a Source is drawn and whether it is on the calendar: what Settings, onboarding and the
- * calendar ask about the types and queries the user chose. */
+/* What Settings, onboarding and the calendar ask about Sources: how each is drawn, what its
+ * settings can be, whether it is on the calendar, and which a space holds. */
 
 import type {
   CalendarEvent,
@@ -117,15 +117,15 @@ const optionsOf = (items: readonly { key: string; label: string }[]): SettingOpt
   items.map(({ key, label }) => ({ value: key, label }))
 
 /** What each setting can be set to. "None" is left to the form, which has the words for it. */
-export function settingOptions(type: CalendarSource, { from }: Pick<DateMapping, 'from'>) {
-  const dates = optionsOf(type.props)
+export function settingOptions(source: CalendarSource, { from }: Pick<DateMapping, 'from'>) {
+  const dates = optionsOf(source.props)
   return {
     from: dates,
     to: dates.filter((option) => option.value !== from),
-    view: optionsOf(type.query?.views ?? []),
-    colourBy: optionsOf(type.selects),
-    done: optionsOf(type.checkboxes),
-    location: optionsOf(type.texts),
+    view: optionsOf(source.query?.views ?? []),
+    colourBy: optionsOf(source.selects),
+    done: optionsOf(source.checkboxes),
+    location: optionsOf(source.texts),
   }
 }
 
