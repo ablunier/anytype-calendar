@@ -123,10 +123,7 @@ module.exports = {
         'of screens/, or compose them in App.tsx. Convention: docs/architecture.md',
       severity: 'error',
       from: { path: '^apps/desktop/src/renderer/src/screens/([^/]+)' },
-      to: {
-        path: '^apps/desktop/src/renderer/src/screens/',
-        pathNot: '^apps/desktop/src/renderer/src/screens/$1(?:/|$)'
-      }
+      to: { path: '^apps/desktop/src/renderer/src/screens/(?!$1/)' }
     },
     {
       name: 'renderer-shared-never-imports-screens',
