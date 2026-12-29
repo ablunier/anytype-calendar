@@ -5,6 +5,7 @@ import { Button, Card, Checkbox, EmptyState, Icon, Select, SyncStatus } from '@r
 import type { Preferences } from '@renderer/hooks/usePreferences'
 import { useSourceSelection } from '@renderer/hooks/useSourceSelection'
 import { queriesInSpace, typesInSpace, weekdayNames } from '@renderer/lib/calendar'
+import type { Locale } from '@renderer/lib/locale'
 import { syncDetailText } from '@renderer/lib/sync-text'
 import type {
   ApiAccessView,
@@ -176,7 +177,7 @@ export function ConfigScreen({
                   { value: 'gl', label: 'Galego' },
                 ]}
                 value={language.value ?? ''}
-                onChange={(value) => language.save(value === '' ? null : (value as 'en' | 'es' | 'gl'))}
+                onChange={(value) => language.save(value === '' ? null : (value as Locale))}
               />
               <Select
                 label={t('config.defaultView')}

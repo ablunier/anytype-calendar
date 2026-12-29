@@ -103,6 +103,14 @@ describe('usePreference', () => {
     expect(result.current.value).toBeNull()
   })
 
+  it('shows a null at once when it is the change made', async () => {
+    const source = fakePreferenceSource<string | null>()
+    const { result } = renderHook(() => usePreference(source, null))
+    await source.answer('es')
+    await act(async () => result.current.save(null))
+    expect(result.current.value).toBeNull()
+  })
+
   it('shows a saved null again when the save after it fails', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const source = fakePreferenceSource<string | null>()

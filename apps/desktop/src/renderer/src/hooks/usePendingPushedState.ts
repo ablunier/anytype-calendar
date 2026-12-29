@@ -1,6 +1,11 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { type PushedRead, type PushedSource, usePushedRead } from './usePushedState'
 
+/** `Unsaved` is what main pushes for a preference never saved, which cannot itself be saved. */
+export interface PreferenceSource<T, Unsaved = never> extends PushedSource<T | Unsaved> {
+  save(value: T): Promise<void>
+}
+
 interface Pending<T> {
   value: T
   /** Each push is a new read, even of an equal value, so a different one means main has answered with a value. */
@@ -13,14 +18,13 @@ interface Pending<T> {
  * changes made before main answers both count, whatever renders in between. While a save is
  * in flight, a push is at most the echo of an earlier save, so it replaces neither the
  * pending value nor the latest one. A rejected save is dropped and the pushed value shows again.
- * `save` goes outside a state updater, which React may run twice.
+ * `source.save` goes outside a state updater, which React may run twice.
  * `isUnsaved` picks out the push saying nothing was ever saved, which leaves the fallback and
  * any change made; without it every push is a value, `null` included.
  */
 export function usePendingPushedState<T, Unsaved = never>(
-  source: PushedSource<T | Unsaved>,
+  source: PreferenceSource<T, Unsaved>,
   fallback: () => T,
-  save: (value: T) => Promise<void>,
   isUnsaved?: (pushed: T | Unsaved) => pushed is Unsaved,
 ): [T, (change: (current: T) => T) => void] {
   const read = usePushedRead(source)
@@ -54,7 +58,7 @@ export function usePendingPushedState<T, Unsaved = never>(
     const id = ++lastId.current
     setPending({ value: next, basis, id })
     inFlight.current++
-    save(next).then(
+    source.save(next).then(
       () => {
         inFlight.current--
       },

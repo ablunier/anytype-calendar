@@ -15,12 +15,7 @@ function systemTheme(): Theme {
  * individual elements.
  */
 export function useTheme(): [Theme, () => void] {
-  const [theme, change] = usePendingPushedState<Theme, null>(
-    window.api.theme,
-    systemTheme,
-    (next) => window.api.theme.save(next),
-    (pushed) => pushed === null,
-  )
+  const [theme, change] = usePendingPushedState<Theme, null>(window.api.theme, systemTheme, (pushed) => pushed === null)
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme

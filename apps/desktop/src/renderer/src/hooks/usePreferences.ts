@@ -1,12 +1,13 @@
 import { DEFAULT_AGENDA_DAYS } from '@anytype-calendar/events/domain'
 import type { CalendarView } from '@renderer/types'
-import type { AgendaDaysSnapshot, LanguageSnapshot, TimeFormatSnapshot } from '@shared/ipc'
-import { usePendingPushedState } from './usePendingPushedState'
-import type { PushedSource } from './usePushedState'
-
-export interface PreferenceSource<T> extends PushedSource<T> {
-  save(value: T): Promise<void>
-}
+import type {
+  AgendaDaysSnapshot,
+  LanguageSnapshot,
+  TimeFormatSnapshot,
+  WeekNumbersSnapshot,
+  WeekStartSnapshot,
+} from '@shared/ipc'
+import { type PreferenceSource, usePendingPushedState } from './usePendingPushedState'
 
 export interface Preference<T> {
   value: T
@@ -14,11 +15,7 @@ export interface Preference<T> {
 }
 
 export function usePreference<T>(source: PreferenceSource<T>, fallback: T): Preference<T> {
-  const [value, change] = usePendingPushedState<T>(
-    source,
-    () => fallback,
-    (next) => source.save(next),
-  )
+  const [value, change] = usePendingPushedState(source, () => fallback)
   return { value, save: (next) => change(() => next) }
 }
 
@@ -26,9 +23,9 @@ export function usePreference<T>(source: PreferenceSource<T>, fallback: T): Pref
 export interface Preferences {
   /** Null follows the OS language. */
   language: Preference<LanguageSnapshot>
-  weekNumbers: Preference<boolean>
+  weekNumbers: Preference<WeekNumbersSnapshot>
   /** Monday is 0, Sunday 6. */
-  weekStart: Preference<number>
+  weekStart: Preference<WeekStartSnapshot>
   timeFormat: Preference<TimeFormatSnapshot>
   /** The view a launch opens on; what is drawn now is the shown span's own kind. */
   calendarView: Preference<CalendarView>

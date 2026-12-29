@@ -1,4 +1,4 @@
-import { fakePushedSource } from '@renderer/test/pushed-source'
+import { fakePreferenceSource } from '@renderer/test/pushed-source'
 import { renderWithI18n } from '@renderer/test/render'
 import { act, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -13,7 +13,7 @@ vi.mock('./screens/calendar/CalendarScreen', () => ({
   },
 }))
 
-type Sources = Record<string, ReturnType<typeof fakePushedSource<unknown>>>
+type Sources = Record<string, ReturnType<typeof fakePreferenceSource<unknown>>>
 
 /** A `window.api` whose every group is a pending pushed source that also accepts saves. */
 function stubApi(): Sources {
@@ -23,7 +23,7 @@ function stubApi(): Sources {
     {},
     {
       get(_target, key: string) {
-        sources[key] ??= Object.assign(fakePushedSource<unknown>(), { save: vi.fn(async () => {}) })
+        sources[key] ??= fakePreferenceSource<unknown>()
         return sources[key]
       },
     },
