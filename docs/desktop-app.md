@@ -241,8 +241,8 @@ Standard electron-vite three-process layout:
     renderer: `resolveLocale` (`i18n/locale.ts`) matches `navigator.languages` against the three
     shipped locales, and `useLocale` feeds the result to `i18next.changeLanguage` and to the page's `<html lang>`, so screen
     readers pronounce the copy right. Components read translations with
-    `react-i18next`'s own `useTranslation`, not a bespoke context. Pure modules, in `lib/`, `snapshots/` or beside a
-    view (`calendar.ts`, `schema.ts`, `agenda.ts`), have no hook access, so they stay
+    `react-i18next`'s own `useTranslation`, not a bespoke context. Pure modules
+    (`calendar.ts`, `schema.ts`, `agenda.ts`) have no hook access, so they stay
     translation-free: `lib/calendar.ts`'s date/weekday/time formatting takes a `locale`
     argument and calls `Intl.DateTimeFormat` directly instead of a hardcoded English table.
     Electron bundles Chromium's own ICU data, not Node's, and unlike `es`, Chromium's copy
@@ -259,7 +259,7 @@ Standard electron-vite three-process layout:
     menu breadcrumb in `SessionSection`'s revoke instructions are deliberately left
     untranslated — a product name and another app's own UI labels, not this app's copy.
   - `snapshots/` holds the modules that turn what main pushes into view models, the only ones
-    that read a snapshot's shape (enforced by: Biome · `rules/biome/snapshot-shapes-in-snapshots.grit`;
+    that read the shape of those four (session, schema and its selection, events, feeds) (enforced by: Biome · `rules/biome/snapshot-shapes-in-snapshots.grit`;
     the hooks that carry a snapshot to them are exempt). `snapshots/session.ts` is the only renderer module that reads a `SessionSnapshot`'s shape;
     components receive the UI-local `AuthView` instead. `snapshots/schema.ts` does the same for a
     `SchemaSnapshot` (`hooks/useSchemaSync.ts`) and a `SchemaSelectionSnapshot`

@@ -74,11 +74,11 @@ Run from the repo root. CI runs lint, typecheck, tests, `lint:arch`, the end-to-
   Enforced by: Biome · `rules/biome/renderer-imports-through-alias.grit` (never `../`)
   Enforced by: Biome · `rules/biome/renderer-same-directory-relative.grit` (same directory stays relative)
 - A new alias must be declared in `electron.vite.config.ts`, `tsconfig.web.json` or `tsconfig.node.json`, and `tsconfig.paths.json`.
-- Only the renderer's `snapshots/` modules read IPC snapshot shapes; components get view-model types.
-  Enforced by: Biome · `rules/biome/snapshot-shapes-in-snapshots.grit` (imports of the session, schema, events and feeds snapshots)
-- User-facing copy goes in every locale under `apps/desktop/src/renderer/src/i18n/locales/`; pure modules stay translation-free, in `lib/`, `snapshots/` or beside their view.
+- Only the renderer's `snapshots/` modules read the session, schema, events and feeds IPC snapshot shapes; components get view-model types.
+  Enforced by: Biome · `rules/biome/snapshot-shapes-in-snapshots.grit` (imports of those snapshots)
+- User-facing copy goes in every locale under `apps/desktop/src/renderer/src/i18n/locales/`; pure modules stay translation-free, wherever they sit.
   Enforced by: Vitest · `rules/repo/locales-share-keys.test.ts` (every locale has every key)
-  Enforced by: Biome · `rules/biome/pure-modules-translation-free.grit` (translation-free renderer `*.ts`, but `*-text.ts`, hooks, `i18n/` and `test/`)
+  Enforced by: Biome · `rules/biome/pure-modules-translation-free.grit` (translation-free renderer `*.ts`, but `*-text.ts`, hooks, the i18n setup and `test/`)
 - Declare an object type as an interface; keep `type` for unions and the rest.
   Enforced by: Biome · `style/useConsistentTypeDefinitions`
 - Export by name in the renderer.
