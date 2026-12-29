@@ -105,6 +105,16 @@ describe('useCalendarVisibility', () => {
     expect(visibility().isFolded('sp_1')).toBe(false)
   })
 
+  it('shows a toggle made before main first answers, then what main says', async () => {
+    const { source, visibility, lastSaved } = renderVisibility()
+    await act(async () => visibility().toggle([TASK]))
+    expect(visibility().stateOf([TASK])).toBe('hidden')
+    expect(lastSaved()).toEqual({ ...EVERYTHING_SHOWN, hidden: [TASK] })
+
+    await source.answer(EVERYTHING_SHOWN)
+    expect(visibility().stateOf([TASK])).toBe('shown')
+  })
+
   it('says whether all, none or some of several sources are Hidden', async () => {
     const { source, visibility } = renderVisibility()
     await source.answer({ ...EVERYTHING_SHOWN, hidden: [TASK] })

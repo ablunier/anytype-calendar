@@ -1,6 +1,6 @@
 import { IconButton } from '@renderer/components/ui'
 import { eventsOnDay, lastDayOf } from '@renderer/dates/dates'
-import { objectKey } from '@renderer/screens/calendar/useCalendarVisibility'
+import { objectKey } from '@renderer/screens/calendar/event/object-key'
 import type { CalendarEvent, CalendarSource, DetailTarget, Space } from '@renderer/types'
 import type { EventsRescheduleRequest } from '@shared/ipc'
 import { useTranslation } from 'react-i18next'

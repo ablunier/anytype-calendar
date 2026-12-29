@@ -1,8 +1,9 @@
-/* What the calendar's sidebar hides and folds. A Hidden source is still read: its events are
+/* A Hidden source is still read: its events are
  * dropped from what is drawn, so showing it again needs no request. Sources go by
  * `CalendarSource.key` and `CalendarSubscription.key`, which `CalendarEvent.type` carries too. */
 
 import { usePendingPushedState } from '@renderer/hooks/usePendingPushedState'
+import { objectKey } from '@renderer/screens/calendar/event/object-key'
 import { subscriptionKeysFor } from '@renderer/snapshots/feeds'
 import { isOnboarded, selectedSourceKeys } from '@renderer/snapshots/schema'
 import type { CalendarEvent } from '@renderer/types'
@@ -80,7 +81,6 @@ export function useCalendarVisibility({ selection, feeds }: CalendarVisibilityRe
   }
 }
 
-/** The part of `CalendarVisibility` that follows from the Hidden keys alone. */
 export function hiddenAnswers(hiddenKeys: readonly string[]): HiddenAnswers {
   const hidden = new Set(hiddenKeys)
   return {
@@ -106,9 +106,4 @@ export function hiddenAnswers(hiddenKeys: readonly string[]): HiddenAnswers {
       })
     },
   }
-}
-
-/** Space ids and object ids never contain a newline, so the pair cannot collide. */
-export function objectKey({ space, id }: CalendarEvent): string {
-  return `${space}\n${id}`
 }
