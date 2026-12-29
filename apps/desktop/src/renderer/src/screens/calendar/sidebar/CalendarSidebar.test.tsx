@@ -1,5 +1,5 @@
 import type { EventsSpan } from '@anytype-calendar/events/domain'
-import { hiddenAnswers } from '@renderer/screens/calendar/useCalendarVisibility'
+import { fakeVisibility } from '@renderer/screens/calendar/fake-visibility'
 import { renderWithI18n } from '@renderer/test/render'
 import { screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
@@ -17,15 +17,7 @@ function renderSidebar(span: EventsSpan) {
       spaces={[]}
       sources={[]}
       feeds={[]}
-      visibility={{
-        ...hiddenAnswers([]),
-        sidebarCollapsed: false,
-        isFolded: () => false,
-        toggle: vi.fn(),
-        showAll: vi.fn(),
-        toggleFolded: vi.fn(),
-        toggleSidebar: vi.fn(),
-      }}
+      visibility={fakeVisibility()}
       onAddCalendar={vi.fn()}
     />
   )

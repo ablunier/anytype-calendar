@@ -3,43 +3,28 @@ import type { CalendarEvent } from '@renderer/types'
 import type { CalendarVisibilitySnapshot, FeedsSnapshot, SchemaSelectionSnapshot } from '@shared/ipc'
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { useCalendarVisibility } from './useCalendarVisibility'
+import { type CalendarVisibilityRead, useCalendarVisibility } from './useCalendarVisibility'
 
 const TASK = 'sp_1:task'
 const NOTE = 'sp_1:note'
 const OPEN = 'sp_1:query:q_open'
 const HOLIDAYS = 'feed:holidays'
 
+const savedType = (typeKey: string) => ({
+  spaceId: 'sp_1',
+  typeKey,
+  from: 'due_date',
+  to: null,
+  includesTime: false,
+  colourBy: null,
+  panel: [],
+  done: null,
+  location: null,
+})
+
 const SELECTION: SchemaSelectionSnapshot = {
   phase: 'saved',
-  selection: {
-    spaceIds: ['sp_1'],
-    types: [
-      {
-        spaceId: 'sp_1',
-        typeKey: 'task',
-        from: 'due_date',
-        to: null,
-        includesTime: false,
-        colourBy: null,
-        panel: [],
-        done: null,
-        location: null,
-      },
-      {
-        spaceId: 'sp_1',
-        typeKey: 'note',
-        from: 'due_date',
-        to: null,
-        includesTime: false,
-        colourBy: null,
-        panel: [],
-        done: null,
-        location: null,
-      },
-    ],
-    queries: [],
-  },
+  selection: { spaceIds: ['sp_1'], types: [savedType('task'), savedType('note')], queries: [] },
 }
 
 const FEEDS: FeedsSnapshot = {
@@ -58,9 +43,7 @@ const FEEDS: FeedsSnapshot = {
 
 const EVERYTHING_SHOWN: CalendarVisibilitySnapshot = { hidden: [], collapsed: false, collapsedSpaces: [] }
 
-type Read = Parameters<typeof useCalendarVisibility>[0]
-
-function renderVisibility(read: Read = { selection: SELECTION, feeds: FEEDS }) {
+function renderVisibility(read: CalendarVisibilityRead = { selection: SELECTION, feeds: FEEDS }) {
   const source = fakePreferenceSource<CalendarVisibilitySnapshot>()
   vi.stubGlobal('api', { calendarVisibility: source })
   const view = renderHook(useCalendarVisibility, { initialProps: read })
@@ -162,7 +145,7 @@ describe('useCalendarVisibility', () => {
     expect(lastSaved()?.hidden).toEqual([HOLIDAYS, TASK])
   })
 
-  it.each<[string, Read]>([
+  it.each<[string, CalendarVisibilityRead]>([
     ['the Selection', { selection: undefined, feeds: FEEDS }],
     ['a saved Selection', { selection: { phase: 'unset' }, feeds: FEEDS }],
     ['the Subscriptions', { selection: SELECTION, feeds: undefined }],

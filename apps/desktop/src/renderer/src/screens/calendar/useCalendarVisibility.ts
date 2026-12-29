@@ -1,6 +1,6 @@
-/* A Hidden source is still read: its events are
- * dropped from what is drawn, so showing it again needs no request. Sources go by
- * `CalendarSource.key` and `CalendarSubscription.key`, which `CalendarEvent.type` carries too. */
+/* A Hidden source is still read: its events are dropped from what is drawn, so showing it
+ * again needs no request. Sources go by `CalendarSource.key` and `CalendarSubscription.key`,
+ * which `CalendarEvent.type` carries too. */
 
 import { usePendingPushedState } from '@renderer/hooks/usePendingPushedState'
 import { objectKey } from '@renderer/screens/calendar/event/object-key'
@@ -62,7 +62,7 @@ export function useCalendarVisibility({ selection, feeds }: CalendarVisibilityRe
     toggle: (keys) =>
       change((current) => {
         const hidden = new Set(current.hidden)
-        const show = hiddenAnswers(current.hidden).stateOf(keys) === 'hidden'
+        const show = keys.every((key) => hidden.has(key))
         for (const key of keys) {
           if (show) hidden.delete(key)
           else hidden.add(key)

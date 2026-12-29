@@ -7,6 +7,7 @@ import type { EventsEditResult } from '@shared/ipc'
 import { act, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { CalendarScreen, type CalendarScreenProps } from './CalendarScreen'
+import { fakeVisibility } from './fake-visibility'
 import { hiddenAnswers } from './useCalendarVisibility'
 
 const edit = en.calendar.edit
@@ -79,9 +80,7 @@ function renderCalendar(overrides: Partial<FlatProps> = {}) {
     trackedSpaceKeys: ['work'],
     sources: [task, note],
     feeds: [],
-    ...hiddenAnswers([]),
-    sidebarCollapsed: false,
-    isFolded: () => false,
+    ...fakeVisibility(),
     tracksAnything: true,
     today: '2026-11-03',
     nowMinute: 600,
@@ -94,10 +93,6 @@ function renderCalendar(overrides: Partial<FlatProps> = {}) {
     onReschedule: edited({ ok: true }),
     onCreate: edited({ ok: true }),
     onSetDone: edited({ ok: true }),
-    toggle: vi.fn(),
-    showAll: vi.fn(),
-    toggleSidebar: vi.fn(),
-    toggleFolded: vi.fn(),
     onSelectDate: vi.fn(),
     onToggleTheme: vi.fn(),
     onOpenSettings: vi.fn(),
@@ -326,7 +321,7 @@ describe('CalendarScreen detail panel', () => {
     const { user, update } = renderCalendar()
     await user.click(screen.getByRole('button', { name: 'Write the report' }))
     expect(eventPanel()).toBeInTheDocument()
-    update({ ...hiddenAnswers([task.key]) })
+    update(hiddenAnswers([task.key]))
     expect(eventPanel()).not.toBeInTheDocument()
   })
 
@@ -443,7 +438,7 @@ describe('CalendarScreen empty states', () => {
   })
 
   it('with everything hidden, offers to show it all', async () => {
-    const { user, props } = renderCalendar({ ...hiddenAnswers([task.key, note.key]) })
+    const { user, props } = renderCalendar(hiddenAnswers([task.key, note.key]))
     expect(screen.getByText('Everything is hidden')).toBeInTheDocument()
     expect(screen.queryByRole('grid', { name: 'Month' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Show all' }))

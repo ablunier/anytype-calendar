@@ -1,4 +1,5 @@
-import { hiddenAnswers, useCalendarVisibility } from '@renderer/screens/calendar/useCalendarVisibility'
+import { fakeVisibility } from '@renderer/screens/calendar/fake-visibility'
+import { useCalendarVisibility } from '@renderer/screens/calendar/useCalendarVisibility'
 import { fakePreferenceSource } from '@renderer/test/pushed-source'
 import { renderWithI18n } from '@renderer/test/render'
 import type { CalendarSource, CalendarSubscription, Space } from '@renderer/types'
@@ -96,11 +97,10 @@ describe('FeedList', () => {
       host: 'example.com',
       status: { state: 'synced' },
     }
-    const toggle = vi.fn()
-    const visibility = { ...hiddenAnswers([]), toggle }
+    const visibility = fakeVisibility()
     const { user } = renderWithI18n(<FeedList feeds={[feed]} visibility={visibility} />)
     screen.getByRole('checkbox', { name: 'Hide Holidays' }).focus()
     await user.keyboard(' ')
-    expect(toggle).toHaveBeenCalledWith(['feed:holidays'])
+    expect(visibility.toggle).toHaveBeenCalledWith(['feed:holidays'])
   })
 })

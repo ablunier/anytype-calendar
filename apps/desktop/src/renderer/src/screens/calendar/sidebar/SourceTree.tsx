@@ -58,21 +58,17 @@ export function SourceTree({
             </div>
             {folded ? null : (
               <ul className="m-0 flex list-none flex-col p-0 pl-16">
-                {children.map((source) => {
-                  return (
-                    <li key={source.key}>
-                      <ToggleRow
-                        state={stateOf([source.key])}
-                        name={source.label}
-                        marker={
-                          <Icon name={source.icon} size={16} className={`shrink-0 ${catText[source.category]}`} />
-                        }
-                        hue={source.category}
-                        onToggle={() => toggle([source.key])}
-                      />
-                    </li>
-                  )
-                })}
+                {children.map((source) => (
+                  <li key={source.key}>
+                    <ToggleRow
+                      state={stateOf([source.key])}
+                      name={source.label}
+                      marker={<Icon name={source.icon} size={16} className={`shrink-0 ${catText[source.category]}`} />}
+                      hue={source.category}
+                      onToggle={() => toggle([source.key])}
+                    />
+                  </li>
+                ))}
               </ul>
             )}
           </li>
