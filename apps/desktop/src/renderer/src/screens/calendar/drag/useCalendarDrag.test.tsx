@@ -1,4 +1,4 @@
-import { buildMonthGrid, buildWeek, isoDate } from '@renderer/lib/calendar'
+import { buildMonthGrid, buildWeek, isoDate } from '@renderer/dates/dates'
 import { MonthGrid } from '@renderer/screens/calendar/month/MonthGrid'
 import { TimeGrid } from '@renderer/screens/calendar/time-grid/TimeGrid'
 import { objectType } from '@renderer/test/fixtures'
@@ -168,8 +168,9 @@ describe('useCalendarDrag', () => {
     bar.getBoundingClientRect = rect(WEEK_WIDTH / 7, 20)
     const dataTransfer = dragData()
     drag(bar, 'dragstart', { x: 50 }, dataTransfer)
-    // Chromium starts no drag without data, and the hook writes the event it holds.
-    expect(dataTransfer.setData).toHaveBeenCalledExactlyOnceWith('application/x-anytype-calendar', 'ev_12')
+    // Chromium starts no drag without data, and the hook writes the object it holds: its space
+    // and its id, so two objects that share an id in different spaces stay apart.
+    expect(dataTransfer.setData).toHaveBeenCalledExactlyOnceWith('application/x-anytype-calendar', 'sp_1\nev_12')
     // A browser only fires drop on a target that cancelled dragover.
     expect(drag(monthCell(15), 'dragover', {}, dataTransfer)).toBe(false)
     drag(monthCell(15), 'drop', {}, dataTransfer)
