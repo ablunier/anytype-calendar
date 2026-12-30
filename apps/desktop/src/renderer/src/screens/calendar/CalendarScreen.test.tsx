@@ -237,6 +237,14 @@ describe('CalendarScreen creating', () => {
     expect(createDialog()).not.toBeInTheDocument()
   })
 
+  it.each([
+    ['editable', 'true'],
+    ['read-only', 'false'],
+  ] as const)('when the session is %s, sets draggable to %s', (editAccess, draggable) => {
+    renderCalendar({ editAccess })
+    expect(within(grid()).getByRole('button', { name: /Write the report/ })).toHaveAttribute('draggable', draggable)
+  })
+
   it('with no type to create, says to choose one in Settings', async () => {
     const { user } = renderCalendar({ creatableTypes: [] })
     await user.dblClick(day(20))
