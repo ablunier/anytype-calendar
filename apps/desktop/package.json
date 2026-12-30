@@ -32,10 +32,10 @@
     "@anytype-calendar/schema": "*",
     "@electron-toolkit/preload": "^3.0.2",
     "@electron-toolkit/utils": "^4.0.0",
-    "i18next": "^27.2.13",
+    "i18next": "^27.2.16",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-i18next": "^18.0.3",
+    "react-i18next": "^18.0.4",
     "update-electron-app": "^3.3.0"
   },
   "devDependencies": {
