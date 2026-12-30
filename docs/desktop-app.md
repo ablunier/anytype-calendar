@@ -171,11 +171,13 @@ Standard electron-vite three-process layout:
     Settings (`screens/config`) saves each change as it is made, and `SaveSchemaSelection`
     runs those saves one at a time, in order. Both screens start their Selection only once the
     account has been read: over no types, every saved date would fall back to a default.
-    The calendar's arrows, Today and view switcher only ask main for a span. When the span main
-    pushes back is another, `useCalendarSelection` clears the selected day, panel and create dialog
-    during render; `CalendarScreen` is not keyed by the span, so the control that asked keeps focus. Switching view saves the preference *and* asks for the new
-    span in one handler: the preference is only what the next launch opens on, while
-    `span.kind` is what this window draws. The new span is built around `switchDateFor` —
+    The calendar's arrows, Today, mini month and view switcher only ask main for a span, through one
+    module, `screens/calendar/span-navigation.ts`, which reads the clock when an intent is used. When
+    the span main pushes back is another, `useCalendarSelection` clears the selected day, panel and
+    create dialog during render; `CalendarScreen` is not keyed by the span, so the control that asked
+    keeps focus. Switching view saves the preference *and* asks for the new span in one intent: the
+    preference is only what the next launch opens on, while `span.kind` is what this window draws. The
+    new span is built around `switchDateFor` —
     today when the span on screen covers it, so switching from this month lands on this week,
     and otherwise the day the span is anchored on, so a reader of another month stays there.
     An agenda starts on the day it is asked for, so from this month it starts today and from

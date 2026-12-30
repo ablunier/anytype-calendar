@@ -215,6 +215,18 @@ describe('App', () => {
       )
     })
 
+    it('saves a switched view and asks main for its span', async () => {
+      renderWithI18n(<App />)
+      await showCalendar()
+      const showSpan = vi.fn(async () => {})
+      Object.assign(window.api.events, { showSpan })
+
+      act(() => last().navigation.onView('week'))
+
+      expect(window.api.calendarView.save).toHaveBeenCalledWith('week')
+      expect(showSpan).toHaveBeenCalledWith({ kind: 'week', start: { year: 2026, month: 8, day: 14 } })
+    })
+
     it('still moves the current time on a tick', async () => {
       renderWithI18n(<App />)
       await showCalendar()
