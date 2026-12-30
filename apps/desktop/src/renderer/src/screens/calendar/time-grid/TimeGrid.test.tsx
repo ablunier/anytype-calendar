@@ -132,6 +132,12 @@ describe('TimeGrid all-day band', () => {
     )
   })
 
+  it('draws both of two objects with the same id in different spaces', () => {
+    const trip = allDay('Object here', '2026-11-11')
+    renderWithI18n(timeGrid([trip, { ...trip, space: 'home', type: 'home/task', title: 'Object there' }]))
+    expect(drawn().map((bar) => bar.textContent)).toEqual(['Object here', 'Object there'])
+  })
+
   it('counts an object spanning several days on each day it covers', () => {
     const trips = Array.from({ length: 6 }, (_, index) => allDay(`Object ${index + 1}`, '2026-11-11', '2026-11-12'))
     renderWithI18n(timeGrid(trips))

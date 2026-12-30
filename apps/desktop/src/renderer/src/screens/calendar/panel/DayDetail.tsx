@@ -1,7 +1,7 @@
 import { longDate } from '@renderer/dates/dates'
 import { compareOnDate, timeOn } from '@renderer/screens/calendar/agenda/agenda'
 import { EventRow } from '@renderer/screens/calendar/event/EventRow'
-import { eventHue } from '@renderer/source/source-settings'
+import { objectKey } from '@renderer/screens/calendar/event/object-key'
 import type { CalendarEvent, CalendarSource } from '@renderer/types'
 import { useTranslation } from 'react-i18next'
 
@@ -24,20 +24,15 @@ export function DayDetail({ date, events, typesByKey, onOpenEvent }: DayDetailPr
         </span>
       </div>
       <div className="overflow-auto px-8 pb-16">
-        {[...events].sort(compareOnDate(date)).map((event) => {
-          const type = typesByKey.get(event.type)
-          return (
-            <EventRow
-              key={event.id}
-              title={event.title || t('common.untitled')}
-              time={timeOn(event, date)}
-              category={eventHue(event, type)}
-              done={event.done}
-              external={event.feed !== undefined}
-              onClick={() => onOpenEvent(event)}
-            />
-          )
-        })}
+        {[...events].sort(compareOnDate(date)).map((event) => (
+          <EventRow
+            key={objectKey(event)}
+            event={event}
+            source={typesByKey.get(event.type)}
+            time={timeOn(event, date)}
+            onClick={() => onOpenEvent(event)}
+          />
+        ))}
       </div>
     </div>
   )

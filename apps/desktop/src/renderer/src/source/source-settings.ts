@@ -1,15 +1,7 @@
 /* What Settings, onboarding and the calendar ask about Sources: how each is drawn, what its
  * settings can be, whether it is on the calendar, and which a space holds. */
 
-import type {
-  CalendarEvent,
-  CalendarSelection,
-  CalendarSource,
-  CategoryHue,
-  DateMapping,
-  SourceChange,
-  Space,
-} from '@renderer/types'
+import type { CalendarSelection, CalendarSource, DateMapping, SourceChange, Space } from '@renderer/types'
 
 export function sourcesOnCalendar(
   sources: CalendarSource[],
@@ -130,9 +122,4 @@ export function dateLabel(type: CalendarSource, key: string): string {
 /** Falls back to the key for a property the type no longer has. */
 export function panelLabel(type: CalendarSource, key: string): string {
   return type.panelProps.find((prop) => prop.key === key)?.label ?? key
-}
-
-/** Its colour-by option's hue, else its type's; neutral for a type no longer read. */
-export function eventHue(event: CalendarEvent, type: CalendarSource | undefined): CategoryHue {
-  return event.category ?? type?.category ?? 'graphite'
 }

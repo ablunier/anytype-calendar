@@ -2,7 +2,7 @@ import { TypeTile } from '@renderer/components/app/TypeTile'
 import { Icon } from '@renderer/components/ui'
 import { addDays, shortDate } from '@renderer/dates/dates'
 import { EventRow } from '@renderer/screens/calendar/event/EventRow'
-import { eventHue } from '@renderer/source/source-settings'
+import { objectKey } from '@renderer/screens/calendar/event/object-key'
 import type { CalendarEvent, CalendarSource, Space } from '@renderer/types'
 import { useEffect, useEffectEvent, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -100,19 +100,17 @@ export function AgendaList({
               ) : (
                 <ul className="flex flex-col">
                   {day.rows.map((row, index) => (
-                    <li key={`${row.event.space}:${row.event.id}`}>
+                    <li key={objectKey(row.event)}>
                       {day.nowBefore === index ? <NowLine /> : null}
                       <EventRow
-                        title={row.event.title || t('common.untitled')}
-                        category={eventHue(row.event, typesByKey.get(row.event.type))}
+                        event={row.event}
+                        source={typesByKey.get(row.event.type)}
                         time={row.time}
                         {...(row.range
                           ? { note: t('calendar.agenda.rangeDay', { day: row.range.day, of: row.range.of }) }
                           : {})}
                         subtitle={<RowSubtitle row={row} typesByKey={typesByKey} spacesByKey={spacesByKey} />}
-                        done={row.event.done}
                         dimmed={row.ended}
-                        external={row.event.feed !== undefined}
                         onClick={() => onOpenEvent(row.event, day.date)}
                       />
                     </li>

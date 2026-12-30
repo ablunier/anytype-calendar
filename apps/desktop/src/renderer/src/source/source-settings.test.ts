@@ -1,9 +1,8 @@
-import type { CalendarEvent, CalendarSource, Space } from '@renderer/types'
+import type { CalendarSource, Space } from '@renderer/types'
 import { describe, expect, test } from 'vitest'
 import {
   changedMapping,
   dateLabel,
-  eventHue,
   mappingIn,
   offeredMapping,
   offersDates,
@@ -213,25 +212,6 @@ describe('mappingIn', () => {
       done: null,
       location: 'location',
     })
-  })
-})
-
-describe('eventHue', () => {
-  const event: CalendarEvent = {
-    id: 'o',
-    title: '',
-    type: TASK.key,
-    space: 'sp_1',
-    rank: 0,
-    date: '2026-09-01',
-    allDay: true,
-    details: [],
-  }
-
-  test("is the event's own hue, else its type's, else neutral", () => {
-    expect(eventHue({ ...event, category: 'clay' }, TASK)).toBe('clay')
-    expect(eventHue(event, TASK)).toBe('denim')
-    expect(eventHue(event, undefined)).toBe('graphite')
   })
 })
 

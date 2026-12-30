@@ -9,24 +9,15 @@ import {
 import { useDoubleClickSlot } from '@renderer/screens/calendar/create/useDoubleClickSlot'
 import { timedLanding } from '@renderer/screens/calendar/drag/calendar-drag'
 import type { CalendarDrag } from '@renderer/screens/calendar/drag/useCalendarDrag'
-import { eventHue } from '@renderer/source/source-settings'
+import { objectKey } from '@renderer/screens/calendar/event/object-key'
 import type { CalendarEvent, CalendarSlot, CalendarSource, DayColumn } from '@renderer/types'
-import {
-  type CSSProperties,
-  type DragEvent,
-  type MouseEvent,
-  useEffect,
-  useEffectEvent,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { type CSSProperties, type MouseEvent, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { AllDayBand } from './AllDayBand'
 import { TimedEvent } from './TimedEvent'
 import { TimeGutter } from './TimeGutter'
-import { layOutDayColumn, minuteAt, SNAP_MINUTES, splitDayEvents, type TimedSegment } from './time-grid'
+import { layOutDayColumn, minuteAt, SNAP_MINUTES, splitDayEvents } from './time-grid'
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour)
 
@@ -111,19 +102,6 @@ export function TimeGrid({
 
   const dragged = drag?.dragged ?? null
   const landing = timedLanding(dragged, drag?.over ?? null)
-
-  const startDrag = (segment: TimedSegment, date: string) => (event: DragEvent, mode: 'move' | 'resize') => {
-    if (!drag) return
-    const drawn = { startMinute: segment.startMinute, endMinute: segment.endMinute }
-    if (mode === 'resize') {
-      drag.start({ kind: 'resize', event: segment.event, date, drawn }, event)
-      return
-    }
-    // The box is as tall as the minutes it is drawn over.
-    const { top, height } = event.currentTarget.getBoundingClientRect()
-    const held = ((event.clientY - top) / height) * (drawn.endMinute - drawn.startMinute)
-    drag.start({ kind: 'move', event: segment.event, grab: { at: 'time', date, held, drawn } }, event)
-  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col border-l border-grid-line">
@@ -238,20 +216,13 @@ export function TimeGrid({
 
                     {layOutDayColumn(split[index]?.timed ?? []).map((segment) => {
                       const { event } = segment
-                      const type = typesByKey.get(event.type)
                       return (
                         <TimedEvent
-                          key={event.id}
+                          key={objectKey(event)}
                           segment={segment}
-                          title={event.title || t('common.untitled')}
-                          category={eventHue(event, type)}
-                          {...(event.done === undefined ? {} : { done: event.done })}
-                          {...(drag && !event.feed
-                            ? { onDragStart: startDrag(segment, day.date), onDragEnd: drag.end }
-                            : {})}
-                          // Only a type with a To date has an end to pull; a feed's event has no type.
-                          resizable={Boolean(type?.to)}
-                          lifted={drag?.draggingId === event.id}
+                          source={typesByKey.get(event.type)}
+                          date={day.date}
+                          drag={drag}
                           onClick={() => onOpenEvent(event, day.date)}
                         />
                       )
@@ -266,8 +237,9 @@ export function TimeGrid({
                           column: 0,
                           columns: 1,
                         }}
-                        title={dragged.event.title || t('common.untitled')}
-                        category={eventHue(dragged.event, typesByKey.get(dragged.event.type))}
+                        source={typesByKey.get(dragged.event.type)}
+                        date={day.date}
+                        drag={null}
                         time={timeOfMinute(landing.startMinute)}
                         preview
                         onClick={() => {}}
