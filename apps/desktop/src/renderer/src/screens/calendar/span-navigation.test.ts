@@ -34,6 +34,22 @@ describe('spanNavigationFor', () => {
     expect(saveView).not.toHaveBeenCalled()
   })
 
+  // With Sunday (6) first, the week of Wednesday 10 March 2027 starts on the 7th.
+  it('asks for weeks and agendas as the user set them', () => {
+    const showSpan = vi.fn()
+    const navigation = spanNavigationFor({
+      span: week(2026, 8, 13),
+      weekStart: 6,
+      agendaDays: 28,
+      showSpan,
+      saveView: vi.fn(),
+    })
+    navigation.onSelectDate('2027-03-10')
+    expect(showSpan).toHaveBeenLastCalledWith(week(2027, 2, 7))
+    navigation.onView('agenda')
+    expect(showSpan).toHaveBeenLastCalledWith({ ...agenda(2026, 8, 13), days: 28 })
+  })
+
   // 10 March 2027 is a Wednesday.
   it.each([
     { view: 'month', span: month(2026, 8), wanted: month(2027, 2) },
@@ -104,11 +120,11 @@ describe('spanNavigationFor', () => {
     })
 
     it('covers the new day for a view switched just after midnight', () => {
-      vi.setSystemTime(new Date('2026-09-20T23:59:59'))
-      const { navigation, showSpan } = navigate(week(2026, 8, 21))
-      vi.setSystemTime(new Date('2026-09-21T00:00:01'))
+      vi.setSystemTime(new Date('2026-09-15T23:59:59'))
+      const { navigation, showSpan } = navigate(week(2026, 8, 14))
+      vi.setSystemTime(new Date('2026-09-16T00:00:01'))
       navigation.onView('day')
-      expect(showSpan).toHaveBeenCalledExactlyOnceWith(day(2026, 8, 21))
+      expect(showSpan).toHaveBeenCalledExactlyOnceWith(day(2026, 8, 16))
     })
   })
 })
