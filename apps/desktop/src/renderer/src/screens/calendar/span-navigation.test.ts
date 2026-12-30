@@ -1,4 +1,4 @@
-import type { EventsSpan } from '@anytype-calendar/events/domain'
+import type { EventsAgendaDays, EventsSpan } from '@anytype-calendar/events/domain'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { spanNavigationFor } from './span-navigation'
 
@@ -12,10 +12,10 @@ const agenda = (year: number, m: number, d: number): EventsSpan => ({
 })
 
 /** Months count from 0: 8 is September. */
-function navigate(span: EventsSpan) {
+function navigate(span: EventsSpan, settings: { weekStart?: number; agendaDays?: EventsAgendaDays } = {}) {
   const showSpan = vi.fn()
   const saveView = vi.fn()
-  const navigation = spanNavigationFor({ span, weekStart: 0, agendaDays: 14, showSpan, saveView })
+  const navigation = spanNavigationFor({ span, weekStart: 0, agendaDays: 14, ...settings, showSpan, saveView })
   return { navigation, showSpan, saveView }
 }
 
@@ -36,14 +36,7 @@ describe('spanNavigationFor', () => {
 
   // With Sunday (6) first, the week of Wednesday 10 March 2027 starts on the 7th.
   it('asks for weeks and agendas as the user set them', () => {
-    const showSpan = vi.fn()
-    const navigation = spanNavigationFor({
-      span: week(2026, 8, 13),
-      weekStart: 6,
-      agendaDays: 28,
-      showSpan,
-      saveView: vi.fn(),
-    })
+    const { navigation, showSpan } = navigate(week(2026, 8, 13), { weekStart: 6, agendaDays: 28 })
     navigation.onSelectDate('2027-03-10')
     expect(showSpan).toHaveBeenLastCalledWith(week(2027, 2, 7))
     navigation.onView('agenda')
