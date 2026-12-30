@@ -1,14 +1,9 @@
 import { SpaceMonogram } from '@renderer/components/app/SpaceMonogram'
 import { Button, Icon, Tag } from '@renderer/components/ui'
 import { formatTime, shortDate } from '@renderer/dates/dates'
+import { drawnEvent } from '@renderer/screens/calendar/event/drawn-event-text'
 import { useTimeFormatValue } from '@renderer/screens/calendar/TimeFormatContext'
-import {
-  addEndRequestFor,
-  clearEndRequestFor,
-  endRequestFor,
-  hasOwnEnd,
-  startRequestFor,
-} from '@renderer/snapshots/events'
+import { addEndRequestFor, clearEndRequestFor, endRequestFor, startRequestFor } from '@renderer/snapshots/events'
 import { dateLabel } from '@renderer/source/source-settings'
 import type { CalendarEvent, CalendarSource, FeedEventDetails, Space } from '@renderer/types'
 import type { EventsRescheduleRequest } from '@shared/ipc'
@@ -156,7 +151,7 @@ export function EventDetail({
   const { t } = useTranslation()
   const space = spacesByKey.get(event.space)
   const editable = readOnlyReason === null
-  const ownEnd = type !== undefined && hasOwnEnd(type)
+  const { name, resizable } = drawnEvent(t, event, type)
   const { date, time, until } = event
   const endTime = event.end ?? time
 
@@ -168,7 +163,7 @@ export function EventDetail({
       }
     : undefined
   const endEdit: DateEdit | undefined =
-    editable && ownEnd && until !== undefined
+    editable && resizable && until !== undefined
       ? {
           picker,
           min: date,
@@ -184,7 +179,7 @@ export function EventDetail({
   return (
     <div className="flex flex-col gap-16 overflow-auto px-16 py-20">
       <div className="flex flex-col gap-8">
-        <h2 className="type-heading text-h4 text-pretty text-ink-primary">{event.title || t('common.untitled')}</h2>
+        <h2 className="type-heading text-h4 text-pretty text-ink-primary">{name}</h2>
         <div className="flex items-center gap-8">
           {type ? (
             <Tag category={type.category} icon={type.icon}>
@@ -223,7 +218,7 @@ export function EventDetail({
                 </>
               ) : null}
             </div>
-            {editable && ownEnd ? (
+            {editable && resizable ? (
               until ? (
                 <Button
                   variant="ghost"
@@ -305,13 +300,13 @@ export interface FeedEventDetailProps {
  */
 export function FeedEventDetail({ event, feed }: FeedEventDetailProps): React.JSX.Element {
   const { t } = useTranslation()
-  const category = event.category ?? 'graphite'
+  const { name, hue } = drawnEvent(t, event, undefined)
   return (
     <div className="flex flex-col gap-16 overflow-auto px-16 py-20">
       <div className="flex flex-col gap-8">
-        <h2 className="type-heading text-h4 text-pretty text-ink-primary">{event.title || t('common.untitled')}</h2>
+        <h2 className="type-heading text-h4 text-pretty text-ink-primary">{name}</h2>
         <div className="flex items-center gap-8">
-          <Tag category={category} icon="rss">
+          <Tag category={hue} icon="rss">
             {feed.calendar}
           </Tag>
         </div>

@@ -1,9 +1,9 @@
 import { dayLabel } from '@renderer/dates/dates'
 import { useDoubleClickSlot } from '@renderer/screens/calendar/create/useDoubleClickSlot'
-import { type CalendarDrag, grabbedDate } from '@renderer/screens/calendar/drag/useCalendarDrag'
+import type { CalendarDrag } from '@renderer/screens/calendar/drag/useCalendarDrag'
 import { EventChip } from '@renderer/screens/calendar/event/EventChip'
 import { layOutWeek } from '@renderer/screens/calendar/event/month-layout'
-import { eventHue } from '@renderer/source/source-settings'
+import { objectKey } from '@renderer/screens/calendar/event/object-key'
 import type { CalendarEvent, CalendarSource, DayColumn } from '@renderer/types'
 import { type CSSProperties, type MouseEvent, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -41,7 +41,7 @@ export function AllDayBand({
 }: AllDayBandProps): React.JSX.Element {
   const { t, i18n } = useTranslation()
   // One bar per object, so an object covering several of these days is laid out once.
-  const events = [...new Map(eventsByDay.flat().map((event) => [event.id, event])).values()]
+  const events = [...new Map(eventsByDay.flat().map((event) => [objectKey(event), event])).values()]
   const fullLayout = layOutWeek(events, days, Number.POSITIVE_INFINITY)
   // One lane over is drawn too: the row of "+N more" would take the room of the bar it hides.
   const crowded = fullLayout.lanes > COLLAPSED_LANES + 1
@@ -119,39 +119,16 @@ export function AllDayBand({
             </div>
           )
         })}
-        {layout.segments.map((segment) => {
-          const type = typesByKey.get(segment.event.type)
-          return (
-            <EventChip
-              key={segment.event.id}
-              segment={segment}
-              title={segment.event.title || t('common.untitled')}
-              category={eventHue(segment.event, type)}
-              allDay={segment.event.allDay}
-              time={segment.continuesBefore ? undefined : segment.event.time}
-              {...(segment.event.done === undefined ? {} : { done: segment.event.done })}
-              lifted={drag?.draggingId === segment.event.id}
-              {...(drag && !segment.event.feed
-                ? {
-                    onDragStart: (event: React.DragEvent) =>
-                      drag.start(
-                        {
-                          kind: 'move',
-                          event: segment.event,
-                          grab: {
-                            at: 'day',
-                            date: grabbedDate(event, days[segment.column]?.date ?? '', segment.span),
-                          },
-                        },
-                        event,
-                      ),
-                    onDragEnd: drag.end,
-                  }
-                : {})}
-              onClick={() => onOpenEvent(segment.event, days[segment.column]?.date ?? days[0]?.date ?? '')}
-            />
-          )
-        })}
+        {layout.segments.map((segment) => (
+          <EventChip
+            key={objectKey(segment.event)}
+            segment={segment}
+            source={typesByKey.get(segment.event.type)}
+            date={days[segment.column]?.date ?? ''}
+            drag={drag}
+            onClick={() => onOpenEvent(segment.event, days[segment.column]?.date ?? days[0]?.date ?? '')}
+          />
+        ))}
       </div>
     </div>
   )

@@ -1,3 +1,4 @@
+import { eventName } from '@renderer/screens/calendar/event/drawn-event-text'
 import type { EditAccess } from '@renderer/types'
 import type { EventsEditResult } from '@shared/ipc'
 import type { TFunction } from 'i18next'
@@ -35,7 +36,7 @@ export function editProblemText(t: TFunction, result: EventsEditResult): string 
  * toast can come up after its dialog was cancelled, over the dialog of another.
  */
 export function createProblemText(t: TFunction, name: string, result: EventsEditResult): string | null {
-  const named = name || t('common.untitled')
+  const named = eventName(t, name)
   if (!result.ok) return t('calendar.create.notCreated', { name: named, reason: editFailureText(t, result) })
   if (!result.collection) return null
   const reason = editFailureText(t, { ok: false, ...result.collection })

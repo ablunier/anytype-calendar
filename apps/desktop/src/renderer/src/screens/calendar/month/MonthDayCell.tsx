@@ -1,7 +1,7 @@
-import { type CalendarDrag, grabbedDate } from '@renderer/screens/calendar/drag/useCalendarDrag'
+import type { CalendarDrag } from '@renderer/screens/calendar/drag/useCalendarDrag'
 import { EventChip } from '@renderer/screens/calendar/event/EventChip'
 import type { EventSegment } from '@renderer/screens/calendar/event/month-layout'
-import { eventHue } from '@renderer/source/source-settings'
+import { objectKey } from '@renderer/screens/calendar/event/object-key'
 import type { CalendarEvent, CalendarSource, MonthCell } from '@renderer/types'
 import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -103,36 +103,16 @@ export function MonthDayCell({
         </span>
       ) : null}
 
-      {segments.map((segment) => {
-        const type = typesByKey.get(segment.event.type)
-        return (
-          <EventChip
-            key={segment.event.id}
-            segment={segment}
-            title={segment.event.title || t('common.untitled')}
-            category={eventHue(segment.event, type)}
-            time={segment.continuesBefore ? undefined : segment.event.time}
-            allDay={segment.event.allDay}
-            done={segment.event.done}
-            lifted={drag?.draggingId === segment.event.id}
-            {...(drag && !segment.event.feed
-              ? {
-                  onDragStart: (event: React.DragEvent) =>
-                    drag.start(
-                      {
-                        kind: 'move',
-                        event: segment.event,
-                        grab: { at: 'day', date: grabbedDate(event, cell.date, segment.span) },
-                      },
-                      event,
-                    ),
-                  onDragEnd: drag.end,
-                }
-              : {})}
-            onClick={() => onOpenEvent(segment.event)}
-          />
-        )
-      })}
+      {segments.map((segment) => (
+        <EventChip
+          key={objectKey(segment.event)}
+          segment={segment}
+          source={typesByKey.get(segment.event.type)}
+          date={cell.date}
+          drag={drag}
+          onClick={() => onOpenEvent(segment.event)}
+        />
+      ))}
     </td>
   )
 }

@@ -1,4 +1,5 @@
 import { addDays } from '@renderer/dates/dates'
+import { objectKey } from '@renderer/screens/calendar/event/object-key'
 import { minuteAt } from '@renderer/screens/calendar/time-grid/time-grid'
 import type { CalendarEvent, CalendarSlot } from '@renderer/types'
 import { type DragEvent, useState } from 'react'
@@ -24,7 +25,7 @@ export interface CalendarDropTarget {
 export interface CalendarDrag {
   dragged: CalendarDragged | null
   /** The event being dragged, so it can be drawn as lifted. */
-  draggingId: string | null
+  draggingKey: string | null
   /** The slot under the pointer, while it is over a target that takes the drag. */
   over: CalendarSlot | null
   /** The day under the pointer, while it is over a day target, to mark where the drop lands. */
@@ -100,12 +101,12 @@ export function useCalendarDrag({ onMove, onResize }: CalendarDragActions): Cale
 
   return {
     dragged,
-    draggingId: dragged?.event.id ?? null,
+    draggingKey: dragged ? objectKey(dragged.event) : null,
     over,
     overDate: over?.minute === null ? over.date : null,
     start: (next, drag) => {
       drag.dataTransfer.effectAllowed = 'move'
-      drag.dataTransfer.setData(DRAG_TYPE, next.event.id)
+      drag.dataTransfer.setData(DRAG_TYPE, objectKey(next.event))
       if (next.kind === 'resize' || next.grab.at === 'time') drag.dataTransfer.setDragImage(NO_IMAGE, 0, 0)
       setDragged(next)
     },

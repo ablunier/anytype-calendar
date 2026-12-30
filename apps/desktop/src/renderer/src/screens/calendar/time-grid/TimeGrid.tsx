@@ -9,7 +9,7 @@ import {
 import { useDoubleClickSlot } from '@renderer/screens/calendar/create/useDoubleClickSlot'
 import { timedLanding } from '@renderer/screens/calendar/drag/calendar-drag'
 import type { CalendarDrag } from '@renderer/screens/calendar/drag/useCalendarDrag'
-import { eventHue } from '@renderer/source/source-settings'
+import { drawnEvent } from '@renderer/screens/calendar/event/drawn-event-text'
 import type { CalendarEvent, CalendarSlot, CalendarSource, DayColumn } from '@renderer/types'
 import {
   type CSSProperties,
@@ -111,6 +111,7 @@ export function TimeGrid({
 
   const dragged = drag?.dragged ?? null
   const landing = timedLanding(dragged, drag?.over ?? null)
+  const landingDrawn = dragged && drawnEvent(t, dragged.event, typesByKey.get(dragged.event.type))
 
   const startDrag = (segment: TimedSegment, date: string) => (event: DragEvent, mode: 'move' | 'resize') => {
     if (!drag) return
@@ -238,26 +239,25 @@ export function TimeGrid({
 
                     {layOutDayColumn(split[index]?.timed ?? []).map((segment) => {
                       const { event } = segment
-                      const type = typesByKey.get(event.type)
+                      const { key, name, hue, movable, resizable } = drawnEvent(t, event, typesByKey.get(event.type))
                       return (
                         <TimedEvent
-                          key={event.id}
+                          key={key}
                           segment={segment}
-                          title={event.title || t('common.untitled')}
-                          category={eventHue(event, type)}
+                          title={name}
+                          category={hue}
                           {...(event.done === undefined ? {} : { done: event.done })}
-                          {...(drag && !event.feed
+                          {...(drag && movable
                             ? { onDragStart: startDrag(segment, day.date), onDragEnd: drag.end }
                             : {})}
-                          // Only a type with a To date has an end to pull; a feed's event has no type.
-                          resizable={Boolean(type?.to)}
-                          lifted={drag?.draggingId === event.id}
+                          resizable={resizable}
+                          lifted={drag?.draggingKey === key}
                           onClick={() => onOpenEvent(event, day.date)}
                         />
                       )
                     })}
 
-                    {dragged && landing?.date === day.date ? (
+                    {dragged && landingDrawn && landing?.date === day.date ? (
                       <TimedEvent
                         segment={{
                           event: dragged.event,
@@ -266,8 +266,8 @@ export function TimeGrid({
                           column: 0,
                           columns: 1,
                         }}
-                        title={dragged.event.title || t('common.untitled')}
-                        category={eventHue(dragged.event, typesByKey.get(dragged.event.type))}
+                        title={landingDrawn.name}
+                        category={landingDrawn.hue}
                         time={timeOfMinute(landing.startMinute)}
                         preview
                         onClick={() => {}}

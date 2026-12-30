@@ -334,13 +334,17 @@ Standard electron-vite three-process layout:
     From (`changedMapping`), a Query's first view until another is picked (`viewOf`) and
     which are on the calendar, chosen along with their space (`sourcesOnCalendar`). It also splits
     a space's types from its queries, picks the chosen spaces, and gives a Source's property
-    labels and an Event's hue.
+    labels.
   - `dates/dates.ts` — calendar grid/date math for every view, and date and time labels, over local `YYYY-MM-DD`
     dates, which compare in order as strings: `buildMonthGrid`, `buildWeek`, `addDays`, and
     the `monthLabel`/`rangeLabel`/`dayLabel` formatters. `rangeLabel`, for a week or an agenda, uses
     `Intl.DateTimeFormat`'s `formatRange`, which says only what changes between the two dates
     — the month once inside one, twice across two, the year twice only across New Year — in
     the locale's own order.
+  - `screens/calendar/event/drawn-event-text.ts` — what every view draws of an Event and its
+    Source (`drawnEvent`): its name or "Untitled", its hue, whether it may be moved, whether it
+    has an end of its own, and its identity, the space and object together (`object-key.ts`).
+    The month grid and the all-day band share one bar over it, `EventChip`.
   - `screens/calendar/event/month-layout.ts` — where a week's objects are drawn: one segment per object per
     week (`layOutWeek`), so a range is one continuous bar from its first day to its last,
     cut only at a week's edges — a month is read with a week of slack either side, so the days
