@@ -1,29 +1,12 @@
-import type { CalendarEvent, CalendarSource } from '@renderer/types'
+import { objectType } from '@renderer/test/fixtures'
+import type { CalendarEvent } from '@renderer/types'
 import type { TFunction } from 'i18next'
 import { describe, expect, it } from 'vitest'
 import { drawnEvent } from './drawn-event-text'
 
 const t = ((key: string) => (key === 'common.untitled' ? 'Untitled' : key)) as unknown as TFunction
 
-const TASK: CalendarSource = {
-  key: 'sp_1:task',
-  space: 'sp_1',
-  label: 'Task',
-  icon: 'check',
-  category: 'denim',
-  from: 'start_date',
-  to: 'end_date',
-  includesTime: false,
-  colourBy: null,
-  panel: [],
-  done: null,
-  location: null,
-  props: [],
-  panelProps: [],
-  selects: [],
-  checkboxes: [],
-  texts: [],
-}
+const TASK = objectType('sp_1', 'task', 'Task', { category: 'denim' })
 
 const EVENT: CalendarEvent = {
   id: 'ob_1',

@@ -119,16 +119,19 @@ export function AllDayBand({
             </div>
           )
         })}
-        {layout.segments.map((segment) => (
-          <EventChip
-            key={objectKey(segment.event)}
-            segment={segment}
-            source={typesByKey.get(segment.event.type)}
-            date={days[segment.column]?.date ?? ''}
-            drag={drag}
-            onClick={() => onOpenEvent(segment.event, days[segment.column]?.date ?? days[0]?.date ?? '')}
-          />
-        ))}
+        {layout.segments.map((segment) => {
+          const date = days[segment.column]?.date ?? ''
+          return (
+            <EventChip
+              key={objectKey(segment.event)}
+              segment={segment}
+              source={typesByKey.get(segment.event.type)}
+              date={date}
+              drag={drag}
+              onClick={() => onOpenEvent(segment.event, date)}
+            />
+          )
+        })}
       </div>
     </div>
   )

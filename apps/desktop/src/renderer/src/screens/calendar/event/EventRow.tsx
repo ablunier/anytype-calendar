@@ -2,42 +2,40 @@ import { catBg, Icon } from '@renderer/components/ui'
 import { formatTime } from '@renderer/dates/dates'
 import type { AgendaTime } from '@renderer/screens/calendar/agenda/agenda'
 import { useTimeFormatValue } from '@renderer/screens/calendar/TimeFormatContext'
-import type { CategoryHue } from '@renderer/types'
+import type { CalendarEvent, CalendarSource } from '@renderer/types'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { agendaTimeText } from './agenda-text'
+import { drawnEvent } from './drawn-event-text'
 
 export interface EventRowProps {
-  title: string
-  category: CategoryHue
+  event: CalendarEvent
+  source: CalendarSource | undefined
   time: AgendaTime
   /** Drawn after the title, e.g. which day of a range the row is. */
   note?: string
   /** A second line under the title. */
   subtitle?: ReactNode
-  done?: boolean
   /** Drawn faded, e.g. an object that is already over. */
   dimmed?: boolean
-  /** An event of a subscribed calendar, marked apart from Anytype's objects. */
-  external?: boolean
   selected?: boolean
   onClick: () => void
 }
 
 export function EventRow({
-  title,
-  category,
+  event,
+  source,
   time,
   note,
   subtitle,
-  done = false,
   dimmed = false,
-  external = false,
   selected = false,
   onClick,
 }: EventRowProps): React.JSX.Element {
   const { t, i18n } = useTranslation()
   const timeFormat = useTimeFormatValue()
+  const { name, hue } = drawnEvent(t, event, source)
+  const { done, feed } = event
   return (
     <button
       type="button"
@@ -57,7 +55,7 @@ export function EventRow({
       >
         {agendaTimeText(t, time, (hhmm) => formatTime(hhmm, timeFormat, i18n.language))}
       </span>
-      <span aria-hidden className={['size-6 shrink-0 rounded-pill', catBg[category]].join(' ')} />
+      <span aria-hidden className={['size-6 shrink-0 rounded-pill', catBg[hue]].join(' ')} />
       <span className="flex min-w-0 flex-1 flex-col gap-2">
         <span className="flex min-w-0 items-baseline gap-6">
           <span
@@ -67,13 +65,14 @@ export function EventRow({
               done ? (dimmed ? 'line-through' : 'line-through opacity-60') : '',
             ].join(' ')}
           >
-            {title}
+            {name}
           </span>
           {note ? <span className="shrink-0 type-caption text-tiny text-ink-tertiary">{note}</span> : null}
         </span>
         {subtitle}
       </span>
-      {external ? <Icon name="rss" size={12} className="shrink-0 text-ink-tertiary" /> : null}
+      {/* Marks a subscribed calendar's event apart from Anytype's objects. */}
+      {feed ? <Icon name="rss" size={12} className="shrink-0 text-ink-tertiary" /> : null}
     </button>
   )
 }

@@ -36,11 +36,9 @@ export function EventChip({ segment, source, date, drag, onClick }: EventChipPro
   const time = continuesBefore ? undefined : event.time
   /* Being dragged: drawn faint, so the day it lands on shows through. */
   const lifted = drag?.draggingKey === key
-  const onDragStart =
-    drag && movable
-      ? (dragging: DragEvent) =>
-          drag.start({ kind: 'move', event, grab: { at: 'day', date: grabbedDate(dragging, date, span) } }, dragging)
-      : undefined
+  const mover = movable ? drag : null
+  const startMove = (dragging: DragEvent): void =>
+    mover?.start({ kind: 'move', event, grab: { at: 'day', date: grabbedDate(dragging, date, span) } }, dragging)
 
   return (
     <button
@@ -51,9 +49,9 @@ export function EventChip({ segment, source, date, drag, onClick }: EventChipPro
       }}
       // A double-click on a bar is two clicks on it, not a double-click on the day to create.
       onDoubleClick={(event) => event.stopPropagation()}
-      draggable={onDragStart !== undefined}
-      onDragStart={onDragStart}
-      onDragEnd={onDragStart ? drag?.end : undefined}
+      draggable={mover !== null}
+      onDragStart={mover ? startMove : undefined}
+      onDragEnd={mover?.end}
       style={{ '--column': column, '--span': span, '--lane': lane } as CSSProperties}
       className={[
         'event-span flex min-h-20 items-center gap-6 border border-transparent px-6 py-2',
@@ -62,7 +60,7 @@ export function EventChip({ segment, source, date, drag, onClick }: EventChipPro
         continuesAfter ? 'event-span-open-end' : 'rounded-r-chip',
         allDay ? `${catBg[hue]} text-stone-000` : `${catBgSoft[hue]} ${catText[hue]}`,
         lifted ? 'opacity-40' : done ? 'opacity-55' : '',
-        onDragStart ? 'cursor-grab' : '',
+        mover ? 'cursor-grab' : '',
       ].join(' ')}
     >
       {!allDay ? <span aria-hidden className={['size-5 shrink-0 rounded-pill', catBg[hue]].join(' ')} /> : null}

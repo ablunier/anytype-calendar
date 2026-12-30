@@ -9,24 +9,15 @@ import {
 import { useDoubleClickSlot } from '@renderer/screens/calendar/create/useDoubleClickSlot'
 import { timedLanding } from '@renderer/screens/calendar/drag/calendar-drag'
 import type { CalendarDrag } from '@renderer/screens/calendar/drag/useCalendarDrag'
-import { drawnEvent } from '@renderer/screens/calendar/event/drawn-event-text'
+import { objectKey } from '@renderer/screens/calendar/event/object-key'
 import type { CalendarEvent, CalendarSlot, CalendarSource, DayColumn } from '@renderer/types'
-import {
-  type CSSProperties,
-  type DragEvent,
-  type MouseEvent,
-  useEffect,
-  useEffectEvent,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { type CSSProperties, type MouseEvent, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { AllDayBand } from './AllDayBand'
 import { TimedEvent } from './TimedEvent'
 import { TimeGutter } from './TimeGutter'
-import { layOutDayColumn, minuteAt, SNAP_MINUTES, splitDayEvents, type TimedSegment } from './time-grid'
+import { layOutDayColumn, minuteAt, SNAP_MINUTES, splitDayEvents } from './time-grid'
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour)
 
@@ -111,20 +102,6 @@ export function TimeGrid({
 
   const dragged = drag?.dragged ?? null
   const landing = timedLanding(dragged, drag?.over ?? null)
-  const landingDrawn = dragged && drawnEvent(t, dragged.event, typesByKey.get(dragged.event.type))
-
-  const startDrag = (segment: TimedSegment, date: string) => (event: DragEvent, mode: 'move' | 'resize') => {
-    if (!drag) return
-    const drawn = { startMinute: segment.startMinute, endMinute: segment.endMinute }
-    if (mode === 'resize') {
-      drag.start({ kind: 'resize', event: segment.event, date, drawn }, event)
-      return
-    }
-    // The box is as tall as the minutes it is drawn over.
-    const { top, height } = event.currentTarget.getBoundingClientRect()
-    const held = ((event.clientY - top) / height) * (drawn.endMinute - drawn.startMinute)
-    drag.start({ kind: 'move', event: segment.event, grab: { at: 'time', date, held, drawn } }, event)
-  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col border-l border-grid-line">
@@ -239,25 +216,19 @@ export function TimeGrid({
 
                     {layOutDayColumn(split[index]?.timed ?? []).map((segment) => {
                       const { event } = segment
-                      const { key, name, hue, movable, resizable } = drawnEvent(t, event, typesByKey.get(event.type))
                       return (
                         <TimedEvent
-                          key={key}
+                          key={objectKey(event)}
                           segment={segment}
-                          title={name}
-                          category={hue}
-                          {...(event.done === undefined ? {} : { done: event.done })}
-                          {...(drag && movable
-                            ? { onDragStart: startDrag(segment, day.date), onDragEnd: drag.end }
-                            : {})}
-                          resizable={resizable}
-                          lifted={drag?.draggingKey === key}
+                          source={typesByKey.get(event.type)}
+                          date={day.date}
+                          drag={drag}
                           onClick={() => onOpenEvent(event, day.date)}
                         />
                       )
                     })}
 
-                    {dragged && landingDrawn && landing?.date === day.date ? (
+                    {dragged && landing?.date === day.date ? (
                       <TimedEvent
                         segment={{
                           event: dragged.event,
@@ -266,8 +237,9 @@ export function TimeGrid({
                           column: 0,
                           columns: 1,
                         }}
-                        title={landingDrawn.name}
-                        category={landingDrawn.hue}
+                        source={typesByKey.get(dragged.event.type)}
+                        date={day.date}
+                        drag={null}
                         time={timeOfMinute(landing.startMinute)}
                         preview
                         onClick={() => {}}
