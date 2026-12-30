@@ -16,7 +16,6 @@ export interface DateNavigatorProps {
 export function DateNavigator({ title, span, onView, onPrev, onNext, onToday }: DateNavigatorProps): React.JSX.Element {
   const { t } = useTranslation()
   const view = span.kind
-  // How far one step moves an agenda, which its arrows' labels say.
   const step = span.kind === 'agenda' ? { count: span.days / 7 } : {}
   return (
     <div

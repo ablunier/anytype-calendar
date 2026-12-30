@@ -7,7 +7,7 @@ import { type AgendaDay, buildAgenda } from '@renderer/screens/calendar/agenda/a
 import { anchorOf, spanCovers, spanDays } from '@renderer/snapshots/events'
 import type { CalendarEvent, DayColumn, MonthCell, SyncDetail, SyncView } from '@renderer/types'
 
-export type MainAreaContent =
+type MainAreaContent =
   /** No chosen type sits in a chosen space, and no calendar is subscribed to. */
   | { kind: 'nothing-chosen' }
   | { kind: 'everything-hidden' }
@@ -22,7 +22,6 @@ export type MainAreaContent =
   /** The week and the day, which one grid draws. */
   | { kind: 'time-grid'; days: DayColumn[]; events: CalendarEvent[] }
 
-/** `label` is the span's name, as the navigator shows it. */
 export type MainArea = MainAreaContent & { label: string }
 
 export interface MainAreaInputs {

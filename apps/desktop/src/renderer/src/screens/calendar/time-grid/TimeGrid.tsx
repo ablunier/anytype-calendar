@@ -79,7 +79,7 @@ export function TimeGrid({
   const split = useMemo(() => days.map((day) => splitDayEvents(events, day.date)), [days, events])
   const weekdays = weekdayNames(i18n.language, 'short')
 
-  // Which days these are: an equal list handed again is not a move to other days.
+  // Compared by value: an equal list handed again is not a move to other days.
   const dates = days.map((day) => day.date).join(' ')
 
   /* Opened at the hour worth seeing rather than at midnight: where the day is now, or a
