@@ -15,13 +15,14 @@ import { useUpdate } from './hooks/useUpdate'
 import { reloadWindow } from './reload-window'
 import { AuthScreen } from './screens/auth/AuthScreen'
 import { CalendarScreen } from './screens/calendar/CalendarScreen'
+import { spanNavigationFor } from './screens/calendar/span-navigation'
 import { TimeFormatContext } from './screens/calendar/TimeFormatContext'
 import { useCalendarData } from './screens/calendar/useCalendarData'
 import { useCalendarVisibility } from './screens/calendar/useCalendarVisibility'
 import { useEvents } from './screens/calendar/useEvents'
 import { ConfigScreen } from './screens/config/ConfigScreen'
 import { OnboardingScreen } from './screens/onboarding/OnboardingScreen'
-import { localDate, localTime, shiftSpan, spanFor, switchDateFor } from './snapshots/events'
+import { localDate, localTime } from './snapshots/events'
 import { feedsFor } from './snapshots/feeds'
 import {
   hasNotGrantedSpaces,
@@ -33,7 +34,7 @@ import {
   typesFor,
 } from './snapshots/schema'
 import { apiAccessFor, apiKeyFor, authViewFor, editAccessFor } from './snapshots/session'
-import type { AuthView, CalendarView, ConnectedScreen } from './types'
+import type { AuthView, ConnectedScreen } from './types'
 
 /** Often enough for "synced 3 min ago" to stay true, and for today to move soon after midnight. */
 const SYNC_AGE_TICK_MS = 30_000
@@ -177,12 +178,6 @@ function App(): React.JSX.Element | null {
   const showSpan = (next: EventsSpan): void => {
     void window.api.events.showSpan(next)
   }
-  /* Switching view saves the choice and asks for the new span in one go: the preference is
-   * what the next launch opens on, the span is what this window draws. */
-  const showView = (view: CalendarView): void => {
-    preferences.calendarView.save(view)
-    showSpan(spanFor(view, switchDateFor(span, localDate(now)), weekStart, agendaDays))
-  }
   const subscriptions = feedsFor(feeds, now)
   return (
     <TimeFormatContext value={preferences.timeFormat.value}>
@@ -216,13 +211,13 @@ function App(): React.JSX.Element | null {
           onCreate: (request) => window.api.events.create(request),
           onSetDone: (request) => window.api.events.setDone(request),
         }}
-        navigation={{
-          onSelectDate: (date) => showSpan(spanFor(span.kind, date, weekStart, agendaDays)),
-          onView: showView,
-          onPrev: () => showSpan(shiftSpan(span, -1)),
-          onNext: () => showSpan(shiftSpan(span, 1)),
-          onToday: () => showSpan(spanFor(span.kind, localDate(Date.now()), weekStart, agendaDays)),
-        }}
+        navigation={spanNavigationFor({
+          span,
+          weekStart,
+          agendaDays,
+          showSpan,
+          saveView: preferences.calendarView.save,
+        })}
         update={{
           updateNotice: update && !update.dismissed ? update.available : null,
           onOpenRelease: () => void window.api.update.openRelease(),

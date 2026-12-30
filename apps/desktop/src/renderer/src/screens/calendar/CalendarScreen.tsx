@@ -11,7 +11,6 @@ import type {
   CalendarSlot,
   CalendarSource,
   CalendarSubscription,
-  CalendarView,
   Collection,
   Space,
   SyncView,
@@ -22,6 +21,7 @@ import { CalendarMain } from './CalendarMain'
 import { CalendarTopBar, type CalendarUpdate } from './CalendarTopBar'
 import { DateNavigator } from './DateNavigator'
 import { mainAreaFor } from './main-area'
+import type { CalendarNavigation } from './span-navigation'
 import { type CalendarEditRequests, useCalendarEdits } from './useCalendarEdits'
 import { useCalendarSelection } from './useCalendarSelection'
 import type { CalendarVisibility } from './useCalendarVisibility'
@@ -72,16 +72,6 @@ export interface CalendarEditing extends CalendarEditRequests {
   creatableTypes: CalendarSource[]
   /** By space key, the collections a new object can be added to. */
   collectionsBySpace: Map<string, Collection[]>
-}
-
-/** Each asks for another span. */
-export interface CalendarNavigation {
-  /** `date` is `YYYY-MM-DD`. */
-  onSelectDate: (date: string) => void
-  onView: (view: CalendarView) => void
-  onPrev: () => void
-  onNext: () => void
-  onToday: () => void
 }
 
 export interface CalendarScreenProps {
