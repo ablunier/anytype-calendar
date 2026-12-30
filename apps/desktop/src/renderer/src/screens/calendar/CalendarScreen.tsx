@@ -129,10 +129,8 @@ export function CalendarScreen({
     () => creatableTypes.filter(({ key }) => stateOf([key]) === 'shown'),
     [creatableTypes, stateOf],
   )
-  const toggleable = useMemo(() => [...sources, ...feeds], [sources, feeds])
 
   const trackedSpaces = spacesByKeys(spaces, trackedSpaceKeys)
-  const shown = spanDays(span)
 
   const selection = useCalendarSelection({ span, today, loadedEvents, events })
   const { detail, creating } = selection
@@ -151,7 +149,7 @@ export function CalendarScreen({
     else selection.openCreate(slot)
   }
 
-  const everythingHidden = stateOf(toggleable.map(({ key }) => key)) === 'hidden'
+  const everythingHidden = stateOf([...sources, ...feeds].map(({ key }) => key)) === 'hidden'
   const canCreate = noCreateReason === null
   // Held, so the grids keep the days they are handed while only a selection or a drag changes.
   const area = useMemo(
@@ -228,7 +226,7 @@ export function CalendarScreen({
             spacesByKey={spacesByKey}
             readOnlyReason={edits.readOnlyReason}
             picker={{ today, weekStart, showWeekNumbers }}
-            shownDays={shown}
+            shownDays={spanDays(span)}
             onClose={selection.closeDetail}
             onOpenEvent={selection.openEvent}
             onSetDone={edits.setDone}

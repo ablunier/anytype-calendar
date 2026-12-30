@@ -87,17 +87,17 @@ export function TimeGrid({
    * change — never on a reload, which would yank the view back under the user, nor as the
    * clock moves, which is why the clock is read in an effect event. */
   const scrollToNow = useEffectEvent((shownDates: string) => {
-    const hour = shownDates.split(' ').includes(today) ? Math.max(0, nowMinute / 60 - 1) : DEFAULT_SCROLL_HOUR
+    const hour = shownDates.includes(today) ? Math.max(0, nowMinute / 60 - 1) : DEFAULT_SCROLL_HOUR
     const row = scroller.current?.querySelector('[data-hour]')
     if (row) scroller.current?.scrollTo({ top: hour * row.getBoundingClientRect().height })
   })
   useEffect(() => scrollToNow(dates), [dates])
 
-  // Kept as the dates it was expanded for, so no frame draws the other dates' band expanded.
+  /* Kept as the dates it was expanded for, and dropped on leaving them, so that coming back finds
+   * the band folded. Reset while rendering, so no frame draws the other dates' band expanded. */
   const [expandedDates, setExpandedDates] = useState<string | null>(null)
-  // Dropped on leaving them, so that coming back finds the band folded.
   if (expandedDates !== null && expandedDates !== dates) setExpandedDates(null)
-  const bandExpanded = expandedDates === dates
+  const bandExpanded = expandedDates !== null
   const scrollBeforeExpanding = useRef(0)
   const changeBandExpanded = (expanded: boolean): void => {
     if (expanded) scrollBeforeExpanding.current = scroller.current?.scrollTop ?? 0
