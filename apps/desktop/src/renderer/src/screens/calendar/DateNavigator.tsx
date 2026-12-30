@@ -1,3 +1,4 @@
+import type { EventsSpan } from '@anytype-calendar/events/domain'
 import { Button, IconButton } from '@renderer/components/ui'
 import type { CalendarView } from '@renderer/types'
 import { useTranslation } from 'react-i18next'
@@ -5,26 +6,18 @@ import { ViewSwitcher } from './ViewSwitcher'
 
 export interface DateNavigatorProps {
   title: string
-  view: CalendarView
-  /** How far one step moves an agenda, which its arrows' labels say. */
-  agendaWeeks: number
+  span: EventsSpan
   onView: (view: CalendarView) => void
   onPrev: () => void
   onNext: () => void
   onToday: () => void
 }
 
-export function DateNavigator({
-  title,
-  view,
-  agendaWeeks,
-  onView,
-  onPrev,
-  onNext,
-  onToday,
-}: DateNavigatorProps): React.JSX.Element {
+export function DateNavigator({ title, span, onView, onPrev, onNext, onToday }: DateNavigatorProps): React.JSX.Element {
   const { t } = useTranslation()
-  const step = view === 'agenda' ? { count: agendaWeeks } : {}
+  const view = span.kind
+  // How far one step moves an agenda, which its arrows' labels say.
+  const step = span.kind === 'agenda' ? { count: span.days / 7 } : {}
   return (
     <div
       role="toolbar"

@@ -1,12 +1,10 @@
 import type { EventsSpan } from '@anytype-calendar/events/domain'
 import { Toast } from '@renderer/components/ui'
-import { buildMonthGrid, buildWeek, dayLabel, monthLabel, rangeLabel } from '@renderer/dates/dates'
-import { buildAgenda } from '@renderer/screens/calendar/agenda/agenda'
 import { CreateEventDialog } from '@renderer/screens/calendar/create/CreateEventDialog'
 import { useCalendarDrag } from '@renderer/screens/calendar/drag/useCalendarDrag'
 import { DetailPanel } from '@renderer/screens/calendar/panel/DetailPanel'
 import { CalendarSidebar } from '@renderer/screens/calendar/sidebar/CalendarSidebar'
-import { anchorOf, spanDays } from '@renderer/snapshots/events'
+import { spanDays } from '@renderer/snapshots/events'
 import { spacesByKeys } from '@renderer/source/source-settings'
 import type {
   CalendarEvent,
@@ -125,7 +123,6 @@ export function CalendarScreen({
   const { t, i18n } = useTranslation()
   const typesByKey = useMemo(() => new Map(types.map((type) => [type.key, type])), [types])
   const spacesByKey = useMemo(() => new Map(spaces.map((space) => [space.key, space])), [spaces])
-  const anchor = anchorOf(span)
   const { drawn, stateOf } = visibility
   const events = useMemo(() => (loadedEvents === null ? null : drawn(loadedEvents)), [loadedEvents, drawn])
   const creatable = useMemo(
@@ -134,29 +131,8 @@ export function CalendarScreen({
   )
   const toggleable = useMemo(() => [...sources, ...feeds], [sources, feeds])
 
-  const cells = useMemo(
-    () => (span.kind === 'month' ? buildMonthGrid(span.year, span.month, weekStart) : []),
-    [span, weekStart],
-  )
-  const days = useMemo(
-    () =>
-      span.kind === 'week'
-        ? buildWeek(anchor, weekStart)
-        : span.kind === 'day'
-          ? [{ date: anchor, outside: false }]
-          : [],
-    [span.kind, anchor, weekStart],
-  )
-
-  const agenda = useMemo(
-    () => (span.kind === 'agenda' && events !== null ? buildAgenda(events, span, today, nowMinute) : null),
-    [span, events, today, nowMinute],
-  )
-
   const trackedSpaces = spacesByKeys(spaces, trackedSpaceKeys)
   const shown = spanDays(span)
-  const agendaWeeks = span.kind === 'agenda' ? span.days / 7 : 0
-  const label = labelFor(span, days, shown, i18n.language)
 
   const selection = useCalendarSelection({ span, today, loadedEvents, events })
   const { detail, creating } = selection
@@ -175,15 +151,25 @@ export function CalendarScreen({
     else selection.openCreate(slot)
   }
 
-  const area = mainAreaFor({
-    view: span.kind,
-    tracksAnything,
-    everythingHidden: stateOf(toggleable.map(({ key }) => key)) === 'hidden',
-    status,
-    events,
-    agenda,
-    canCreate: noCreateReason === null,
-  })
+  const everythingHidden = stateOf(toggleable.map(({ key }) => key)) === 'hidden'
+  const canCreate = noCreateReason === null
+  // Held, so the grids keep the days they are handed while only a selection or a drag changes.
+  const area = useMemo(
+    () =>
+      mainAreaFor({
+        span,
+        tracksAnything,
+        everythingHidden,
+        status,
+        events,
+        canCreate,
+        today,
+        nowMinute,
+        weekStart,
+        locale: i18n.language,
+      }),
+    [span, tracksAnything, everythingHidden, status, events, canCreate, today, nowMinute, weekStart, i18n.language],
+  )
 
   return (
     <div className="flex h-full flex-col bg-surface-page">
@@ -196,15 +182,7 @@ export function CalendarScreen({
         {...update}
       />
 
-      <DateNavigator
-        title={label}
-        view={span.kind}
-        agendaWeeks={agendaWeeks}
-        onView={onView}
-        onPrev={onPrev}
-        onNext={onNext}
-        onToday={onToday}
-      />
+      <DateNavigator title={area.label} span={span} onView={onView} onPrev={onPrev} onNext={onNext} onToday={onToday} />
 
       <div className="flex min-h-0 flex-1">
         <CalendarSidebar
@@ -222,11 +200,6 @@ export function CalendarScreen({
         <main className="flex min-w-0 flex-1 flex-col">
           <CalendarMain
             area={area}
-            span={span}
-            label={label}
-            agendaWeeks={agendaWeeks}
-            cells={cells}
-            days={days}
             typesByKey={typesByKey}
             spacesByKey={spacesByKey}
             today={today}
@@ -280,16 +253,4 @@ export function CalendarScreen({
       {edits.toast ? <Toast key={edits.toast.id} message={edits.toast.message} onDismiss={edits.dismissToast} /> : null}
     </div>
   )
-}
-
-function labelFor(
-  span: EventsSpan,
-  days: { date: string }[],
-  shown: { first: string; last: string },
-  locale: string,
-): string {
-  if (span.kind === 'month') return monthLabel(span.year, span.month, locale)
-  if (span.kind === 'day') return dayLabel(days[0]?.date ?? '', locale)
-  if (span.kind === 'agenda') return rangeLabel(shown.first, shown.last, locale)
-  return rangeLabel(days[0]?.date ?? '', days[days.length - 1]?.date ?? '', locale)
 }
