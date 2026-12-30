@@ -198,6 +198,35 @@ describe('TimeGrid all-day band', () => {
     expect(scrollTo).toHaveBeenLastCalledWith({ top: 320 })
   })
 
+  it('neither scrolls nor folds when the same days are handed again', async () => {
+    const scrollTo = vi.spyOn(Element.prototype, 'scrollTo')
+    const { user, rerender } = renderWithI18n(timeGrid(crowd(6)))
+    await user.click(screen.getByRole('button', { name: /more on/ }))
+    scrollTo.mockClear()
+
+    rerender(timeGrid(crowd(6), buildWeek('2026-11-11', 0)))
+    expect(showLess()).toBeInTheDocument()
+    expect(scrollTo).not.toHaveBeenCalled()
+  })
+
+  it('scrolls when the dates change', () => {
+    const scrollTo = vi.spyOn(Element.prototype, 'scrollTo')
+    const { rerender } = renderWithI18n(timeGrid([]))
+    scrollTo.mockClear()
+
+    rerender(timeGrid([], buildWeek('2026-11-18', 0)))
+    expect(scrollTo).toHaveBeenCalledOnce()
+  })
+
+  it('stays folded on returning to days it was expanded for', async () => {
+    const { user, rerender } = renderWithI18n(timeGrid(crowd(6)))
+    await user.click(screen.getByRole('button', { name: /more on/ }))
+
+    rerender(timeGrid(crowd(6), buildWeek('2026-11-18', 0)))
+    rerender(timeGrid(crowd(6), buildWeek('2026-11-11', 0)))
+    expect(showLess()).not.toBeInTheDocument()
+  })
+
   it.each([
     ['the dates change', buildWeek('2026-11-18', 0)],
     ['the view is switched', DAY],

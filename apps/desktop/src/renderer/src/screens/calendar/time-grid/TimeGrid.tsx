@@ -79,24 +79,29 @@ export function TimeGrid({
   const split = useMemo(() => days.map((day) => splitDayEvents(events, day.date)), [days, events])
   const weekdays = weekdayNames(i18n.language, 'short')
 
+  // Compared by value: an equal list handed again is not a move to other days.
+  const dates = days.map((day) => day.date).join(' ')
+
   /* Opened at the hour worth seeing rather than at midnight: where the day is now, or a
    * working morning when today is not among these days. Only on mount and when the days
    * change — never on a reload, which would yank the view back under the user, nor as the
    * clock moves, which is why the clock is read in an effect event. */
-  const scrollToNow = useEffectEvent((shown: DayColumn[]) => {
-    const hour = shown.some((day) => day.date === today) ? Math.max(0, nowMinute / 60 - 1) : DEFAULT_SCROLL_HOUR
+  const scrollToNow = useEffectEvent((shownDates: string) => {
+    const hour = shownDates.includes(today) ? Math.max(0, nowMinute / 60 - 1) : DEFAULT_SCROLL_HOUR
     const row = scroller.current?.querySelector('[data-hour]')
     if (row) scroller.current?.scrollTo({ top: hour * row.getBoundingClientRect().height })
   })
-  useEffect(() => scrollToNow(days), [days])
+  useEffect(() => scrollToNow(dates), [dates])
 
-  // Kept as the days it was expanded for, so no frame draws the other dates' band expanded.
-  const [expandedDays, setExpandedDays] = useState<DayColumn[] | null>(null)
-  const bandExpanded = expandedDays === days
+  /* Kept as the dates it was expanded for, and dropped on leaving them, so that coming back finds
+   * the band folded. Reset while rendering, so no frame draws the other dates' band expanded. */
+  const [expandedDates, setExpandedDates] = useState<string | null>(null)
+  if (expandedDates !== null && expandedDates !== dates) setExpandedDates(null)
+  const bandExpanded = expandedDates !== null
   const scrollBeforeExpanding = useRef(0)
   const changeBandExpanded = (expanded: boolean): void => {
     if (expanded) scrollBeforeExpanding.current = scroller.current?.scrollTop ?? 0
-    flushSync(() => setExpandedDays(expanded ? days : null))
+    flushSync(() => setExpandedDates(expanded ? dates : null))
     scroller.current?.scrollTo({ top: expanded ? 0 : scrollBeforeExpanding.current })
   }
 

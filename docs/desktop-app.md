@@ -299,9 +299,10 @@ Standard electron-vite three-process layout:
     lays out the chrome, over a hook each for the selection (`useCalendarSelection`) and the edits
     (`useCalendarEdits`), and takes its props in groups (`reading`, `contents`,
     `visibility`, `clock`, `appearance`, `editing`, `navigation`, `update`). `mainAreaFor`
-    (`screens/calendar/main-area.ts`) decides what the main area shows — a message, such as everything being
-    hidden or a failed read, or one of the views — and `CalendarMain` draws it, with `MonthGrid`,
-    `TimeGrid` or `AgendaList` for a view.
+    (`screens/calendar/main-area.ts`) derives the whole main area from the span, the events to draw, the clock
+    and the preferences: a message, such as everything being hidden or a failed read, or one of the views, each
+    with only what it draws (the month's cells, the grid's days, the agenda's) and the span's label. `CalendarMain`
+    draws it, with `MonthGrid`, `TimeGrid` or `AgendaList` for a view.
     `TimeGrid` serves the week and the day alike — they differ only in how many columns it
     draws, so it takes `days: DayColumn[]`, seven of them or one. Every drag in the views —
     a bar in the month grid or the all-day band, a box or its bottom edge in the hour grid —
@@ -366,7 +367,8 @@ Standard electron-vite three-process layout:
     Expanded, every lane is drawn and the band is no longer pinned: it scrolls away with the
     hour grid, having no scroller of its own. "Show less" in the gutter collapses it.
     `TimeGrid` holds that state: it scrolls to the top on expanding and back to the hour that
-    was in view on collapsing, and collapses the band when the days change.
+    was in view on collapsing, and collapses the band when the days change: which days they are, so an equal
+    list handed again neither folds it nor moves the scroll.
   - `screens/calendar/agenda/agenda.ts` — `buildAgenda` turns an agenda span's events into the days it lists, as many
     as the span's `days`: only
     those holding something, plus today wherever the agenda covers it; all-day rows first,

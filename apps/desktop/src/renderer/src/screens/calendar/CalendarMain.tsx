@@ -1,27 +1,16 @@
-import type { EventsSpan } from '@anytype-calendar/events/domain'
 import { Button, EmptyState } from '@renderer/components/ui'
 import { AgendaList } from '@renderer/screens/calendar/agenda/AgendaList'
 import type { CalendarDrag } from '@renderer/screens/calendar/drag/useCalendarDrag'
 import { MonthGrid } from '@renderer/screens/calendar/month/MonthGrid'
 import { TimeGrid } from '@renderer/screens/calendar/time-grid/TimeGrid'
-import { anchorOf, spanCovers } from '@renderer/snapshots/events'
 import { syncDetailText } from '@renderer/sync/sync-text'
-import type { CalendarEvent, CalendarSlot, CalendarSource, DayColumn, MonthCell, Space } from '@renderer/types'
+import type { CalendarEvent, CalendarSlot, CalendarSource, Space } from '@renderer/types'
 import { useTranslation } from 'react-i18next'
 import type { MainArea } from './main-area'
 
 export interface CalendarMainProps {
   /** Worked out by `mainAreaFor`. */
   area: MainArea
-  span: EventsSpan
-  /** The span's name, as the navigator shows it. */
-  label: string
-  /** How many weeks an agenda lists; 0 in the other views. */
-  agendaWeeks: number
-  /** The month's days; empty in the other views. */
-  cells: MonthCell[]
-  /** The week's seven days or the day's one; empty in the other views. */
-  days: DayColumn[]
   typesByKey: Map<string, CalendarSource>
   spacesByKey: Map<string, Space>
   /** `YYYY-MM-DD`. */
@@ -50,11 +39,6 @@ export interface CalendarMainProps {
 
 export function CalendarMain({
   area,
-  span,
-  label,
-  agendaWeeks,
-  cells,
-  days,
   typesByKey,
   spacesByKey,
   today,
@@ -74,9 +58,7 @@ export function CalendarMain({
   onToday,
 }: CalendarMainProps): React.JSX.Element | null {
   const { t } = useTranslation()
-  const anchor = anchorOf(span)
-
-  const backToToday = spanCovers(span, today) ? undefined : (
+  const backToToday = (
     <Button variant="secondary" size="sm" onClick={onToday}>
       {t('calendar.backToToday')}
     </Button>
@@ -113,7 +95,7 @@ export function CalendarMain({
       return (
         <CenteredMessage
           icon="circle-alert"
-          title={t('calendar.couldntRead', { span: label })}
+          title={t('calendar.couldntRead', { span: area.label })}
           description={syncDetailText(t, area.detail)}
           action={
             <Button variant="secondary" size="sm" iconLeft="refresh-cw" onClick={onReread}>
@@ -126,9 +108,9 @@ export function CalendarMain({
       return (
         <CenteredMessage
           icon="calendar-days"
-          title={t('calendar.nothingDated', { span: label })}
+          title={t('calendar.nothingDated', { span: area.label })}
           description={t('calendar.nothingDatedDescription')}
-          action={backToToday}
+          action={area.offersToday ? backToToday : undefined}
         />
       )
     case 'empty-agenda':
@@ -136,12 +118,12 @@ export function CalendarMain({
         <CenteredMessage
           icon="list"
           title={
-            anchor === today
-              ? t('calendar.agenda.nothingSoon', { count: agendaWeeks })
-              : t('calendar.agenda.nothingIn', { span: label })
+            area.startsToday
+              ? t('calendar.agenda.nothingSoon', { count: area.weeks })
+              : t('calendar.agenda.nothingIn', { span: area.label })
           }
-          description={t('calendar.agenda.nothingDescription', { count: agendaWeeks })}
-          action={backToToday}
+          description={t('calendar.agenda.nothingDescription', { count: area.weeks })}
+          action={area.offersToday ? backToToday : undefined}
         />
       )
     case 'agenda-pending':
@@ -150,7 +132,7 @@ export function CalendarMain({
       return (
         <AgendaList
           days={area.days}
-          start={anchor}
+          start={area.start}
           today={today}
           typesByKey={typesByKey}
           spacesByKey={spacesByKey}
@@ -162,7 +144,7 @@ export function CalendarMain({
     case 'month':
       return (
         <MonthGrid
-          cells={cells}
+          cells={area.cells}
           events={area.events}
           typesByKey={typesByKey}
           today={today}
@@ -180,7 +162,7 @@ export function CalendarMain({
     case 'time-grid':
       return (
         <TimeGrid
-          days={days}
+          days={area.days}
           events={area.events}
           typesByKey={typesByKey}
           today={today}

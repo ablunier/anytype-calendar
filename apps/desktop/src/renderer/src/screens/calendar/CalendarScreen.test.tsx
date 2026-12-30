@@ -411,6 +411,21 @@ describe('CalendarScreen changing span', () => {
     expect(onView).toHaveBeenLastCalledWith('day')
   })
 
+  it('neither scrolls nor folds the all-day band when it receives an equal week again', async () => {
+    const scrollTo = vi.spyOn(Element.prototype, 'scrollTo')
+    const week = () => ({ kind: 'week', start: { year: 2026, month: 10, day: 9 } }) as const
+    const crowd = Array.from({ length: 6 }, (_, index) => ({ ...minutes, id: `obj-${index}` }))
+    const events = crowd.map((event) => ({ ...event, date: '2026-11-11' }))
+    const { user, update } = renderCalendar({ span: week(), events })
+    await user.click(screen.getByRole('button', { name: /more on/ }))
+    scrollTo.mockClear()
+
+    update({ span: week() })
+    expect(screen.getByRole('button', { name: 'Show less' })).toBeInTheDocument()
+    expect(scrollTo).not.toHaveBeenCalled()
+    scrollTo.mockRestore()
+  })
+
   it('starts the new span with no day selected and no panel', async () => {
     const { user, update } = renderCalendar()
     await user.click(day(11))
