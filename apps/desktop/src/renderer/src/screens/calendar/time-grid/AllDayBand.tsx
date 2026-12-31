@@ -2,7 +2,7 @@ import { dayLabel } from '@renderer/dates/dates'
 import { useDoubleClickSlot } from '@renderer/screens/calendar/create/useDoubleClickSlot'
 import type { CalendarDrag } from '@renderer/screens/calendar/drag/useCalendarDrag'
 import { EventChip } from '@renderer/screens/calendar/event/EventChip'
-import { layOutWeek } from '@renderer/screens/calendar/event/month-layout'
+import { layOutStretchedWeek, segmentKey } from '@renderer/screens/calendar/event/month-layout'
 import { objectKey } from '@renderer/screens/calendar/event/object-key'
 import type { CalendarEvent, CalendarSource, DayColumn } from '@renderer/types'
 import { type CSSProperties, type MouseEvent, useRef } from 'react'
@@ -27,7 +27,7 @@ export interface AllDayBandProps {
 /**
  * The strip above the hour grid: objects with no time of day, and ranges that cross midnight,
  * drawn as one bar across the days they cover. It reuses the month grid's own lane packing —
- * the same problem, one row of it. Its bars move by whole days, as the month's do.
+ * the same problem, one row of it. Its bars are moved and pulled by whole days, as the month's are.
  */
 export function AllDayBand({
   days,
@@ -42,10 +42,11 @@ export function AllDayBand({
   const { t, i18n } = useTranslation()
   // One bar per object, so an object covering several of these days is laid out once.
   const events = [...new Map(eventsByDay.flat().map((event) => [objectKey(event), event])).values()]
-  const fullLayout = layOutWeek(events, days, Number.POSITIVE_INFINITY)
+  const stretched = drag?.stretched ?? null
+  const fullLayout = layOutStretchedWeek(events, days, stretched, Number.POSITIVE_INFINITY)
   // One lane over is drawn too: the row of "+N more" would take the room of the bar it hides.
   const crowded = fullLayout.lanes > COLLAPSED_LANES + 1
-  const layout = crowded && !expanded ? layOutWeek(events, days, COLLAPSED_LANES) : fullLayout
+  const layout = crowded && !expanded ? layOutStretchedWeek(events, days, stretched, COLLAPSED_LANES) : fullLayout
 
   const showLess = useRef<HTMLButtonElement>(null)
   const grid = useRef<HTMLDivElement>(null)
@@ -123,11 +124,12 @@ export function AllDayBand({
           const date = days[segment.column]?.date ?? ''
           return (
             <EventChip
-              key={objectKey(segment.event)}
+              key={segmentKey(segment)}
               segment={segment}
               source={typesByKey.get(segment.event.type)}
               date={date}
               drag={drag}
+              stretchable={days.length > 1}
               onClick={() => onOpenEvent(segment.event, date)}
             />
           )

@@ -23,7 +23,9 @@ const dragStart = {
 } as unknown as DragEvent
 
 function keyWhileDragging(event: CalendarEvent): string | null {
-  const { result } = renderHook(() => useCalendarDrag({ onMove: () => {}, onResize: () => {} }))
+  const { result } = renderHook(() =>
+    useCalendarDrag({ onMove: () => {}, onResize: () => {}, onResizeStart: () => {} }),
+  )
   act(() => result.current.bar(event, event.date, 1).onDragStart(dragStart))
   return result.current.draggingKey
 }

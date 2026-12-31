@@ -75,8 +75,9 @@ Standard electron-vite three-process layout:
   first instant of its day and a range keeps its day count, a timed one lands on the wall-clock
   minute asked for (`EventsTimeZone.at`, which a DST day would put an hour off as
   `startOfDay` plus minutes) and keeps its length. A `resize` moves the To alone, and gives one
-  to an object that had none; `clear-end` clears it, which the writer sends as a null date. Both
-  are refused for a source whose To is its From, or that has none (`eventsSourceHasEnd`). The
+  to an object that had none; `resize-start` moves the From alone (a move, for an object with no
+  To); `clear-end` clears the To, which the writer sends as a null date. All three are refused
+  for a source whose To is its From, or that has none (`eventsSourceHasEnd`). The
   panel's From and To (`EventDetail`) are a `TimeField`, typed in and read on blur or Enter
   (`parseTime`), and a `DateField`, which opens the sidebar's `MiniMonth` as a picker rather
   than `<input type="date">`, which draws in Chromium's locale and has no `gl`. Each writes as
@@ -307,13 +308,14 @@ Standard electron-vite three-process layout:
     draws it, with `MonthGrid`, `TimeGrid` or `AgendaList` for a view.
     `TimeGrid` serves the week and the day alike — they differ only in how many columns it
     draws, so it takes `days: DayColumn[]`, seven of them or one. Every drag in the views —
-    a bar in the month grid or the all-day band, a box or its bottom edge in the hour grid —
+    a bar or either of its edges in the month grid or the all-day band, a box or its bottom edge
+    in the hour grid —
     is native drag and drop through one hook, `useCalendarDrag`, held by `CalendarScreen`
     rather than by a grid so a drag can start outside the grid it lands on. A view only declares
-    what can be dragged (`bar`, `box`, `boxEnd`) and what takes a drop (`dayTarget`, `rowTarget`,
-    `timeTarget`): the hook reads the pointer and the element, hands the hour grid its landing
+    what can be dragged (`bar`, `barStart`, `barEnd`, `box`, `boxEnd`) and what takes a drop
+    (`rowTarget`, `timeTarget`): the hook reads the pointer and the element, hands the hour grid its landing
     `preview`, and asks for the edit. It holds what is dragged as a union (`CalendarDragged`), and
-    each target reports a `CalendarSlot`: a month cell by its day, the all-day band by the column
+    each target reports a `CalendarSlot`: a month's week row or the all-day band by the column
     under the pointer, an hour column by its day and the minute under the pointer. A target sits
     on the element the objects are drawn
     in, so the pointer over an object, the dragged one included, is still over the target. The
@@ -322,7 +324,13 @@ Standard electron-vite three-process layout:
     needs to start a drag, has the app's own type (`application/x-anytype-calendar`), so a
     text field it is dropped on pastes nothing. Where a drag lands and the edit a drop asks
     for are pure, in `screens/calendar/drag/calendar-drag.ts`; the screen redraws only when the landing moves,
-    a quarter hour at a time, not with every pixel the pointer travels.
+    a quarter hour at a time, not with every pixel the pointer travels. A pulled edge lands by
+    whole days (`stretchedEvent`: neither edge passes the other, and an end pulled to a day makes
+    it the last one drawn, so a To at midnight is written on the day after). Its preview is the
+    grid laid out with the object as it would be (`layOutStretchedWeek`), which keeps the
+    segment being pulled mounted and unseen: a removed drag source gets no `dragend`. Targets
+    cancel `dragenter` as well as `dragover`, or letting go just as the preview slides under the
+    pointer drops nothing.
   - `components/ui/` — presentational primitives (Button, Card, Dialog, Select, Tag, etc.),
     barrel-exported from `components/ui/index.ts`. `Combobox` is a Select that can be typed in
     to narrow it; the caller does the matching (`optionsFor`), so it knows nothing of what it

@@ -69,25 +69,30 @@ function timedEvent(day: number, start: string, end: string, over: Partial<Calen
 function useDrags(
   onMove: (event: CalendarEvent, slot: CalendarSlot) => void = vi.fn(),
   onResize: (event: CalendarEvent, slot: CalendarSlot) => void = vi.fn(),
+  onResizeStart: (event: CalendarEvent, slot: CalendarSlot) => void = vi.fn(),
 ) {
-  return { drag: useCalendarDrag({ onMove, onResize }), onMove, onResize }
+  return { drag: useCalendarDrag({ onMove, onResize, onResizeStart }), onMove, onResize }
 }
 
 function MonthHarness({
   events,
   onMove,
   onResize,
+  onResizeStart,
+  typesByKey = new Map(),
 }: {
   events: CalendarEvent[]
   onMove: (event: CalendarEvent, slot: CalendarSlot) => void
   onResize: (event: CalendarEvent, slot: CalendarSlot) => void
+  onResizeStart?: (event: CalendarEvent, slot: CalendarSlot) => void
+  typesByKey?: Map<string, CalendarSource>
 }): React.JSX.Element {
-  const { drag } = useDrags(onMove, onResize)
+  const { drag } = useDrags(onMove, onResize, onResizeStart)
   return (
     <MonthGrid
       cells={buildMonthGrid(MONTH.year, MONTH.month, 0)}
       events={events}
-      typesByKey={new Map()}
+      typesByKey={typesByKey}
       today={isoDate(MONTH.year, MONTH.month, 3)}
       showWeekNumbers={false}
       weekStart={0}
@@ -141,6 +146,27 @@ const monthCell = (day: number): HTMLElement => {
   return cell
 }
 
+/** Over `day` in the month grid: its cell, and the pointer's place across its week's row. */
+function over(day: number): { cell: HTMLElement; x: number } {
+  const cell = monthCell(day)
+  const row = cell.closest('tr')
+  if (!row) throw new Error('A cell outside a week row')
+  row.getBoundingClientRect = rect(WEEK_WIDTH, 100, GUTTER_LEFT)
+  const column = [...row.querySelectorAll('[role="gridcell"]')].indexOf(cell)
+  return { cell, x: GUTTER_LEFT + (WEEK_WIDTH / 7) * (column + 0.5) }
+}
+
+function dragOverDay(day: number, dataTransfer: ReturnType<typeof dragData>, type = 'dragover'): boolean {
+  const { cell, x } = over(day)
+  return drag(cell, type, { x }, dataTransfer)
+}
+
+function handle(bar: HTMLElement, edge: 'start' | 'end'): HTMLElement {
+  const found = bar.querySelector<HTMLElement>(`[data-edge="${edge}"]`)
+  if (!found) throw new Error(`No ${edge} handle`)
+  return found
+}
+
 const chip = (name: string | RegExp): HTMLElement => screen.getByRole('button', { name })
 
 /** The column of `date` in the hour grid: what the pointer drops on. */
@@ -172,8 +198,8 @@ describe('useCalendarDrag', () => {
     // and its id, so two objects that share an id in different spaces stay apart.
     expect(dataTransfer.setData).toHaveBeenCalledExactlyOnceWith('application/x-anytype-calendar', 'sp_1\nev_12')
     // A browser only fires drop on a target that cancelled dragover.
-    expect(drag(monthCell(15), 'dragover', {}, dataTransfer)).toBe(false)
-    drag(monthCell(15), 'drop', {}, dataTransfer)
+    expect(dragOverDay(15, dataTransfer)).toBe(false)
+    dragOverDay(15, dataTransfer, 'drop')
     expect(onMove).toHaveBeenCalledExactlyOnceWith(monthEvent(12), { date: '2026-11-15', minute: null })
   })
 
@@ -186,8 +212,8 @@ describe('useCalendarDrag', () => {
     const dataTransfer = dragData()
     // A bar of three columns, held over the middle one: the 12th.
     drag(target, 'dragstart', { x: 210 + (WEEK_WIDTH / 7) * 1.5 }, dataTransfer)
-    fireEvent.dragOver(monthCell(15), { dataTransfer })
-    drag(monthCell(15), 'drop', {}, dataTransfer)
+    dragOverDay(15, dataTransfer)
+    dragOverDay(15, dataTransfer, 'drop')
     expect(onMove).toHaveBeenCalledExactlyOnceWith(bar, { date: '2026-11-14', minute: null })
   })
 
@@ -295,7 +321,7 @@ describe('useCalendarDrag', () => {
     bar.getBoundingClientRect = rect(WEEK_WIDTH / 7, 20)
     const dataTransfer = dragData()
     drag(bar, 'dragstart', { x: 50 }, dataTransfer)
-    drag(monthCell(12), 'drop', {}, dataTransfer)
+    dragOverDay(12, dataTransfer, 'drop')
     expect(onMove).not.toHaveBeenCalled()
   })
 
@@ -307,9 +333,9 @@ describe('useCalendarDrag', () => {
     const dataTransfer = dragData()
     drag(bar, 'dragstart', { x: 50 }, dataTransfer)
     // The 15th takes the drag, then the browser sends dragend with no drop.
-    expect(drag(monthCell(15), 'dragover', {}, dataTransfer)).toBe(false)
+    expect(dragOverDay(15, dataTransfer)).toBe(false)
     drag(bar, 'dragend', {}, dataTransfer)
-    drag(monthCell(15), 'drop', {}, dataTransfer)
+    dragOverDay(15, dataTransfer, 'drop')
     expect(onMove).not.toHaveBeenCalled()
   })
 
@@ -382,5 +408,102 @@ describe('useCalendarDrag', () => {
       />,
     )
     expect(chip(/Event 11/)).toHaveAttribute('draggable', 'false')
+  })
+
+  const task = objectType('sp_1', 'task', 'Task')
+  const typed = new Map([[task.key, task]])
+  const trip = (first: number, last: number): CalendarEvent =>
+    monthEvent(first, { type: task.key, until: isoDate(MONTH.year, MONTH.month, last) })
+
+  it('pulls an edge of a bar onto the day under the pointer', () => {
+    const onResize = vi.fn()
+    const onResizeStart = vi.fn()
+    renderWithI18n(
+      <MonthHarness
+        events={[trip(10, 12)]}
+        typesByKey={typed}
+        onMove={vi.fn()}
+        onResize={onResize}
+        onResizeStart={onResizeStart}
+      />,
+    )
+    for (const [edge, day] of [
+      ['end', 13],
+      ['start', 9],
+    ] as const) {
+      const dataTransfer = dragData()
+      const held = handle(chip('Event 10'), edge)
+      drag(held, 'dragstart', {}, dataTransfer)
+      expect(dragOverDay(day, dataTransfer)).toBe(false)
+      dragOverDay(day, dataTransfer, 'drop')
+    }
+    expect(onResize).toHaveBeenCalledExactlyOnceWith(trip(10, 12), { date: '2026-11-13', minute: null })
+    expect(onResizeStart).toHaveBeenCalledExactlyOnceWith(trip(10, 12), { date: '2026-11-09', minute: null })
+  })
+
+  it('takes the drag as soon as it enters, as when a preview slides under a still pointer', () => {
+    renderWithI18n(<MonthHarness events={[trip(10, 12)]} typesByKey={typed} onMove={vi.fn()} onResize={vi.fn()} />)
+    const dataTransfer = dragData()
+    drag(handle(chip('Event 10'), 'end'), 'dragstart', {}, dataTransfer)
+    expect(dragOverDay(13, dataTransfer, 'dragenter')).toBe(false)
+  })
+
+  it('draws a pulled bar across the weeks it would cover, keeping the handle held until the drag ends', () => {
+    const onResize = vi.fn()
+    renderWithI18n(<MonthHarness events={[trip(13, 17)]} typesByKey={typed} onMove={vi.fn()} onResize={onResize} />)
+    // The 13th to the 17th is drawn in two weeks, and its end is in the second.
+    const [, second] = screen.getAllByRole('button', { name: 'Event 13' })
+    const held = handle(second as HTMLElement, 'end')
+    const dataTransfer = dragData()
+    drag(held, 'dragstart', {}, dataTransfer)
+    dragOverDay(14, dataTransfer)
+    // Back in the first week alone.
+    expect(screen.getAllByRole('button', { name: 'Event 13' })).toHaveLength(1)
+    expect(held).toBeInTheDocument()
+    dragOverDay(25, dataTransfer)
+    expect(screen.getAllByRole('button', { name: 'Event 13' })).toHaveLength(3)
+    expect(held).toBeInTheDocument()
+    drag(held, 'dragend', {}, dataTransfer)
+    expect(screen.getAllByRole('button', { name: 'Event 13' })).toHaveLength(2)
+    expect(onResize).not.toHaveBeenCalled()
+  })
+
+  it('has a handle only on a side where the range starts or ends, and a start one only with a To', () => {
+    const edges = (bar: HTMLElement): string[] =>
+      [...bar.querySelectorAll<HTMLElement>('[data-edge]')].map((found) => found.dataset.edge ?? '')
+    const single = monthEvent(3, { type: task.key })
+    renderWithI18n(
+      <MonthHarness events={[trip(13, 17), single]} typesByKey={typed} onMove={vi.fn()} onResize={vi.fn()} />,
+    )
+    expect(screen.getAllByRole('button', { name: 'Event 13' }).map(edges)).toEqual([['start'], ['end']])
+    expect(edges(chip('Event 3'))).toEqual(['end'])
+  })
+
+  it('has no handle on a type with no To of its own, or on a feed event', () => {
+    const dated = { ...task, to: null }
+    const { container } = renderWithI18n(
+      <MonthHarness
+        events={[trip(10, 12), monthEvent(17, { type: task.key, feed: { calendar: 'Holidays' } })]}
+        typesByKey={new Map([[dated.key, dated]])}
+        onMove={vi.fn()}
+        onResize={vi.fn()}
+      />,
+    )
+    expect(container.querySelector('[data-edge]')).toBeNull()
+  })
+
+  it('pulls a bar of the band in the week view', () => {
+    const onResize = vi.fn()
+    const { container } = renderWithI18n(
+      <TimeHarness events={[trip(10, 11)]} typesByKey={typed} onMove={vi.fn()} onResize={onResize} />,
+    )
+    const row = bandRow(container)
+    const dataTransfer = dragData()
+    drag(handle(chip('Event 10'), 'end'), 'dragstart', {}, dataTransfer)
+    // Friday the 13th is the fifth column.
+    const x = GUTTER_LEFT + (WEEK_WIDTH / 7) * 4.5
+    drag(row, 'dragover', { x }, dataTransfer)
+    drag(row, 'drop', { x }, dataTransfer)
+    expect(onResize).toHaveBeenCalledExactlyOnceWith(trip(10, 11), { date: '2026-11-13', minute: null })
   })
 })

@@ -128,7 +128,11 @@ export function CalendarScreen({
   const canEdit = edits.readOnlyReason === null
 
   /* Held here rather than by a grid: a drag that lands on a grid need not start in it. */
-  const drag = useCalendarDrag({ onMove: edits.move, onResize: edits.resize })
+  const drag = useCalendarDrag({
+    onMove: edits.move,
+    onResize: edits.resize,
+    onResizeStart: edits.resizeStart,
+  })
   const noCreateReason =
     edits.readOnlyReason ??
     (creatable.length > 0
