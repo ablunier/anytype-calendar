@@ -111,6 +111,25 @@ describe('resizing', () => {
     ).toBeNull()
   })
 
+  test('takes an all-day To on the day of a From that carries a time, and does not write it before the From', () => {
+    const range = object({ allDay: true, start: local(27, 6), end: local(29, 6) })
+    expect(
+      rescheduleEventsPlacement(range, { kind: 'resize', end: { day: march(27), minute: null } }, ZONE),
+    ).toMatchObject({ start: local(27, 6), end: local(27, 6) })
+    expect(rescheduleEventsPlacement(range, { kind: 'resize', end: { day: march(26), minute: null } }, ZONE)).toBeNull()
+  })
+
+  test('takes a timed To in the minute of a From that carries seconds, and does not write it before the From', () => {
+    const start = local(27, 10) + 30_000
+    const range = object({ start, end: local(29, 10) + 45_000 })
+    expect(
+      rescheduleEventsPlacement(range, { kind: 'resize', end: { day: march(27), minute: null } }, ZONE),
+    ).toMatchObject({ start, end: start })
+    expect(
+      rescheduleEventsPlacement(range, { kind: 'resize', end: { day: march(27), minute: 9 * 60 + 59 } }, ZONE),
+    ).toBeNull()
+  })
+
   test('gives a timed object with no To one, measured from its From, across a change of the clocks', () => {
     const moment = object({ start: local(28, 10), end: null })
     expect(

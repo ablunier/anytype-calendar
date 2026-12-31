@@ -86,7 +86,8 @@ export function eventsSourceHasEnd({ from, to }: Pick<EventsSource, 'from' | 'to
 
 /**
  * The object as the change leaves it, or null when the change would put its To before its
- * From. An all-day date is written as the first instant of its day, which is how Anytype
+ * From. A To pulled to the From's own day, or minute when timed, is written no earlier than
+ * the From. An all-day date is written as the first instant of its day, which is how Anytype
  * itself stores a date set without a time; an all-day range keeps how many days it covers, a
  * timed one how long it lasts. A timed object moved to a slot with no minute keeps its time of
  * day, as does a From pulled to one, and its To pulled to one keeps the To's, or the From's where
@@ -104,7 +105,9 @@ export function rescheduleEventsPlacement(
   if (change.kind === 'resize') {
     const { day, minute } = change.end
     const moved = allDay ? zone.startOfDay(day) : zone.at(day, minute ?? minuteOf(end ?? start, zone))
-    return moved >= start ? { ...object, end: moved } : null
+    // A To is picked by the day or the minute, and a stored From can lie further into the one picked.
+    const earliest = allDay ? zone.startOfDay(zone.dayOf(start)) : start - (start % MINUTE_MS)
+    return moved >= earliest ? { ...object, end: Math.max(moved, start) } : null
   }
 
   const { day, minute } = change.start
