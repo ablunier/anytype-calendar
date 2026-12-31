@@ -85,6 +85,8 @@ test('a bar is pulled by its edges across the month grid', async ({ launch }) =>
 
   await pull(window, 'end', 28)
   await expect.poll(() => drawnDays(window)).toEqual([24, 25, 26, 27, 28])
+  // The bar it is pulled from is still there, and only the preview is to be seen.
+  await expect(window.locator('td button[aria-hidden]')).toHaveCSS('opacity', '0')
   await window.mouse.up()
   await expect.poll(() => drawnDays(window)).toEqual([24, 25, 26, 27, 28])
   await expect(panel).toBeHidden()

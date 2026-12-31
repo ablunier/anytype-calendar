@@ -66,9 +66,8 @@ export function EventChip({ segment, source, date, drag, stretchable, onClick }:
         continuesBefore ? 'event-span-open-start' : 'rounded-l-chip',
         continuesAfter ? 'event-span-open-end' : 'rounded-r-chip',
         allDay ? `${catBg[hue]} text-stone-000` : `${catBgSoft[hue]} ${catText[hue]}`,
-        lifted ? 'opacity-40' : done ? 'opacity-55' : '',
+        stretch === 'source' ? 'pointer-events-none opacity-0' : lifted ? 'opacity-40' : done ? 'opacity-55' : '',
         dragProps ? 'cursor-grab' : '',
-        stretch === 'source' ? 'pointer-events-none opacity-0' : '',
       ].join(' ')}
     >
       {!allDay ? <span aria-hidden className={['size-5 shrink-0 rounded-pill', catBg[hue]].join(' ')} /> : null}
