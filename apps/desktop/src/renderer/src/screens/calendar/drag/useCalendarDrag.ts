@@ -30,14 +30,12 @@ export interface CalendarDropTarget {
   onDrop: (drag: DragEvent) => void
 }
 
-/** What something draggable spreads on itself. */
 export interface CalendarDraggable {
   draggable: true
   onDragStart: (drag: DragEvent) => void
   onDragEnd: () => void
 }
 
-/** Where the drag of a box would leave it, for the hour grid to draw. */
 export interface CalendarDragPreview extends TimedPlacement {
   event: CalendarEvent
   /** The column it is drawn in. */
@@ -144,8 +142,7 @@ export function useCalendarDrag({ onMove, onResize }: CalendarDragActions): Cale
     preview: dragged && landing ? { event: dragged.event, ...landing } : null,
     bar: (event, date, span) =>
       draggable((drag) => {
-        const { left, width } = drag.currentTarget.getBoundingClientRect()
-        const held = addDays(date, columnAt(drag.clientX - left, width, span))
+        const held = addDays(date, columnUnder(drag, span))
         return { kind: 'move', event, grab: { at: 'day', date: held } }
       }),
     box: (event, date, drawn) =>
@@ -169,8 +166,7 @@ export function useCalendarDrag({ onMove, onResize }: CalendarDragActions): Cale
     dayTarget: (date) => target(takesByDay, () => ({ date, minute: null })),
     rowTarget: (dates) =>
       target(takesByDay, (drag) => {
-        const { left, width } = drag.currentTarget.getBoundingClientRect()
-        return { date: dates[columnAt(drag.clientX - left, width, dates.length)] ?? '', minute: null }
+        return { date: dates[columnUnder(drag, dates.length)] ?? '', minute: null }
       }),
     timeTarget: (date) =>
       target(takesByTime, (drag) => {
@@ -178,4 +174,10 @@ export function useCalendarDrag({ onMove, onResize }: CalendarDragActions): Cale
         return { date, minute: Math.round(minuteAt(drag.clientY - top, height)) }
       }),
   }
+}
+
+/** Which of `count` equal columns across the element is under the pointer. */
+function columnUnder(drag: DragEvent, count: number): number {
+  const { left, width } = drag.currentTarget.getBoundingClientRect()
+  return columnAt(drag.clientX - left, width, count)
 }
