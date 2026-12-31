@@ -346,7 +346,6 @@
    * as `p-5` or `bg-red-500` then generates nothing at all, which surfaces the mistake
    * instead of silently inventing a value. */
   --color-*: initial;
-  --spacing: initial;
   --spacing-*: initial;
   --text-*: initial;
   --font-*: initial;
