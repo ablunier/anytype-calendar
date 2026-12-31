@@ -18,6 +18,7 @@ const EVENT: CalendarEvent = {
 const dragStart = {
   clientX: 0,
   currentTarget: { getBoundingClientRect: () => ({ left: 0, width: 100 }) },
+  stopPropagation: () => {},
   dataTransfer: { setData: () => {}, setDragImage: () => {} },
 } as unknown as DragEvent
 

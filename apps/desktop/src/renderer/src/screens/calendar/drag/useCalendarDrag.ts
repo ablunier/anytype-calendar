@@ -125,6 +125,8 @@ export function useCalendarDrag({ onMove, onResize }: CalendarDragActions): Cale
   const draggable = (grab: (drag: DragEvent) => CalendarDragged): CalendarDraggable => ({
     draggable: true,
     onDragStart: (drag) => {
+      // The innermost takes the drag: a box would take its own end's for a move.
+      drag.stopPropagation()
       const next = grab(drag)
       drag.dataTransfer.effectAllowed = 'move'
       drag.dataTransfer.setData(DRAG_TYPE, objectKey(next.event))
@@ -152,22 +154,10 @@ export function useCalendarDrag({ onMove, onResize }: CalendarDragActions): Cale
         const held = ((drag.clientY - top) / height) * (drawn.endMinute - drawn.startMinute)
         return { kind: 'move', event, grab: { at: 'time', date, held, drawn } }
       }),
-    boxEnd: (event, date, drawn) => {
-      const edge = draggable(() => ({ kind: 'resize', event, date, drawn }))
-      return {
-        ...edge,
-        onDragStart: (drag) => {
-          // The box's own handler would take it for a move.
-          drag.stopPropagation()
-          edge.onDragStart(drag)
-        },
-      }
-    },
+    boxEnd: (event, date, drawn) => draggable(() => ({ kind: 'resize', event, date, drawn })),
     dayTarget: (date) => target(takesByDay, () => ({ date, minute: null })),
     rowTarget: (dates) =>
-      target(takesByDay, (drag) => {
-        return { date: dates[columnUnder(drag, dates.length)] ?? '', minute: null }
-      }),
+      target(takesByDay, (drag) => ({ date: dates[columnUnder(drag, dates.length)] ?? '', minute: null })),
     timeTarget: (date) =>
       target(takesByTime, (drag) => {
         const { top, height } = drag.currentTarget.getBoundingClientRect()
