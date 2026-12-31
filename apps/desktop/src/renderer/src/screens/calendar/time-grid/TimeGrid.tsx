@@ -7,7 +7,6 @@ import {
   weekdayNames,
 } from '@renderer/dates/dates'
 import { useDoubleClickSlot } from '@renderer/screens/calendar/create/useDoubleClickSlot'
-import { timedLanding } from '@renderer/screens/calendar/drag/calendar-drag'
 import type { CalendarDrag } from '@renderer/screens/calendar/drag/useCalendarDrag'
 import { objectKey } from '@renderer/screens/calendar/event/object-key'
 import type { CalendarEvent, CalendarSlot, CalendarSource, DayColumn } from '@renderer/types'
@@ -105,8 +104,7 @@ export function TimeGrid({
     scroller.current?.scrollTo({ top: expanded ? 0 : scrollBeforeExpanding.current })
   }
 
-  const dragged = drag?.dragged ?? null
-  const landing = timedLanding(dragged, drag?.over ?? null)
+  const preview = drag?.preview ?? null
 
   return (
     <div className="flex min-h-0 flex-1 flex-col border-l border-grid-line">
@@ -233,19 +231,13 @@ export function TimeGrid({
                       )
                     })}
 
-                    {dragged && landing?.date === day.date ? (
+                    {preview?.date === day.date ? (
                       <TimedEvent
-                        segment={{
-                          event: dragged.event,
-                          startMinute: landing.startMinute,
-                          endMinute: landing.endMinute,
-                          column: 0,
-                          columns: 1,
-                        }}
-                        source={typesByKey.get(dragged.event.type)}
+                        segment={{ ...preview, column: 0, columns: 1 }}
+                        source={typesByKey.get(preview.event.type)}
                         date={day.date}
                         drag={null}
-                        time={timeOfMinute(landing.startMinute)}
+                        time={timeOfMinute(preview.startMinute)}
                         preview
                         onClick={() => {}}
                       />

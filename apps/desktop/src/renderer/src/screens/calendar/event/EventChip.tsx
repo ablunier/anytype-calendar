@@ -1,9 +1,9 @@
 import { catBg, catBgSoft, catText } from '@renderer/components/ui'
 import { formatTime } from '@renderer/dates/dates'
-import { type CalendarDrag, grabbedDate } from '@renderer/screens/calendar/drag/useCalendarDrag'
+import type { CalendarDrag } from '@renderer/screens/calendar/drag/useCalendarDrag'
 import { useTimeFormatValue } from '@renderer/screens/calendar/TimeFormatContext'
 import type { CalendarSource } from '@renderer/types'
-import type { CSSProperties, DragEvent } from 'react'
+import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { drawnEvent } from './drawn-event-text'
 import type { EventSegment } from './month-layout'
@@ -36,9 +36,7 @@ export function EventChip({ segment, source, date, drag, onClick }: EventChipPro
   const time = continuesBefore ? undefined : event.time
   /* Being dragged: drawn faint, so the day it lands on shows through. */
   const lifted = drag?.draggingKey === key
-  const mover = movable ? drag : null
-  const startMove = (dragging: DragEvent): void =>
-    mover?.start({ kind: 'move', event, grab: { at: 'day', date: grabbedDate(dragging, date, span) } }, dragging)
+  const dragProps = movable ? drag?.bar(event, date, span) : undefined
 
   return (
     <button
@@ -49,9 +47,8 @@ export function EventChip({ segment, source, date, drag, onClick }: EventChipPro
       }}
       // A double-click on a bar is two clicks on it, not a double-click on the day to create.
       onDoubleClick={(event) => event.stopPropagation()}
-      draggable={mover !== null}
-      onDragStart={mover ? startMove : undefined}
-      onDragEnd={mover?.end}
+      draggable={false}
+      {...dragProps}
       style={{ '--column': column, '--span': span, '--lane': lane } as CSSProperties}
       className={[
         'event-span flex min-h-20 items-center gap-6 border border-transparent px-6 py-2',
@@ -60,7 +57,7 @@ export function EventChip({ segment, source, date, drag, onClick }: EventChipPro
         continuesAfter ? 'event-span-open-end' : 'rounded-r-chip',
         allDay ? `${catBg[hue]} text-stone-000` : `${catBgSoft[hue]} ${catText[hue]}`,
         lifted ? 'opacity-40' : done ? 'opacity-55' : '',
-        mover ? 'cursor-grab' : '',
+        dragProps ? 'cursor-grab' : '',
       ].join(' ')}
     >
       {!allDay ? <span aria-hidden className={['size-5 shrink-0 rounded-pill', catBg[hue]].join(' ')} /> : null}

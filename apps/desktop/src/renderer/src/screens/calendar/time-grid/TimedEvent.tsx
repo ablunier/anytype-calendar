@@ -4,7 +4,7 @@ import type { CalendarDrag } from '@renderer/screens/calendar/drag/useCalendarDr
 import { drawnEvent } from '@renderer/screens/calendar/event/drawn-event-text'
 import { useTimeFormatValue } from '@renderer/screens/calendar/TimeFormatContext'
 import type { CalendarSource } from '@renderer/types'
-import type { CSSProperties, DragEvent } from 'react'
+import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TimedSegment } from './time-grid'
 
@@ -48,15 +48,9 @@ export function TimedEvent({
   const done = !preview && event.done
   /* Being dragged: drawn faint, where it was. */
   const lifted = drag?.draggingKey === key
-  const mover = movable ? drag : null
   const drawn = { startMinute, endMinute }
-
-  const startMove = (dragging: DragEvent): void => {
-    // The box is as tall as the minutes it is drawn over.
-    const { top, height } = dragging.currentTarget.getBoundingClientRect()
-    const held = ((dragging.clientY - top) / height) * (endMinute - startMinute)
-    mover?.start({ kind: 'move', event, grab: { at: 'time', date, held, drawn } }, dragging)
-  }
+  const mover = movable ? drag : null
+  const dragProps = mover?.box(event, date, drawn)
 
   return (
     <button
@@ -68,9 +62,8 @@ export function TimedEvent({
         onClick()
       }}
       onDoubleClick={(clicked) => clicked.stopPropagation()}
-      draggable={mover !== null}
-      onDragStart={mover ? startMove : undefined}
-      onDragEnd={mover?.end}
+      draggable={false}
+      {...dragProps}
       style={
         {
           '--start-minute': startMinute,
@@ -90,7 +83,7 @@ export function TimedEvent({
         catBorder[hue],
         lifted ? 'opacity-40' : done ? 'opacity-55' : '',
         preview ? 'pointer-events-none z-10 shadow-2' : '',
-        mover ? 'cursor-grab' : '',
+        dragProps ? 'cursor-grab' : '',
       ].join(' ')}
     >
       <span className="shrink-0 font-mono text-micro tracking-mono opacity-85">
@@ -101,12 +94,7 @@ export function TimedEvent({
         <span
           aria-hidden
           className="absolute inset-x-0 bottom-0 h-6 cursor-ns-resize"
-          draggable
-          onDragStart={(dragging) => {
-            // The body's own handler would take it for a move.
-            dragging.stopPropagation()
-            mover.start({ kind: 'resize', event, date, drawn }, dragging)
-          }}
+          {...mover.boxEnd(event, date, drawn)}
         />
       ) : null}
     </button>

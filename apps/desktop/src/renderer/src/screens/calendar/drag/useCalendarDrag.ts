@@ -1,9 +1,17 @@
 import { addDays } from '@renderer/dates/dates'
 import { objectKey } from '@renderer/screens/calendar/event/object-key'
-import { minuteAt } from '@renderer/screens/calendar/time-grid/time-grid'
+import { minuteAt, type TimedPlacement } from '@renderer/screens/calendar/time-grid/time-grid'
 import type { CalendarEvent, CalendarSlot } from '@renderer/types'
 import { type DragEvent, useState } from 'react'
-import { type CalendarDragged, columnAt, dropEdit, sameLanding, takesByDay, takesByTime } from './calendar-drag'
+import {
+  type CalendarDragged,
+  columnAt,
+  dropEdit,
+  sameLanding,
+  takesByDay,
+  takesByTime,
+  timedLanding,
+} from './calendar-drag'
 
 /**
  * The app's own type rather than `text/plain`: Chromium starts no drag without some data, and
@@ -22,16 +30,31 @@ export interface CalendarDropTarget {
   onDrop: (drag: DragEvent) => void
 }
 
+export interface CalendarDraggable {
+  draggable: true
+  onDragStart: (drag: DragEvent) => void
+  onDragEnd: () => void
+}
+
+export interface CalendarDragPreview extends TimedPlacement {
+  event: CalendarEvent
+  /** The column it is drawn in. */
+  date: string
+}
+
 export interface CalendarDrag {
-  dragged: CalendarDragged | null
   /** The event being dragged, so it can be drawn as lifted. */
   draggingKey: string | null
-  /** The slot under the pointer, while it is over a target that takes the drag. */
-  over: CalendarSlot | null
   /** The day under the pointer, while it is over a day target, to mark where the drop lands. */
   overDate: string | null
-  start: (dragged: CalendarDragged, drag: DragEvent) => void
-  end: () => void
+  /** While a box, or the end of one, is over the hour grid. */
+  preview: CalendarDragPreview | null
+  /** A bar over `span` equal day columns from `date`'s: moved by the day it is held by. */
+  bar: (event: CalendarEvent, date: string, span: number) => CalendarDraggable
+  /** A box of the hour grid, in `date`'s column as it is `drawn`: moved to another time or day. */
+  box: (event: CalendarEvent, date: string, drawn: TimedPlacement) => CalendarDraggable
+  /** The bottom edge of that box, inside it: pulled to end it at another time. */
+  boxEnd: (event: CalendarEvent, date: string, drawn: TimedPlacement) => CalendarDraggable
   /** What a month cell spreads on itself: it takes bars, by the day. */
   dayTarget: (date: string) => CalendarDropTarget
   /**
@@ -99,24 +122,42 @@ export function useCalendarDrag({ onMove, onResize }: CalendarDragActions): Cale
     },
   })
 
-  return {
-    dragged,
-    draggingKey: dragged ? objectKey(dragged.event) : null,
-    over,
-    overDate: over?.minute === null ? over.date : null,
-    start: (next, drag) => {
+  const draggable = (grab: (drag: DragEvent) => CalendarDragged): CalendarDraggable => ({
+    draggable: true,
+    onDragStart: (drag) => {
+      // The innermost takes the drag: a box would take its own end's for a move.
+      drag.stopPropagation()
+      const next = grab(drag)
       drag.dataTransfer.effectAllowed = 'move'
       drag.dataTransfer.setData(DRAG_TYPE, objectKey(next.event))
-      if (next.kind === 'resize' || next.grab.at === 'time') drag.dataTransfer.setDragImage(NO_IMAGE, 0, 0)
+      if (takesByTime(next)) drag.dataTransfer.setDragImage(NO_IMAGE, 0, 0)
       setDragged(next)
     },
-    end,
+    onDragEnd: end,
+  })
+
+  const landing = timedLanding(dragged, over)
+
+  return {
+    draggingKey: dragged ? objectKey(dragged.event) : null,
+    overDate: over?.minute === null ? over.date : null,
+    preview: dragged && landing ? { event: dragged.event, ...landing } : null,
+    bar: (event, date, span) =>
+      draggable((drag) => {
+        const held = addDays(date, columnUnder(drag, span))
+        return { kind: 'move', event, grab: { at: 'day', date: held } }
+      }),
+    box: (event, date, drawn) =>
+      draggable((drag) => {
+        // The box is as tall as the minutes it is drawn over.
+        const { top, height } = drag.currentTarget.getBoundingClientRect()
+        const held = ((drag.clientY - top) / height) * (drawn.endMinute - drawn.startMinute)
+        return { kind: 'move', event, grab: { at: 'time', date, held, drawn } }
+      }),
+    boxEnd: (event, date, drawn) => draggable(() => ({ kind: 'resize', event, date, drawn })),
     dayTarget: (date) => target(takesByDay, () => ({ date, minute: null })),
     rowTarget: (dates) =>
-      target(takesByDay, (drag) => {
-        const { left, width } = drag.currentTarget.getBoundingClientRect()
-        return { date: dates[columnAt(drag.clientX - left, width, dates.length)] ?? '', minute: null }
-      }),
+      target(takesByDay, (drag) => ({ date: dates[columnUnder(drag, dates.length)] ?? '', minute: null })),
     timeTarget: (date) =>
       target(takesByTime, (drag) => {
         const { top, height } = drag.currentTarget.getBoundingClientRect()
@@ -125,11 +166,8 @@ export function useCalendarDrag({ onMove, onResize }: CalendarDragActions): Cale
   }
 }
 
-/**
- * The day of a bar the pointer holds it by: bars are positioned over their row, spanning
- * `span` equal columns from the one their segment starts on.
- */
-export function grabbedDate(drag: DragEvent, firstDate: string, span: number): string {
+/** Which of `count` equal columns across the element is under the pointer. */
+function columnUnder(drag: DragEvent, count: number): number {
   const { left, width } = drag.currentTarget.getBoundingClientRect()
-  return addDays(firstDate, columnAt(drag.clientX - left, width, span))
+  return columnAt(drag.clientX - left, width, count)
 }
