@@ -15,11 +15,15 @@ const EVENT: CalendarEvent = {
   details: [],
 }
 
-const dragStart = { dataTransfer: { setData: () => {}, setDragImage: () => {} } } as unknown as DragEvent
+const dragStart = {
+  clientX: 0,
+  currentTarget: { getBoundingClientRect: () => ({ left: 0, width: 100 }) },
+  dataTransfer: { setData: () => {}, setDragImage: () => {} },
+} as unknown as DragEvent
 
 function keyWhileDragging(event: CalendarEvent): string | null {
   const { result } = renderHook(() => useCalendarDrag({ onMove: () => {}, onResize: () => {} }))
-  act(() => result.current.start({ kind: 'move', event, grab: { at: 'day', date: event.date } }, dragStart))
+  act(() => result.current.bar(event, event.date, 1).onDragStart(dragStart))
   return result.current.draggingKey
 }
 

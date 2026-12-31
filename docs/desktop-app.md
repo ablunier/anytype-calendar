@@ -309,10 +309,13 @@ Standard electron-vite three-process layout:
     draws, so it takes `days: DayColumn[]`, seven of them or one. Every drag in the views —
     a bar in the month grid or the all-day band, a box or its bottom edge in the hour grid —
     is native drag and drop through one hook, `useCalendarDrag`, held by `CalendarScreen`
-    rather than by a grid so a drag can start outside the grid it lands on. It holds what is
-    dragged as a union (`CalendarDragged`), and each target reports a `CalendarSlot`: a month
-    cell by its day, the all-day band by the column under the pointer, an hour column by its
-    day and the minute under the pointer. A target sits on the element the objects are drawn
+    rather than by a grid so a drag can start outside the grid it lands on. A view only declares
+    what can be dragged (`bar`, `box`, `boxEnd`) and what takes a drop (`dayTarget`, `rowTarget`,
+    `timeTarget`): the hook reads the pointer and the element, hands the hour grid its landing
+    `preview`, and asks for the edit. It holds what is dragged as a union (`CalendarDragged`), and
+    each target reports a `CalendarSlot`: a month cell by its day, the all-day band by the column
+    under the pointer, an hour column by its day and the minute under the pointer. A target sits
+    on the element the objects are drawn
     in, so the pointer over an object, the dragged one included, is still over the target. The
     browser ends and cancels it — Escape, or a drop on nothing that takes it, leaves the object
     where it was — and fires no click after it. Its one `dataTransfer` entry, which Chromium

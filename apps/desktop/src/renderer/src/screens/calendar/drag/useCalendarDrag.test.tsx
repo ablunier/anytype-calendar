@@ -255,6 +255,23 @@ describe('useCalendarDrag', () => {
     expect(onResize).toHaveBeenCalledExactlyOnceWith(box, { date: '2026-11-11', minute: 720 })
   })
 
+  it('previews where a box lands in the column under the pointer, until the drag ends', () => {
+    const box = timedEvent(11, '09:00', '10:00')
+    const { container } = renderWithI18n(<TimeHarness events={[box]} onMove={vi.fn()} onResize={vi.fn()} />)
+    const target = chip(/Event 11/)
+    target.getBoundingClientRect = rect(100, 60, GUTTER_LEFT, HEADER_TOP)
+    const canvas = dayCanvas(container, '2026-11-12')
+    const preview = (): HTMLElement | null => canvas.querySelector('button[aria-hidden]')
+    const dataTransfer = dragData()
+    drag(target, 'dragstart', { y: HEADER_TOP + 30 }, dataTransfer)
+    drag(canvas, 'dragover', { y: HEADER_TOP + 440 }, dataTransfer)
+    // 10:30 to 11:30.
+    expect(preview()?.style.getPropertyValue('--start-minute')).toBe('630')
+    expect(preview()?.style.getPropertyValue('--end-minute')).toBe('690')
+    drag(target, 'dragend', {}, dataTransfer)
+    expect(preview()).toBeNull()
+  })
+
   it('asks for no edit when the drop leaves the object where it was', () => {
     const onMove = vi.fn()
     const onResize = vi.fn()
