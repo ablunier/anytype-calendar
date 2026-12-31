@@ -136,6 +136,40 @@ describe('resizing', () => {
   })
 })
 
+describe('resizing from the start', () => {
+  const to = (day: number, minute: number | null = null) => ({
+    kind: 'resize-start' as const,
+    start: { day: march(day), minute },
+  })
+
+  test('moves the From date alone, onto the first instant of its day when all-day', () => {
+    const range = object({ allDay: true, start: local(28), end: local(31) })
+    expect(rescheduleEventsPlacement(range, to(27), ZONE)).toMatchObject({ start: local(27), end: local(31) })
+    expect(rescheduleEventsPlacement(range, to(31, 600), ZONE)).toMatchObject({ start: local(31), end: local(31) })
+  })
+
+  test('keeps the time of day of a timed From, across a change of the clocks', () => {
+    const range = object({ start: local(28, 10), end: local(31, 11) })
+    const moved = rescheduleEventsPlacement(range, to(29), ZONE)
+    expect(moved).toMatchObject({ start: local(29, 10), end: local(31, 11) })
+    expect(moved?.start).toBe(Date.UTC(2026, 2, 29, 8))
+  })
+
+  test('refuses a From past the To', () => {
+    expect(rescheduleEventsPlacement(object({}), to(29), ZONE)).toBeNull()
+    expect(
+      rescheduleEventsPlacement(object({ allDay: true, start: local(27), end: local(28) }), to(29), ZONE),
+    ).toBeNull()
+  })
+
+  test('moves an object with no To, which has no end to keep', () => {
+    expect(rescheduleEventsPlacement(object({ end: null }), to(30), ZONE)).toMatchObject({
+      start: local(30, 10),
+      end: null,
+    })
+  })
+})
+
 describe('clearing the To date', () => {
   test('leaves the object its From alone, timed or all-day', () => {
     expect(rescheduleEventsPlacement(object({}), { kind: 'clear-end' }, ZONE)).toMatchObject({
@@ -206,6 +240,8 @@ describe('reading a change from the renderer', () => {
     const slot = { day: march(3), minute: null }
     expect(toEventsReschedule({ kind: 'move', start: slot })).toEqual({ kind: 'move', start: slot })
     expect(toEventsReschedule({ kind: 'resize', end: slot })).toEqual({ kind: 'resize', end: slot })
+    expect(toEventsReschedule({ kind: 'resize-start', start: slot })).toEqual({ kind: 'resize-start', start: slot })
+    expect(toEventsReschedule({ kind: 'resize-start', end: slot })).toBeNull()
     expect(toEventsReschedule({ kind: 'clear-end', end: slot })).toEqual({ kind: 'clear-end' })
     expect(toEventsReschedule({ kind: 'resize' })).toBeNull()
     expect(toEventsReschedule({ kind: 'move', end: slot })).toBeNull()

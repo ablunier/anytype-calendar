@@ -60,7 +60,7 @@ const GONE = { ok: false, failure: 'gone' } as const
 const INVALID = { ok: false, failure: 'invalid' } as const
 
 /**
- * Moves an object on the span, or sets or clears its To date, keeping it drawn so while Anytype
+ * Moves an object on the span, pulls its From, or sets or clears its To date, keeping it drawn so while Anytype
  * is asked.
  */
 export class RescheduleEventsObject {
@@ -84,9 +84,9 @@ export class RescheduleEventsObject {
       // An object with no To value keeps none: it is moved as the single date it is drawn as.
       if (to !== null && moved.end !== null) dates[to] = moved.end
     } else if (to === null || to === from) {
-      // Its To is its From, or it has none: it has no end of its own to set or clear.
+      // Its To is its From, or it has none: it has no end of its own to set, clear or keep.
       return INVALID
-    } else dates = { [to]: moved.end }
+    } else dates = change.kind === 'resize-start' ? { [from]: moved.start } : { [to]: moved.end }
     return writeThenLoad(this.#deps, moved, (apiKey) => this.#deps.writer.reschedule(apiKey, { spaceId, id }, dates))
   }
 }
