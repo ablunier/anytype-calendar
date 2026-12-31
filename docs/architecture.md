@@ -31,7 +31,7 @@ per space), which the calendar screen draws as a month grid or as an hour grid. 
 type and a query both bring is read once through each and kept for each, with its source's
 `rank`; the renderer draws it once, as its lowest-ranked visible source places it. Where the
 key may write, the calendar also edits: an object is moved by dragging
-it, created by double-clicking a day or an hour (and, if a collection is picked, added to
+it, has its From or To moved by dragging an edge of its bar, is created by double-clicking a day or an hour (and, if a collection is picked, added to
 it), and ticked done, given exact dates and times, or given or cleared a To date from its
 panel. `feeds` holds external
 calendars subscribed to by their iCalendar address (Settings → Subscribed calendars): it reads
