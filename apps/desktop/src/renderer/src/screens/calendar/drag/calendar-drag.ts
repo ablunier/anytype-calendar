@@ -12,13 +12,14 @@ export type CalendarGrab =
   /** A box in the hour grid, in `date`'s column: `held` is how many minutes below its start, as it is `drawn`. */
   | { at: 'time'; date: string; held: number; drawn: TimedPlacement }
 
+export type CalendarBarEdge = 'start' | 'end'
+
 export type CalendarDragged =
   | { kind: 'move'; event: CalendarEvent; grab: CalendarGrab }
   /** Pulling the end of a box in `date`'s column of the hour grid. */
   | { kind: 'resize'; event: CalendarEvent; date: string; drawn: TimedPlacement }
   /** Pulling the start or the end of a bar, by whole days. */
-  | { kind: 'bar-start'; event: CalendarEvent }
-  | { kind: 'bar-end'; event: CalendarEvent }
+  | { kind: 'edge'; edge: CalendarBarEdge; event: CalendarEvent }
 
 /** What a drop asks for: where the object now starts, or for a `resize` where it now ends. */
 export interface CalendarDropEdit {
@@ -28,9 +29,7 @@ export interface CalendarDropEdit {
 
 /** Whether a month cell or a day of the all-day band takes it: bars, by the day. */
 export function takesByDay(dragged: CalendarDragged): boolean {
-  return (
-    dragged.kind === 'bar-start' || dragged.kind === 'bar-end' || (dragged.kind === 'move' && dragged.grab.at === 'day')
-  )
+  return dragged.kind === 'edge' || (dragged.kind === 'move' && dragged.grab.at === 'day')
 }
 
 /** Whether a column of the hour grid takes it: boxes, by the minute. */
@@ -43,7 +42,7 @@ export function takesByTime(dragged: CalendarDragged): boolean {
  * stays on the day it is drawn on. The end is pulled to the last day drawn, which for a To at
  * midnight is the day before the date it holds.
  */
-export function stretchedEvent(edge: 'start' | 'end', event: CalendarEvent, day: string): CalendarEvent | null {
+export function stretchedEvent(edge: CalendarBarEdge, event: CalendarEvent, day: string): CalendarEvent | null {
   return edge === 'start' ? startStretched(event, day) : endStretched(event, day)
 }
 
@@ -85,13 +84,12 @@ export function timedLanding(
 
 /** The edit a drop at `slot` asks for; null where it would leave the object where it is. */
 export function dropEdit(dragged: CalendarDragged, slot: CalendarSlot): CalendarDropEdit | null {
-  if (dragged.kind === 'bar-start') {
-    const stretched = stretchedEvent('start', dragged.event, slot.date)
-    return stretched && { kind: 'resize-start', slot: { date: stretched.date, minute: null } }
-  }
-  if (dragged.kind === 'bar-end') {
-    const until = stretchedEvent('end', dragged.event, slot.date)?.until
-    return until === undefined ? null : { kind: 'resize', slot: { date: until, minute: null } }
+  if (dragged.kind === 'edge') {
+    const stretched = stretchedEvent(dragged.edge, dragged.event, slot.date)
+    if (!stretched) return null
+    return dragged.edge === 'start'
+      ? { kind: 'resize-start', slot: { date: stretched.date, minute: null } }
+      : { kind: 'resize', slot: { date: stretched.until ?? stretched.date, minute: null } }
   }
   if (dragged.kind === 'move' && dragged.grab.at === 'day') {
     const delta = daysBetween(dragged.grab.date, slot.date)

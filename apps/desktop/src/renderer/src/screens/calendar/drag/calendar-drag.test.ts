@@ -181,8 +181,8 @@ describe('pulling an edge of a bar', () => {
   })
 
   test('is taken by days, and dropped as the date it writes', () => {
-    const end: CalendarDragged = { kind: 'bar-end', event: midnight }
-    const start: CalendarDragged = { kind: 'bar-start', event: trip }
+    const end: CalendarDragged = { kind: 'edge', edge: 'end', event: midnight }
+    const start: CalendarDragged = { kind: 'edge', edge: 'start', event: trip }
     expect([end, start].map(takesByDay)).toEqual([true, true])
     expect([end, start].map(takesByTime)).toEqual([false, false])
     expect(dropEdit(end, { date: '2026-09-25', minute: null })).toEqual({

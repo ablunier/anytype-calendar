@@ -151,11 +151,10 @@ export function useCalendarDrag({ onMove, onResize, onResizeStart }: CalendarDra
   })
 
   const landing = timedLanding(dragged, over)
-  const edge = dragged?.kind === 'bar-start' ? 'start' : dragged?.kind === 'bar-end' ? 'end' : null
 
   return {
     draggingKey: dragged ? objectKey(dragged.event) : null,
-    stretched: dragged && edge && over ? stretchedEvent(edge, dragged.event, over.date) : null,
+    stretched: dragged?.kind === 'edge' && over ? stretchedEvent(dragged.edge, dragged.event, over.date) : null,
     overDate: over?.minute === null ? over.date : null,
     preview: dragged && landing ? { event: dragged.event, ...landing } : null,
     bar: (event, date, span) =>
@@ -163,8 +162,8 @@ export function useCalendarDrag({ onMove, onResize, onResizeStart }: CalendarDra
         const held = addDays(date, columnUnder(drag, span))
         return { kind: 'move', event, grab: { at: 'day', date: held } }
       }),
-    barStart: (event) => draggable(() => ({ kind: 'bar-start', event })),
-    barEnd: (event) => draggable(() => ({ kind: 'bar-end', event })),
+    barStart: (event) => draggable(() => ({ kind: 'edge', edge: 'start', event })),
+    barEnd: (event) => draggable(() => ({ kind: 'edge', edge: 'end', event })),
     box: (event, date, drawn) =>
       draggable((drag) => {
         // The box is as tall as the minutes it is drawn over.

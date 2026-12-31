@@ -18,6 +18,19 @@ async function centre(locator: Locator): Promise<{ x: number; y: number }> {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
 }
 
+const detailPanelClose = (window: Page): Locator =>
+  window.getByRole('button', { name: copy.calendar.detailPanel.close, exact: true })
+
+/** Creates a Meeting on the day and leaves the panel it opens closed. */
+async function create(window: Page, day: number, title: string): Promise<void> {
+  await cell(window, day).locator('time').dblclick()
+  await window.getByRole('textbox', { name: copy.calendar.create.name }).fill(title)
+  await window.getByRole('button', { name: copy.calendar.create.submit, exact: true }).click()
+  await expect(window.getByRole('dialog')).toBeHidden()
+  const panel = detailPanelClose(window)
+  if (await panel.isVisible()) await panel.click()
+}
+
 /** The days of the month the bar is drawn over, read from where its segments lie. */
 async function drawnDays(window: Page): Promise<number[]> {
   const segments = await Promise.all((await bars(window).all()).map((bar) => bar.boundingBox()))
@@ -66,13 +79,9 @@ test('a bar is pulled by its edges across the month grid', async ({ launch }) =>
   const { window } = await launch()
   await signInWithSchemaPicked(window, { ...MEETING, toDate: 'end_date' })
 
-  await cell(window, FIRST).locator('time').dblclick()
-  await window.getByRole('textbox', { name: copy.calendar.create.name }).fill(TITLE)
-  await window.getByRole('button', { name: copy.calendar.create.submit, exact: true }).click()
-  await expect(window.getByRole('dialog')).toBeHidden()
+  const panel = detailPanelClose(window)
+  await create(window, FIRST, TITLE)
   await expect.poll(() => drawnDays(window)).toEqual([24])
-  const panel = window.getByRole('button', { name: copy.calendar.detailPanel.close, exact: true })
-  if (await panel.isVisible()) await panel.click()
 
   await pull(window, 'end', 28)
   await expect.poll(() => drawnDays(window)).toEqual([24, 25, 26, 27, 28])
@@ -109,21 +118,12 @@ test('a bar is pulled by its edges across the month grid', async ({ launch }) =>
 test('a bar moved onto a later day of another bar lands on that day', async ({ launch }) => {
   const { window } = await launch()
   await signInWithSchemaPicked(window, { ...MEETING, toDate: 'end_date' })
-  const panel = window.getByRole('button', { name: copy.calendar.detailPanel.close, exact: true })
-  const create = async (day: number, title: string): Promise<void> => {
-    await cell(window, day).locator('time').dblclick()
-    await window.getByRole('textbox', { name: copy.calendar.create.name }).fill(title)
-    await window.getByRole('button', { name: copy.calendar.create.submit, exact: true }).click()
-    await expect(window.getByRole('dialog')).toBeHidden()
-    if (await panel.isVisible()) await panel.click()
-  }
-
-  await create(FIRST, TITLE)
+  await create(window, FIRST, TITLE)
   await pull(window, 'end', 27)
   await window.mouse.up()
   await expect.poll(() => drawnDays(window)).toEqual([24, 25, 26, 27])
 
-  await create(28, 'Moved meeting')
+  await create(window, 28, 'Moved meeting')
   const moved = window.getByRole('button', { name: /Moved meeting/ })
   const over = bars(window).last()
   const box = await over.boundingBox()
