@@ -61,8 +61,9 @@ async function pull(window: Page, edge: 'start' | 'end', day: number): Promise<v
   // At the bar's own lane in the day's week, so the pointer can be over the bar pulled.
   const target = await centre(cell(window, day))
   const top = (await cell(window, day).boundingBox())?.y ?? 0
-  // The first segment's row is the reference: the edge held may be in a later week than the day.
-  const offset = (await centre(bars(window).first())).y - ((await cell(window, FIRST).boundingBox())?.y ?? 0)
+  // Measured in the first segment's own week: the edge held may be in another than the day.
+  const first = bars(window).first()
+  const offset = (await centre(first)).y - ((await first.locator('xpath=ancestor::td').boundingBox())?.y ?? 0)
   await rest(window, target.x, top + offset)
 }
 
