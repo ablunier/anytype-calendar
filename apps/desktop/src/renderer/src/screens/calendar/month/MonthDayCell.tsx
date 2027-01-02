@@ -1,7 +1,6 @@
 import type { CalendarDrag } from '@renderer/screens/calendar/drag/useCalendarDrag'
 import { EventChip } from '@renderer/screens/calendar/event/EventChip'
-import type { EventSegment } from '@renderer/screens/calendar/event/month-layout'
-import { objectKey } from '@renderer/screens/calendar/event/object-key'
+import { type EventSegment, segmentKey } from '@renderer/screens/calendar/event/month-layout'
 import type { CalendarEvent, CalendarSource, MonthCell } from '@renderer/types'
 import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -66,7 +65,6 @@ export function MonthDayCell({
       onFocus={interactive ? onFocus : undefined}
       onKeyDown={interactive ? onKeyDown : undefined}
       onDoubleClick={onCreate}
-      {...drag?.dayTarget(cell.date)}
       className={[
         'flex min-h-daycell flex-col gap-4 border-r border-b border-grid-line p-6',
         'transition-colors duration-fast ease-standard',
@@ -105,11 +103,12 @@ export function MonthDayCell({
 
       {segments.map((segment) => (
         <EventChip
-          key={objectKey(segment.event)}
+          key={segmentKey(segment)}
           segment={segment}
           source={typesByKey.get(segment.event.type)}
           date={cell.date}
           drag={drag}
+          stretchable
           onClick={() => onOpenEvent(segment.event)}
         />
       ))}

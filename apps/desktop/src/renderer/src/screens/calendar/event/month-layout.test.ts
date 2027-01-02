@@ -1,7 +1,7 @@
 import { buildMonthGrid, chunkWeeks } from '@renderer/dates/dates'
 import type { CalendarEvent } from '@renderer/types'
 import { describe, expect, test } from 'vitest'
-import { type EventSegment, layOutWeek, MAX_LANES } from './month-layout'
+import { type EventSegment, layOutStretchedWeek, layOutWeek, MAX_LANES } from './month-layout'
 
 /* September 2026 starts on a Tuesday, so the first row borrows 31 August and the last runs
  * into October — both edges a range can be cut at. */
@@ -148,5 +148,51 @@ describe('layOutWeek', () => {
     expect(segments.map(({ event: { id } }) => id)).toEqual(['a', 'b', 'c'])
     expect(lanes).toBe(MAX_LANES)
     expect(hidden).toEqual([0, 0, 2, 1, 0, 0, 0])
+  })
+})
+
+describe('layOutStretchedWeek', () => {
+  const drawn = (segment: EventSegment): object => ({ ...shape(segment), stretch: segment.stretch })
+
+  test('keeps the source of a preview that the lane cap drops, and counts the preview as hidden', () => {
+    const full = ['a', 'b', 'c'].map((id) => event(id, '2026-09-09', '2026-09-13'))
+    const pulled = event('d', '2026-09-07')
+    const { segments, lanes, hidden } = layOutStretchedWeek([...full, pulled], SECOND_WEEK, {
+      ...pulled,
+      until: '2026-09-10',
+    })
+
+    // The preview starts first, so it takes the top lane and the last of the others is dropped.
+    expect(segments.map(({ event: { id }, stretch }) => [id, stretch])).toEqual([
+      ['d', 'preview'],
+      ['a', undefined],
+      ['b', undefined],
+      ['d', 'source'],
+    ])
+    expect(lanes).toBe(MAX_LANES)
+    expect(hidden).toEqual([0, 0, 1, 1, 1, 1, 1])
+
+    const late = event('e', '2026-09-13')
+    const dropped = layOutStretchedWeek([...full, late], SECOND_WEEK, { ...late, date: '2026-09-12' })
+    expect(dropped.segments.filter(({ event: { id } }) => id === 'e').map(drawn)).toEqual([
+      { id: 'e', column: 6, span: 1, lane: 0, continuesBefore: false, continuesAfter: false, stretch: 'source' },
+    ])
+    expect(dropped.hidden).toEqual([0, 0, 0, 0, 0, 1, 0])
+  })
+
+  test('keeps the source in its week when the preview no longer reaches it, and draws no source elsewhere', () => {
+    const pulled = event('a', '2026-09-04', '2026-09-08')
+    const shrunk = { ...pulled, until: '2026-09-05' }
+
+    expect(layOutStretchedWeek([pulled], FIRST_WEEK, shrunk).segments.map(drawn)).toEqual([
+      { id: 'a', column: 4, span: 2, lane: 0, continuesBefore: false, continuesAfter: false, stretch: 'preview' },
+      { id: 'a', column: 4, span: 3, lane: 0, continuesBefore: false, continuesAfter: true, stretch: 'source' },
+    ])
+    expect(layOutStretchedWeek([pulled], SECOND_WEEK, shrunk).segments.map(drawn)).toEqual([
+      { id: 'a', column: 0, span: 2, lane: 0, continuesBefore: true, continuesAfter: false, stretch: 'source' },
+    ])
+
+    const grown = layOutStretchedWeek([pulled], WEEKS[2], { ...pulled, until: '2026-09-15' })
+    expect(grown.segments.map(({ stretch }) => stretch)).toEqual(['preview'])
   })
 })

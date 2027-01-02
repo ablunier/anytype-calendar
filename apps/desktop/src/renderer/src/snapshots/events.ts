@@ -170,6 +170,11 @@ export function resizeRequestFor(event: CalendarEvent, slot: CalendarSlot): Even
   return rescheduleRequestFor(event, { kind: 'resize', end: eventsSlotOf(slot) })
 }
 
+/** Pulls the start of `event` to `slot`, keeping where it ends. */
+export function resizeStartRequestFor(event: CalendarEvent, slot: CalendarSlot): EventsRescheduleRequest {
+  return rescheduleRequestFor(event, { kind: 'resize-start', start: eventsSlotOf(slot) })
+}
+
 /**
  * Moves `event` to start on `date`, keeping how long it lasts: at `time` (`HH:MM`), or where
  * none is given at the time of day it had.

@@ -6,6 +6,7 @@
 
 import { lastDayOf } from '@renderer/dates/dates'
 import type { CalendarEvent, DayColumn } from '@renderer/types'
+import { objectKey } from './object-key'
 
 /** Past this many lanes a week's segments are dropped and counted as `hidden` instead. */
 export const MAX_LANES = 3
@@ -20,6 +21,8 @@ export interface EventSegment {
   /** The range starts before this segment, so the bar is cut at the column's leading edge. */
   continuesBefore: boolean
   continuesAfter: boolean
+  /** While its edge is pulled: where the drag started, or where a drop would draw it. */
+  stretch?: 'source' | 'preview'
 }
 
 export interface WeekLayout {
@@ -98,4 +101,36 @@ export function layOutWeek(events: CalendarEvent[], week: DayColumn[], maxLanes 
   }
 
   return { segments: placed, lanes: taken.length, hidden }
+}
+
+/**
+ * The week as a drop would leave it, `stretched` in place of the event it is pulled from. The
+ * segment it is pulled in is kept too, as its `source`: the browser sends no `dragend` to an
+ * element that was removed, so the handle held has to stay where it is until the drag ends.
+ */
+export function layOutStretchedWeek(
+  events: CalendarEvent[],
+  week: DayColumn[],
+  stretched: CalendarEvent | null,
+  maxLanes = MAX_LANES,
+): WeekLayout {
+  if (!stretched) return layOutWeek(events, week, maxLanes)
+  const key = objectKey(stretched)
+  const isPulled = (event: CalendarEvent): boolean => objectKey(event) === key
+  const layout = layOutWeek(
+    events.map((event) => (isPulled(event) ? stretched : event)),
+    week,
+    maxLanes,
+  )
+  const segments = layout.segments.map(
+    (segment): EventSegment => (isPulled(segment.event) ? { ...segment, stretch: 'preview' } : segment),
+  )
+  const [source] = layOutWeek(events.filter(isPulled), week).segments
+  if (source) segments.push({ ...source, stretch: 'source' })
+  return { ...layout, segments }
+}
+
+/** The preview is another element than the source, which keeps the event's own key. */
+export function segmentKey({ event, stretch }: EventSegment): string {
+  return stretch === 'preview' ? `${objectKey(event)}\npreview` : objectKey(event)
 }

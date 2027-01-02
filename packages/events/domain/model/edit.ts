@@ -27,6 +27,8 @@ export interface EventsSlot {
 export type EventsReschedule =
   /** Its From moves to `start`, and its To with it, so it lasts as long as it did. */
   | { kind: 'move'; start: EventsSlot }
+  /** Its From moves to `start` and its To stays. With no To, the same as a move. */
+  | { kind: 'resize-start'; start: EventsSlot }
   /** Its To moves to `end`, or is set there where it had none; its From stays. */
   | { kind: 'resize'; end: EventsSlot }
   /** Its To is cleared, leaving it the single date its From is. */
@@ -65,7 +67,7 @@ export function toEventsSlot(value: unknown): EventsSlot | null {
 export function toEventsReschedule(value: unknown): EventsReschedule | null {
   if (typeof value !== 'object' || value === null) return null
   const { kind, start, end } = value as Record<string, unknown>
-  if (kind === 'move') {
+  if (kind === 'move' || kind === 'resize-start') {
     const slot = toEventsSlot(start)
     return slot && { kind, start: slot }
   }
@@ -84,10 +86,12 @@ export function eventsSourceHasEnd({ from, to }: Pick<EventsSource, 'from' | 'to
 
 /**
  * The object as the change leaves it, or null when the change would put its To before its
- * From. An all-day date is written as the first instant of its day, which is how Anytype
+ * From. A To pulled to the From's own day, or minute when timed, is written no earlier than
+ * the From. An all-day date is written as the first instant of its day, which is how Anytype
  * itself stores a date set without a time; an all-day range keeps how many days it covers, a
  * timed one how long it lasts. A timed object moved to a slot with no minute keeps its time of
- * day, and its To pulled to one keeps the To's, or the From's where it had no To.
+ * day, as does a From pulled to one, and its To pulled to one keeps the To's, or the From's where
+ * it had no To.
  */
 export function rescheduleEventsPlacement(
   object: EventsPlacement,
@@ -101,10 +105,16 @@ export function rescheduleEventsPlacement(
   if (change.kind === 'resize') {
     const { day, minute } = change.end
     const moved = allDay ? zone.startOfDay(day) : zone.at(day, minute ?? minuteOf(end ?? start, zone))
-    return moved >= start ? { ...object, end: moved } : null
+    // A To is picked by the day or the minute, and a stored From can lie further into the one picked.
+    const earliest = allDay ? zone.startOfDay(zone.dayOf(start)) : start - (start % MINUTE_MS)
+    return moved >= earliest ? { ...object, end: Math.max(moved, start) } : null
   }
 
   const { day, minute } = change.start
+  if (change.kind === 'resize-start' && end !== null) {
+    const moved = allDay ? zone.startOfDay(day) : zone.at(day, minute ?? minuteOf(start, zone))
+    return moved <= end ? { ...object, start: moved } : null
+  }
   if (allDay) {
     const moved = zone.startOfDay(day)
     if (end === null) return { ...object, start: moved, end: null }

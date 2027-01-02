@@ -111,6 +111,25 @@ describe('resizing', () => {
     ).toBeNull()
   })
 
+  test('takes an all-day To on the day of a From that carries a time, and does not write it before the From', () => {
+    const range = object({ allDay: true, start: local(27, 6), end: local(29, 6) })
+    expect(
+      rescheduleEventsPlacement(range, { kind: 'resize', end: { day: march(27), minute: null } }, ZONE),
+    ).toMatchObject({ start: local(27, 6), end: local(27, 6) })
+    expect(rescheduleEventsPlacement(range, { kind: 'resize', end: { day: march(26), minute: null } }, ZONE)).toBeNull()
+  })
+
+  test('takes a timed To in the minute of a From that carries seconds, and does not write it before the From', () => {
+    const start = local(27, 10) + 30_000
+    const range = object({ start, end: local(29, 10) + 45_000 })
+    expect(
+      rescheduleEventsPlacement(range, { kind: 'resize', end: { day: march(27), minute: null } }, ZONE),
+    ).toMatchObject({ start, end: start })
+    expect(
+      rescheduleEventsPlacement(range, { kind: 'resize', end: { day: march(27), minute: 9 * 60 + 59 } }, ZONE),
+    ).toBeNull()
+  })
+
   test('gives a timed object with no To one, measured from its From, across a change of the clocks', () => {
     const moment = object({ start: local(28, 10), end: null })
     expect(
@@ -133,6 +152,40 @@ describe('resizing', () => {
     const after = rescheduleEventsPlacement(day, { kind: 'resize', end: { day: march(30), minute: 600 } }, ZONE)
     expect(after).toMatchObject({ end: local(30) })
     expect(after?.end).toBe(Date.UTC(2026, 2, 29, 22))
+  })
+})
+
+describe('resizing from the start', () => {
+  const to = (day: number, minute: number | null = null) => ({
+    kind: 'resize-start' as const,
+    start: { day: march(day), minute },
+  })
+
+  test('moves the From date alone, onto the first instant of its day when all-day', () => {
+    const range = object({ allDay: true, start: local(28), end: local(31) })
+    expect(rescheduleEventsPlacement(range, to(27), ZONE)).toMatchObject({ start: local(27), end: local(31) })
+    expect(rescheduleEventsPlacement(range, to(31, 600), ZONE)).toMatchObject({ start: local(31), end: local(31) })
+  })
+
+  test('keeps the time of day of a timed From, across a change of the clocks', () => {
+    const range = object({ start: local(28, 10), end: local(31, 11) })
+    const moved = rescheduleEventsPlacement(range, to(29), ZONE)
+    expect(moved).toMatchObject({ start: local(29, 10), end: local(31, 11) })
+    expect(moved?.start).toBe(Date.UTC(2026, 2, 29, 8))
+  })
+
+  test('refuses a From past the To', () => {
+    expect(rescheduleEventsPlacement(object({}), to(29), ZONE)).toBeNull()
+    expect(
+      rescheduleEventsPlacement(object({ allDay: true, start: local(27), end: local(28) }), to(29), ZONE),
+    ).toBeNull()
+  })
+
+  test('moves an object with no To, which has no end to keep', () => {
+    expect(rescheduleEventsPlacement(object({ end: null }), to(30), ZONE)).toMatchObject({
+      start: local(30, 10),
+      end: null,
+    })
   })
 })
 
@@ -206,6 +259,8 @@ describe('reading a change from the renderer', () => {
     const slot = { day: march(3), minute: null }
     expect(toEventsReschedule({ kind: 'move', start: slot })).toEqual({ kind: 'move', start: slot })
     expect(toEventsReschedule({ kind: 'resize', end: slot })).toEqual({ kind: 'resize', end: slot })
+    expect(toEventsReschedule({ kind: 'resize-start', start: slot })).toEqual({ kind: 'resize-start', start: slot })
+    expect(toEventsReschedule({ kind: 'resize-start', end: slot })).toBeNull()
     expect(toEventsReschedule({ kind: 'clear-end', end: slot })).toEqual({ kind: 'clear-end' })
     expect(toEventsReschedule({ kind: 'resize' })).toBeNull()
     expect(toEventsReschedule({ kind: 'move', end: slot })).toBeNull()

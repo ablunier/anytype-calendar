@@ -100,6 +100,8 @@ const PICKED_SPACE = 'Personal'
 export interface PickedType {
   name: string
   fromDate: string
+  /** A To date to pick, which the card starts without. */
+  toDate?: string
 }
 
 /** A Meeting's seeded days are 2 to 23 of the month the app starts in. */
@@ -123,6 +125,7 @@ export async function signInWithSchemaPicked(window: Page, picked: PickedType = 
   }
   // The date property is the type's default; a change to it should fail here, not in a later journey.
   await expect(window.getByLabel(copy.common.fromDate)).toHaveValue(picked.fromDate)
+  if (picked.toDate) await window.getByLabel(copy.common.toDateOptional).selectOption(picked.toDate)
   await window.getByRole('button', { name: copy.onboarding.continue, exact: true }).click()
   await expect(window.getByRole('grid', { name: copy.calendar.grid.month })).toBeVisible()
 }

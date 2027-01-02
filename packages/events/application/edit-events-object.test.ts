@@ -188,6 +188,26 @@ describe('rescheduling', () => {
     ).resolves.toEqual({ ok: false, failure: 'unreachable' })
   })
 
+  test('writes the From alone when the start is pulled, and refuses a source with no To of its own', async () => {
+    const { reschedule, writer } = await setup()
+    const change = { kind: 'resize-start', start: { day: { year: 2026, month: 8, day: 12 }, minute: null } } as const
+
+    await expect(reschedule.execute({ spaceId: 'sp_1', id: 'obj_1', source: MEETING_TYPE, change })).resolves.toEqual({
+      ok: true,
+    })
+    expect(writer.reschedule).toHaveBeenCalledWith(
+      API_KEY,
+      { spaceId: 'sp_1', id: 'obj_1' },
+      { start_date: Date.UTC(2026, 8, 12, 9) },
+    )
+
+    writer.reschedule.mockClear()
+    await expect(reschedule.execute({ spaceId: 'sp_1', id: 'obj_2', source: TASK_TYPE_REF, change })).resolves.toEqual(
+      INVALID,
+    )
+    expect(writer.reschedule).not.toHaveBeenCalled()
+  })
+
   test('writes no To for an object that has none, and refuses to resize a source without one', async () => {
     const { reschedule, writer } = await setup()
     const day = { year: 2026, month: 8, day: 22 }

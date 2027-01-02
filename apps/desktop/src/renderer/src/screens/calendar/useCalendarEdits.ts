@@ -1,4 +1,10 @@
-import { createRequestFor, moveRequestFor, resizeRequestFor, setDoneRequestFor } from '@renderer/snapshots/events'
+import {
+  createRequestFor,
+  moveRequestFor,
+  resizeRequestFor,
+  resizeStartRequestFor,
+  setDoneRequestFor,
+} from '@renderer/snapshots/events'
 import type { CalendarEvent, CalendarSlot, CalendarSource, EditAccess } from '@renderer/types'
 import type { EventsCreateRequest, EventsEditResult, EventsRescheduleRequest, EventsSetDoneRequest } from '@shared/ipc'
 import { useCallback, useState } from 'react'
@@ -23,6 +29,8 @@ export interface CalendarEdits {
   move: (event: CalendarEvent, slot: CalendarSlot) => void
   /** `slot` is where it now ends. */
   resize: (event: CalendarEvent, slot: CalendarSlot) => void
+  /** `slot` is where it now starts, its end staying where it is. */
+  resizeStart: (event: CalendarEvent, slot: CalendarSlot) => void
   reschedule: (request: EventsRescheduleRequest) => void
   setDone: (event: CalendarEvent, done: boolean) => void
   /** Resolves whether the object was created. */
@@ -70,6 +78,7 @@ export function useCalendarEdits({
     dismissToast,
     move: (event, slot) => reschedule(moveRequestFor(event, slot)),
     resize: (event, slot) => reschedule(resizeRequestFor(event, slot)),
+    resizeStart: (event, slot) => reschedule(resizeStartRequestFor(event, slot)),
     reschedule,
     setDone: (event, done) => void edit(onSetDone(setDoneRequestFor(event, done))),
     create: (type, name, slot, collectionId) =>

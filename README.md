@@ -35,7 +35,7 @@ place. Your data stays in Anytype and is never copied anywhere else.
 - **Month, week, day and agenda views.** Objects with a time sit on the hour grid. Dates without a
   time show as all-day. The agenda lists the coming weeks, as many as you choose. Times use your
   computer's time zone.
-- **Editing**, with a read/write key: drag an object to move it, double-click a day or an
+- **Editing**, with a read/write key: drag an object to move it or an edge of its bar to change how long it lasts, double-click a day or an
   hour to create one, and tick it done or change its dates from the detail panel.
 - **Colours from Anytype.** An object takes its type's colour, or the colour of the option
   chosen in a select property you pick.

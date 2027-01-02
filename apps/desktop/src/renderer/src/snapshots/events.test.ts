@@ -15,6 +15,7 @@ import {
   monthOf,
   moveRequestFor,
   resizeRequestFor,
+  resizeStartRequestFor,
   setDoneRequestFor,
   shiftSpan,
   shownSpanFor,
@@ -488,6 +489,15 @@ describe('edit requests', () => {
       id: 'obj_1',
       source: { kind: 'type', typeKey: 'meeting' },
       change: { kind: 'resize', end: { day: { year: 2026, month: 8, day: 14 }, minute: 615 } },
+    })
+  })
+
+  test('pull the start alone to a slot', () => {
+    expect(resizeStartRequestFor(event, { date: '2026-09-12', minute: null })).toEqual({
+      spaceId: 'bafy.space',
+      id: 'obj_1',
+      source: { kind: 'type', typeKey: 'meeting' },
+      change: { kind: 'resize-start', start: { day: { year: 2026, month: 8, day: 12 }, minute: null } },
     })
   })
 

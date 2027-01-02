@@ -1,7 +1,7 @@
 import { chunkWeeks, isWeekendColumn, weekdaysFrom, weekNumberOf } from '@renderer/dates/dates'
 import { useDoubleClickSlot } from '@renderer/screens/calendar/create/useDoubleClickSlot'
 import type { CalendarDrag } from '@renderer/screens/calendar/drag/useCalendarDrag'
-import { layOutWeek } from '@renderer/screens/calendar/event/month-layout'
+import { layOutStretchedWeek } from '@renderer/screens/calendar/event/month-layout'
 import type { CalendarEvent, CalendarSource, MonthCell } from '@renderer/types'
 import { useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -49,6 +49,9 @@ export interface MonthGridProps {
  *
  * A bar is moved by dragging it onto another day, whole days at a time; a timed object keeps
  * its time of day. The day of the bar it is held by is the one that lands where it is dropped.
+ * A bar's edges are pulled the same way, the grid drawing where they would land. Each week row
+ * takes the drop, reading the day from where the pointer is across it, since a bar lies over
+ * the cells of days other than the one it is a child of.
  */
 export function MonthGrid({
   cells,
@@ -70,10 +73,11 @@ export function MonthGrid({
   const shouldRefocus = useRef(false)
   const doubleClick = useDoubleClickSlot(onCreate)
 
+  const stretched = drag?.stretched ?? null
   const weeks = useMemo(() => {
     const chunks = chunkWeeks(cells)
-    return chunks.map((week) => ({ week, layout: layOutWeek(events, week) }))
-  }, [cells, events])
+    return chunks.map((week) => ({ week, layout: layOutStretchedWeek(events, week, stretched) }))
+  }, [cells, events, stretched])
 
   useEffect(() => {
     if (!shouldRefocus.current) return
@@ -152,6 +156,7 @@ export function MonthGrid({
         {weeks.map(({ week, layout }) => (
           <tr
             key={week[0]?.date}
+            {...drag?.rowTarget(week.map((cell) => cell.date))}
             className={['relative grid flex-1 grid-week', showWeekNumbers ? 'week-number-inset' : ''].join(' ')}
           >
             {showWeekNumbers ? (

@@ -29,6 +29,16 @@ describe('a reschedule', () => {
     ).toEqual({ spaceId: 'sp_1', id: 'obj_1', source, change: { kind: 'move', start: { day, minute: 600 } } })
   })
 
+  test('takes a pulled start', () => {
+    const change = { kind: 'resize-start', start: { day, minute: null } } as const
+    expect(toRescheduleRequest({ spaceId: 'sp_1', id: 'obj_1', source, change })).toEqual({
+      spaceId: 'sp_1',
+      id: 'obj_1',
+      source,
+      change,
+    })
+  })
+
   test('takes a cleared To, with nothing but its kind', () => {
     expect(
       toRescheduleRequest({
